@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   isOverdue,
   matchesTaskSearch,
+  sumFieldAcres,
+  sumGroupFieldAcres,
   toTaskListItem,
 } from '@/features/task-manager/lib/task-view';
 import type { FieldTask } from '@/features/task-manager/types';
@@ -67,8 +69,42 @@ describe('task view', () => {
     expect(matchesTaskSearch(north, 'anita')).toBe(true);
     expect(north.activityLabel).toBe('Rouging');
     expect(north.farmerName).toBe('Abhi Singh');
+    expect(north.fieldAcres).toBe('2.50');
+    expect(south.fieldAcres).toBe('1.00');
     expect(north.status.label).toBe('Pending');
     expect(north.dueLabel).toBe('5 Nov 2026');
+  });
+
+  it('sums field acres across the tasks in a group', () => {
+    const names = new Map([['farmer-1', 'Abhi Singh']]);
+    const north = toTaskListItem(task(), names, '2026-10-25');
+    const northAgain = toTaskListItem(
+      task({ id: 'task-3', activityType: 'DEHAULMING' }),
+      names,
+      '2026-10-25',
+    );
+    const south = toTaskListItem(
+      task({
+        id: 'task-2',
+        fieldId: 'field-2',
+        field: { id: 'field-2', name: 'South plot', acres: '1', farmerId: 'farmer-1' },
+      }),
+      names,
+      '2026-10-25',
+    );
+    const leaf = (item: ReturnType<typeof toTaskListItem>) => ({
+      getIsGrouped: () => false,
+      original: item,
+      subRows: [],
+    });
+    const group = {
+      getIsGrouped: () => true,
+      original: north,
+      subRows: [leaf(north), leaf(northAgain), leaf(south)],
+    };
+
+    expect(sumGroupFieldAcres(group)).toBe('6.00');
+    expect(sumFieldAcres(['2.500', '2.500', '1'])).toBe('6.00');
   });
 
   it('labels an overdue pending task separately from a pending task', () => {

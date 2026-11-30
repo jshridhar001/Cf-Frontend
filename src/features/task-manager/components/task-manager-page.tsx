@@ -7,11 +7,19 @@ import { Button } from '@/components/ui/button';
 import { CardDescription, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Item, ItemContent, ItemHeader, ItemTitle } from '@/components/ui/item';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -21,7 +29,13 @@ import { useFieldTasks } from '@/features/task-manager/api/use-field-tasks';
 import { type TasksTable, useTasksTable } from '@/features/task-manager/components/use-tasks-table';
 import { TaskViewFiltersSheet } from '@/features/task-manager/components/view-filters/ViewFiltersSheet';
 import type { TaskListItem } from '@/features/task-manager/lib/task-view';
-import { toTaskListItem } from '@/features/task-manager/lib/task-view';
+import {
+  isTaskPageSize,
+  sumFieldAcres,
+  sumGroupFieldAcres,
+  TASK_PAGE_SIZES,
+  toTaskListItem,
+} from '@/features/task-manager/lib/task-view';
 import type { FieldTask } from '@/features/task-manager/types';
 import {
   buildTaskManagerExcelPackage,
@@ -43,6 +57,15 @@ function taskCountLabel(count: number) {
   return `${count.toLocaleString('en-IN')} ${count === 1 ? 'task' : 'tasks'}`;
 }
 
+function filteredAcresTotal(table: TasksTable): string {
+  return sumFieldAcres(
+    table
+      .getFilteredRowModel()
+      .flatRows.filter((row) => !row.getIsGrouped())
+      .map((row) => row.original.task.field.acres),
+  );
+}
+
 function groupLabel(row: TaskRow) {
   const groupedCell = row.getVisibleCells().find((cell) => cell.getIsGrouped());
   const value = groupedCell?.getValue();
@@ -51,7 +74,11 @@ function groupLabel(row: TaskRow) {
 
 function TaskTableView({ table }: { table: TasksTable }) {
   const rows = table.getRowModel().rows;
-  const columnCount = Math.max(1, table.getVisibleLeafColumns().length);
+  const columns = table.getVisibleLeafColumns();
+  const columnCount = Math.max(1, columns.length);
+  const showAcresTotal = columns.some((column) => column.id === 'acres') && !table.getCanNextPage();
+  const acresTotal = showAcresTotal ? filteredAcresTotal(table) : '';
+  const totalLabelColumnId = columns.find((column) => column.id !== 'acres')?.id;
 
   return (
     <div className="hidden overflow-hidden rounded-lg border md:block">
@@ -106,13 +133,27 @@ function TaskTableView({ table }: { table: TasksTable }) {
                           <span className="ml-2 font-normal text-muted-foreground">
                             {taskCountLabel(leafCount(row))}
                           </span>
+                          {cell.column.id === 'acres' ? (
+                            <span className="ml-2 font-medium tabular-nums">
+                              {sumGroupFieldAcres(row)}
+                            </span>
+                          ) : null}
                         </span>
                       </div>
                     </TableCell>
                   );
                 }
 
-                if (row.getIsGrouped()) return <TableCell key={cell.id} />;
+                if (row.getIsGrouped()) {
+                  if (cell.column.id === 'acres') {
+                    return (
+                      <TableCell key={cell.id} className="font-medium tabular-nums">
+                        {sumGroupFieldAcres(row)}
+                      </TableCell>
+                    );
+                  }
+                  return <TableCell key={cell.id} />;
+                }
 
                 return (
                   <TableCell key={cell.id}>
@@ -124,12 +165,28 @@ function TaskTableView({ table }: { table: TasksTable }) {
             </TableRow>
           ))}
         </TableBody>
+        {showAcresTotal ? (
+          <TableFooter>
+            <TableRow className="hover:bg-transparent">
+              {columns.map((column) => (
+                <TableCell key={column.id} className="font-semibold">
+                  {column.id === totalLabelColumnId ? 'Total' : null}
+                  {column.id === 'acres' ? (
+                    <span className="tabular-nums">
+                      {totalLabelColumnId == null ? `Total ${acresTotal}` : acresTotal}
+                    </span>
+                  ) : null}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        ) : null}
       </Table>
     </div>
   );
 }
 
-const MOBILE_DETAIL_COLUMNS = new Set(['field', 'farmer', 'officer', 'dueDate']);
+const MOBILE_DETAIL_COLUMNS = new Set(['field', 'acres', 'farmer', 'officer', 'dueDate']);
 
 function MobileDetail({ columnId, item }: { columnId: string; item: TaskListItem }) {
   if (columnId === 'field') {
@@ -142,6 +199,9 @@ function MobileDetail({ columnId, item }: { columnId: string; item: TaskListItem
         {item.fieldName}
       </Link>
     );
+  }
+  if (columnId === 'acres') {
+    return <span className="tabular-nums">{item.fieldAcres}</span>;
   }
   if (columnId === 'farmer') {
     return (
@@ -170,6 +230,7 @@ function MobileDetail({ columnId, item }: { columnId: string; item: TaskListItem
 
 const MOBILE_LABELS: Record<string, string> = {
   field: 'Field',
+  acres: 'Acres',
   farmer: 'Farmer',
   officer: 'Officer',
   dueDate: 'Due',
@@ -201,7 +262,8 @@ function TaskItemList({ table }: { table: TasksTable }) {
                 )}
               />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{groupLabel(row)}</span>
-              <span className="shrink-0 text-xs text-muted-foreground">
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {visibleIds.includes('acres') ? `${sumGroupFieldAcres(row)} · ` : ''}
                 {taskCountLabel(leafCount(row))}
               </span>
             </button>
@@ -246,6 +308,12 @@ function TaskItemList({ table }: { table: TasksTable }) {
           </Item>
         );
       })}
+      {visibleIds.includes('acres') && !table.getCanNextPage() ? (
+        <div className="flex min-h-11 items-center justify-between rounded-lg bg-muted/70 px-3 text-sm font-semibold">
+          <span>Total</span>
+          <span className="tabular-nums">{filteredAcresTotal(table)}</span>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -401,13 +469,37 @@ export function TaskList({
 
       {!isPending && !isError ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
-            {leafCount === 0
-              ? 'Showing 0 of 0 tasks'
-              : grouped
-                ? `${leafCount.toLocaleString('en-IN')} tasks (grouped)`
-                : `Showing ${from.toLocaleString('en-IN')}–${to.toLocaleString('en-IN')} of ${leafCount.toLocaleString('en-IN')} tasks`}
-          </p>
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Per page</span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  const nextSize = Number(value);
+                  if (!isTaskPageSize(nextSize) || nextSize === pageSize) return;
+                  table.setPageSize(nextSize);
+                }}
+              >
+                <SelectTrigger aria-label="Tasks per page" className="h-11 w-24 sm:h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TASK_PAGE_SIZES.map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {leafCount === 0
+                ? 'Showing 0 of 0 tasks'
+                : grouped
+                  ? `${leafCount.toLocaleString('en-IN')} tasks (grouped)`
+                  : `Showing ${from.toLocaleString('en-IN')}–${to.toLocaleString('en-IN')} of ${leafCount.toLocaleString('en-IN')} tasks`}
+            </p>
+          </div>
           <div className="flex gap-2">
             <Button
               type="button"

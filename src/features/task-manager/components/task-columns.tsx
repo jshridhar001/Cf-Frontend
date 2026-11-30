@@ -64,6 +64,12 @@ export function createTaskColumns(showOfficer: boolean) {
       meta: { filterLabel: 'Field' },
       cell: ({ row }) => <FieldLink item={row.original} />,
     }),
+    columnHelper.accessor((row) => row.fieldAcres, {
+      id: 'acres',
+      header: 'Acres',
+      meta: { filterLabel: 'Acres' },
+      cell: ({ row }) => <span className="tabular-nums">{row.original.fieldAcres}</span>,
+    }),
     columnHelper.accessor((row) => row.farmerName, {
       id: 'farmer',
       header: 'Farmer',

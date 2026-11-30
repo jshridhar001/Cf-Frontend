@@ -2,7 +2,14 @@ import { format } from 'date-fns';
 import { formatDateOnlyString, parseDateOnlyString } from '@/components/ui/date-picker';
 import type { FieldTask, FieldTaskActivity } from '@/features/task-manager/types';
 
-export const TASK_PAGE_SIZE = 10;
+export const TASK_PAGE_SIZES = [10, 50, 100] as const;
+export const TASK_PAGE_SIZE = TASK_PAGE_SIZES[0];
+
+export type TaskPageSize = (typeof TASK_PAGE_SIZES)[number];
+
+export function isTaskPageSize(value: number): value is TaskPageSize {
+  return TASK_PAGE_SIZES.includes(value as TaskPageSize);
+}
 
 const ACTIVITY_LABELS: Record<FieldTaskActivity, string> = {
   ROUGING: 'Rouging',
@@ -21,6 +28,7 @@ export type TaskListItem = {
   activityLabel: string;
   farmerName: string;
   fieldName: string;
+  fieldAcres: string;
   officerName: string;
   dueLabel: string;
   status: TaskStatusView;
@@ -80,6 +88,40 @@ export function formatDueDate(value: string) {
   return date ? format(date, 'd MMM yyyy') : value;
 }
 
+export function formatFieldAcres(acres: string) {
+  const value = Number.parseFloat(acres);
+  if (!Number.isFinite(value)) return acres.trim() || '—';
+  return value.toFixed(2);
+}
+
+type GroupAcresRow = {
+  getIsGrouped(): boolean;
+  original: { task: { field: { acres: string } } };
+  subRows: GroupAcresRow[];
+};
+
+export function sumFieldAcres(values: readonly string[]): string {
+  let total = 0;
+  for (const acres of values) {
+    const value = Number.parseFloat(acres);
+    if (Number.isFinite(value)) total += value;
+  }
+  return total.toFixed(2);
+}
+
+export function sumGroupFieldAcres(row: GroupAcresRow): string {
+  const values: string[] = [];
+  const visit = (current: GroupAcresRow) => {
+    if (!current.getIsGrouped()) {
+      values.push(current.original.task.field.acres);
+      return;
+    }
+    for (const child of current.subRows) visit(child);
+  };
+  visit(row);
+  return sumFieldAcres(values);
+}
+
 export function toTaskListItem(
   task: FieldTask,
   farmerNames: Map<string, string>,
@@ -90,6 +132,7 @@ export function toTaskListItem(
     activityLabel: activityLabel(task.activityType),
     farmerName: farmerNames.get(task.field.farmerId) || '—',
     fieldName: task.field.name,
+    fieldAcres: formatFieldAcres(task.field.acres),
     officerName: task.assignedOfficer.name,
     dueLabel: formatDueDate(task.dueDate),
     status: taskStatusView(task, today),

@@ -1,5 +1,6 @@
 import type ExcelJS from 'exceljs';
 import type { TasksTable } from '@/features/task-manager/components/use-tasks-table';
+import { sumFieldAcres, sumGroupFieldAcres } from '@/features/task-manager/lib/task-view';
 import { downloadBlob } from '@/lib/download-blob';
 import type { ExcelPackage, ExcelPreviewData, ExcelPreviewRow } from '@/lib/excel-preview-tab';
 import {
@@ -17,6 +18,7 @@ const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 const COLUMN_WIDTHS: Record<string, number> = {
   task: 36,
   field: 24,
+  acres: 12,
   farmer: 24,
   officer: 24,
   dueDate: 16,
@@ -29,6 +31,7 @@ type TaskExportColumn = ReturnType<TasksTable['getVisibleLeafColumns']>[number];
 type SnapshotBodyRow = {
   values: string[];
   isGroup: boolean;
+  isTotal?: boolean;
 };
 
 function columnLetter(index: number): string {
@@ -134,6 +137,8 @@ function leafText(row: TaskExportRow, columnId: string): string {
       return item.activityLabel;
     case 'field':
       return item.fieldName;
+    case 'acres':
+      return item.fieldAcres;
     case 'farmer':
       return item.farmerName;
     case 'officer':
@@ -154,11 +159,13 @@ function rowValues(row: TaskExportRow, columns: TaskExportColumn[]): string[] {
 
   return columns.map((column) => {
     const cell = row.getVisibleCells().find((item) => item.column.id === column.id);
+    if (column.id === 'acres' && !cell?.getIsGrouped()) return sumGroupFieldAcres(row);
     if (!cell?.getIsGrouped()) return '';
     const raw = row.getValue(column.id);
     const label = raw == null || raw === '' ? 'Blank' : String(raw);
     const indent = '  '.repeat(row.depth);
-    return `${indent}${label} · ${taskCountLabel(leafCount(row))}`;
+    const acresTotal = column.id === 'acres' ? ` · ${sumGroupFieldAcres(row)}` : '';
+    return `${indent}${label} · ${taskCountLabel(leafCount(row))}${acresTotal}`;
   });
 }
 
@@ -206,6 +213,23 @@ function buildSnapshot(table: TasksTable) {
     values: rowValues(row, visibleColumns),
     isGroup: row.getIsGrouped(),
   }));
+  if (columnIds.includes('acres')) {
+    const total = sumFieldAcres(
+      table
+        .getFilteredRowModel()
+        .flatRows.filter((row) => !row.getIsGrouped())
+        .map((row) => row.original.task.field.acres),
+    );
+    const labelIndex = columnIds.findIndex((id) => id !== 'acres');
+    bodyRows.push({
+      values: columnIds.map((id, index) => {
+        if (id === 'acres') return labelIndex < 0 ? `Total ${total}` : total;
+        return index === labelIndex ? 'Total' : '';
+      }),
+      isGroup: false,
+      isTotal: true,
+    });
+  }
   const now = new Date();
 
   return {
@@ -348,17 +372,19 @@ async function writeWorkbook(snapshot: ReturnType<typeof buildSnapshot>): Promis
     excelRow.height = row.isGroup ? 20 : 18;
     row.values.forEach((_value, valueIndex) => {
       const cell = excelRow.getCell(valueIndex + 1);
-      const fillArgb = row.isGroup
-        ? EXPORT_THEME.surface.group
-        : rowIndex % 2 === 1
-          ? EXPORT_THEME.surface.zebra
-          : EXPORT_THEME.surface.white;
+      const fillArgb = row.isTotal
+        ? EXPORT_THEME.surface.totals
+        : row.isGroup
+          ? EXPORT_THEME.surface.group
+          : rowIndex % 2 === 1
+            ? EXPORT_THEME.surface.zebra
+            : EXPORT_THEME.surface.white;
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fillArgb } };
       cell.border = thinBorders(EXPORT_THEME.surface.border);
       cell.font = {
         name: EXPORT_THEME.fonts.family,
         size: EXPORT_THEME.fonts.bodySize,
-        bold: row.isGroup,
+        bold: row.isGroup || row.isTotal,
         color: { argb: EXPORT_THEME.text.primary },
       };
       cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
@@ -372,6 +398,7 @@ function buildPreviewData(snapshot: ReturnType<typeof buildSnapshot>): ExcelPrev
   const rows: ExcelPreviewRow[] = snapshot.bodyRows.map((row) => ({
     values: row.values,
     isGroupedOrAggregatedRow: row.isGroup,
+    isTotalsRow: row.isTotal,
   }));
 
   return {
