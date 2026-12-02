@@ -1,9 +1,17 @@
-import { useRouterState } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { Loader2, LogOut, Moon, Sun, User } from 'lucide-react';
-import { useSyncExternalStore } from 'react';
+import { Fragment, useSyncExternalStore } from 'react';
 import { useTheme } from '@/components/theme-provider';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -20,43 +28,9 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLogout } from '@/features/auth/api/use-logout';
 import { useMe } from '@/features/auth/api/use-me';
-import { isFieldOfficerRole } from '@/features/auth/lib/authorization';
+import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { env } from '@/lib/env';
 import { cn } from '@/lib/utils';
-
-const routeTitles: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/farmers': 'Farmers',
-  '/farmers/overview': 'Farmers',
-  '/farmers/analytics': 'Farmers',
-  '/farmers/report': 'Farmers',
-  '/messages': 'Messages',
-  '/notifications': 'Notifications',
-  '/task-manager': 'Task Manager',
-  '/seed-requisition/overview': 'Seed Requisition',
-  '/seed-requisition/analytics': 'Seed Requisition',
-  '/seed-requisition/settings': 'Seed Requisition',
-  '/seed-dispatches/overview': 'Seed-Dispatches',
-  '/seed-dispatches/scheduling': 'Seed-Dispatches',
-  '/seed-dispatches/create': 'Seed-Dispatches',
-  '/seed-dispatches/analytics': 'Seed-Dispatches',
-  '/seed-dispatches/settings': 'Seed-Dispatches',
-  '/transfer-stock': 'Transfer Stock',
-  '/transfer-stock/create': 'Transfer Stock',
-  '/cs-gate-pass': 'CS Gate Pass',
-  '/master': 'Master',
-  '/master/farmers': 'Master',
-  '/master/addresses': 'Master',
-  '/master/varieties': 'Master',
-  '/master/facilities': 'Master',
-  '/master/seed-sizes': 'Master',
-  '/master/generations': 'Master',
-  '/master/tuber-sizes': 'Master',
-  '/access-control': 'Access Control',
-  '/access-control/users': 'Access Control',
-  '/access-control/permissions': 'Access Control',
-  '/access-control/sessions': 'Access Control',
-};
 
 function getInitials(name?: string) {
   if (!name) return '?';
@@ -153,18 +127,7 @@ export function AppTopbar() {
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const pageTitle =
-    (isFieldOfficerRole(user?.role) && pathname.startsWith('/task-manager') ? 'My Tasks' : null) ??
-    routeTitles[pathname] ??
-    (pathname.startsWith('/task-manager')
-      ? 'Task Manager'
-      : pathname.startsWith('/farmers/')
-        ? 'Farmers'
-        : pathname.startsWith('/seed-requisition/')
-          ? 'Seed Requisition'
-          : pathname.startsWith('/transfer-stock')
-            ? 'Transfer Stock'
-            : 'Dashboard');
+  const breadcrumbs = buildBreadcrumbs(pathname);
 
   return (
     <header className={cn('flex h-14 shrink-0 items-center border-b bg-background px-4')}>
@@ -174,9 +137,31 @@ export function AppTopbar() {
           aria-hidden="true"
           className="mx-2 h-6 w-px shrink-0 rounded-full bg-muted-foreground/25"
         />
-        <h1 className="truncate text-lg font-semibold tracking-tight" title={pageTitle}>
-          {pageTitle}
-        </h1>
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap overflow-hidden">
+            {breadcrumbs.map((crumb, index) => (
+              <Fragment key={crumb.href}>
+                {index > 0 ? <BreadcrumbSeparator className="shrink-0" /> : null}
+                <BreadcrumbItem className="min-w-0">
+                  {crumb.isCurrent ? (
+                    <BreadcrumbPage
+                      className="truncate font-semibold text-foreground"
+                      title={crumb.label}
+                    >
+                      {crumb.label}
+                    </BreadcrumbPage>
+                  ) : (
+                    <BreadcrumbLink asChild className="truncate">
+                      <Link to={crumb.href as never} title={crumb.label}>
+                        {crumb.label}
+                      </Link>
+                    </BreadcrumbLink>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
+          </BreadcrumbList>
+        </Breadcrumb>
         {env.isDevelopment ? (
           <Badge className="ml-2 shrink-0 border-transparent bg-amber-500 font-medium text-white dark:bg-amber-400 dark:text-amber-950">
             Development

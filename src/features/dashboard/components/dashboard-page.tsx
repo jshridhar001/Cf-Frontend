@@ -1,146 +1,104 @@
-import { getRouteApi, useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 import {
-  DatePickerInput,
-  formatDateOnlyString,
-  parseDateOnlyString,
-} from '@/components/ui/date-picker';
-import { Skeleton } from '@/components/ui/skeleton';
-import { useDailyActivity } from '@/features/dashboard/api/use-daily-activity';
-import { ActivityList } from '@/features/dashboard/components/activity-list';
-import { ActivityReportTable } from '@/features/dashboard/components/activity-report-table';
-import { KpiStrip } from '@/features/dashboard/components/kpi-strip';
-import { StationBreakdown } from '@/features/dashboard/components/station-breakdown';
-import { TaskList } from '@/features/dashboard/components/task-list';
-import {
-  boundedCalendarDate,
-  formatDashboardDate,
-  kolkataToday,
-  periodLabel,
-} from '@/features/dashboard/lib/dates';
-import { getApiErrorMessage } from '@/lib/api-client';
+  ArrowLeftRight,
+  ArrowUpRight,
+  ClipboardList,
+  FileText,
+  type LucideIcon,
+  Sprout,
+  Truck,
+  Warehouse,
+} from 'lucide-react';
+import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
+import { CardAction, CardDescription, CardTitle } from '@/components/ui/card';
 
-const dashboardRoute = getRouteApi('/_authenticated/dashboard');
+type DashboardModule = {
+  id: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+};
+
+const DASHBOARD_MODULES: readonly DashboardModule[] = [
+  {
+    id: 'seed-contracts',
+    title: 'Seed Contracts',
+    description: 'Manage grower agreements, seasonal commitments, and contract documentation.',
+    icon: FileText,
+  },
+  {
+    id: 'seed-requisitions',
+    title: 'Seed Requisitions',
+    description: 'Track seed demand requests, variety allocations, and approval workflows.',
+    icon: ClipboardList,
+  },
+  {
+    id: 'seed-dispatches',
+    title: 'Seed Dispatches',
+    description: 'Schedule seed deliveries, monitor dispatch lots, and confirm receipts.',
+    icon: Truck,
+  },
+  {
+    id: 'field-operations',
+    title: 'Field Operations',
+    description: 'Oversee plantations, field visits, crop inspections, and agronomic activities.',
+    icon: Sprout,
+  },
+  {
+    id: 'cold-storage',
+    title: 'Cold Storage',
+    description: 'Monitor cold store inventory, gate passes, and facility storage status.',
+    icon: Warehouse,
+  },
+  {
+    id: 'transfer-stock',
+    title: 'Transfer Stock',
+    description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
+    icon: ArrowLeftRight,
+  },
+] as const;
 
 export function DashboardPage() {
-  const search = dashboardRoute.useSearch();
-  const navigate = useNavigate();
-  const today = kolkataToday();
-  const from = boundedCalendarDate(search.from, today);
-  let to = boundedCalendarDate(search.to, today);
-  if (from && to && from > to) to = from;
-
-  const { data, isPending, isError, error, isPlaceholderData } = useDailyActivity(from, to);
-
-  useEffect(() => {
-    if (search.from === from && search.to === to) return;
-    void navigate({
-      to: '/dashboard',
-      search: {
-        ...(from ? { from } : {}),
-        ...(to ? { to } : {}),
-      },
-      replace: true,
-    });
-  }, [from, navigate, search.from, search.to, to]);
-
-  function goToRange(nextFrom: string | undefined, nextTo: string | undefined) {
-    void navigate({
-      to: '/dashboard',
-      search: {
-        ...(nextFrom ? { from: nextFrom } : {}),
-        ...(nextTo ? { to: nextTo } : {}),
-      },
-    });
-  }
-
-  function setFrom(value: string | undefined) {
-    const nextFrom = boundedCalendarDate(value, today);
-    const nextTo = nextFrom && to && nextFrom > to ? nextFrom : to;
-    goToRange(nextFrom, nextTo);
-  }
-
-  function setTo(value: string | undefined) {
-    const nextTo = boundedCalendarDate(value, today);
-    const nextFrom = from && nextTo && from > nextTo ? nextTo : from;
-    goToRange(nextFrom, nextTo);
-  }
-
-  const subtitle = data ? periodLabel(data.from, data.to) : periodLabel(from ?? null, to ?? today);
-
   return (
-    <div className="flex flex-col gap-4 sm:gap-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-            Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {subtitle}. Today stays listed below the period totals.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <DatePickerInput
-            key={from ?? 'from-open'}
-            id="dashboard-from"
-            label="From"
-            className="sm:w-44"
-            placeholder="Start"
-            value={from ? parseDateOnlyString(from) : undefined}
-            onChange={(date) => setFrom(date ? formatDateOnlyString(date) : undefined)}
-          />
-          <DatePickerInput
-            key={to ?? 'to-open'}
-            id="dashboard-to"
-            label="To"
-            className="sm:w-44"
-            placeholder="Today"
-            value={to ? parseDateOnlyString(to) : undefined}
-            onChange={(date) => setTo(date ? formatDateOnlyString(date) : undefined)}
-          />
-          {from || to ? (
-            <Button type="button" variant="outline" onClick={() => goToRange(undefined, undefined)}>
-              Clear
-            </Button>
-          ) : null}
-        </div>
+    <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight sm:text-3xl">Dashboard</h1>
+        <p className="hidden text-sm text-muted-foreground sm:block">
+          Select a module to manage contract farming operations.
+        </p>
       </div>
 
-      {isPending ? (
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-          {['activities', 'acres', 'fields', 'tasks', 'officers', 'overdue'].map((slot) => (
-            <Skeleton key={slot} className="h-32 rounded-md" />
-          ))}
-        </div>
-      ) : null}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {DASHBOARD_MODULES.map((module) => {
+          const Icon = module.icon;
 
-      {isError ? (
-        <p className="text-sm text-destructive">
-          {getApiErrorMessage(error, 'Failed to load the field activity report.')}
-        </p>
-      ) : null}
-
-      {data ? (
-        <div className={isPlaceholderData ? 'opacity-60' : undefined}>
-          <div className="flex flex-col gap-4 sm:gap-6">
-            <KpiStrip kpis={data.kpis} />
-            <StationBreakdown stations={data.stations} />
-            <section className="flex flex-col gap-3 sm:gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-heading text-lg font-semibold tracking-tight">Today</h2>
-                <p className="text-sm text-muted-foreground">
-                  Field work dated {formatDashboardDate(data.today.date)}, and tasks due or
-                  completed that day.
-                </p>
-              </div>
-              <ActivityList activities={data.today.activities} />
-              <TaskList tasks={data.today.tasks} />
-            </section>
-            <ActivityReportTable activities={data.activities} />
-          </div>
-        </div>
-      ) : null}
+          return (
+            <PageCard
+              key={module.id}
+              className="group cursor-pointer transition-all hover:bg-muted/30 hover:ring-foreground/15 dark:hover:ring-foreground/20"
+            >
+              <PageCardHeader>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </div>
+                  <CardTitle className="text-base font-semibold tracking-tight sm:text-lg">
+                    {module.title}
+                  </CardTitle>
+                </div>
+                <CardAction>
+                  <ArrowUpRight
+                    className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </CardAction>
+              </PageCardHeader>
+              <PageCardContent>
+                <CardDescription className="leading-relaxed">{module.description}</CardDescription>
+              </PageCardContent>
+            </PageCard>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { farmersQueryOptions } from '@/features/farmers/overview/api/use-farmers';
 import { FarmersTabContent } from '@/features/master/components/farmers/FarmersTabContent';
+import { farmersQueryOptions } from '@/features/master/farmers/api/use-farmers';
 
 export const Route = createFileRoute('/_authenticated/master/farmers')({
   loader: ({ context }) => {

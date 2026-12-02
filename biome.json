@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!dist", "!src/routeTree.gen.ts", "!pnpm-lock.yaml", "!public/**/*.svg"]
+    "includes": [
+      "**",
+      "!dist",
+      "!src/legacy",
+      "!src/routeTree.gen.ts",
+      "!pnpm-lock.yaml",
+      "!public/**/*.svg"
+    ]
   },
   "formatter": {
     "enabled": true,

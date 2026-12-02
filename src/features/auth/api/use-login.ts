@@ -65,18 +65,13 @@ export function useLogin() {
       successMessage: 'Signed in successfully.',
       suppressGlobalError: true,
     },
-    onSuccess: async (me, variables) => {
+    onSuccess: async (_me, variables) => {
       if (variables.redirectTo) {
         await navigate({ href: variables.redirectTo, replace: true });
         return;
       }
 
-      const home = homeLocationForRole(me?.user.role, me?.user.id);
-      if (home.to === '/task-manager/officers/$officerId') {
-        await navigate({ to: home.to, params: home.params, replace: true });
-        return;
-      }
-
+      const home = homeLocationForRole();
       await navigate({ to: home.to, replace: true });
     },
     onError: (error) => {

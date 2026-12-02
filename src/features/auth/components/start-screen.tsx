@@ -15,12 +15,7 @@ export function StartScreen() {
       return;
     }
 
-    const home = homeLocationForRole(me.user.role, me.user.id);
-    if (home.to === '/task-manager/officers/$officerId') {
-      void navigate({ to: home.to, params: home.params });
-      return;
-    }
-
+    const home = homeLocationForRole();
     void navigate({ to: home.to });
   }
 
