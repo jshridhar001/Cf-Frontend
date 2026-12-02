@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useMe } from '@/features/auth/api/use-me';
 import { canAccessAdminRoutes, homeLocationForRole } from '@/features/auth/lib/authorization';
+import { DASHBOARD_MODULES } from '@/features/dashboard/lib/modules';
 import { BRAND_LOGO_SRC } from '@/lib/brand';
 import { env } from '@/lib/env';
 
@@ -67,30 +68,68 @@ function NavMain() {
   );
 
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Platform
-      </SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isPathActive(pathname, item.url);
+    <>
+      <SidebarGroup>
+        <SidebarGroupLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Platform
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = isPathActive(pathname, item.url);
 
-            return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
-                  <Link to={item.url}>
-                    <Icon />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+              return (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+                    <Link to={item.url}>
+                      <Icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup>
+        <SidebarGroupLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          Modules
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {DASHBOARD_MODULES.map((module) => {
+              const Icon = module.icon;
+              const active = module.to ? isPathActive(pathname, module.to) : false;
+
+              if (!module.to) {
+                return (
+                  <SidebarMenuItem key={module.id}>
+                    <SidebarMenuButton disabled tooltip={module.title}>
+                      <Icon />
+                      <span>{module.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              }
+
+              return (
+                <SidebarMenuItem key={module.id}>
+                  <SidebarMenuButton asChild isActive={active} tooltip={module.title}>
+                    <Link to={module.to}>
+                      <Icon />
+                      <span>{module.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </>
   );
 }
 

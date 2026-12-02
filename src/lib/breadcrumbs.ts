@@ -18,12 +18,12 @@ const SEGMENT_LABELS: Record<string, string> = {
   users: 'Users',
   permissions: 'Permissions',
   sessions: 'Sessions',
-  'seed-contracts': 'Seed Contracts',
-  seed_contracts: 'Seed Contracts',
-  'seed-requisitions': 'Seed Requisitions',
-  seed_requisitions: 'Seed Requisitions',
-  'seed-dispatches': 'Seed Dispatches',
-  seed_dispatches: 'Seed Dispatches',
+  'seed-contract': 'Seed Contract',
+  seed_contract: 'Seed Contract',
+  'seed-requisition': 'Seed Requisition',
+  seed_requisition: 'Seed Requisition',
+  'seed-dispatch': 'Seed Dispatch',
+  seed_dispatch: 'Seed Dispatch',
   'field-operations': 'Field Operations',
   field_operations: 'Field Operations',
   'cold-storage': 'Cold Storage',
@@ -46,16 +46,28 @@ function formatSegmentLabel(segment: string): string {
     .join(' ');
 }
 
+const DASHBOARD_CRUMB: BreadcrumbSegment = {
+  label: 'Dashboard',
+  href: '/dashboard',
+  isCurrent: false,
+};
+
 export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
   const segments = pathname.split('/').filter(Boolean);
 
-  if (segments.length === 0) {
-    return [{ label: 'Dashboard', href: '/dashboard', isCurrent: true }];
+  if (segments.length === 0 || (segments.length === 1 && segments[0] === 'dashboard')) {
+    return [{ ...DASHBOARD_CRUMB, isCurrent: true }];
   }
 
-  return segments.map((segment, index) => ({
+  const crumbs = segments.map((segment, index) => ({
     label: formatSegmentLabel(segment),
     href: `/${segments.slice(0, index + 1).join('/')}`,
     isCurrent: index === segments.length - 1,
   }));
+
+  if (segments[0] === 'dashboard') {
+    return crumbs;
+  }
+
+  return [DASHBOARD_CRUMB, ...crumbs];
 }

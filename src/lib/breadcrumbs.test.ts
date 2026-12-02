@@ -11,13 +11,20 @@ describe('buildBreadcrumbs', () => {
     ]);
   });
 
-  it('builds cumulative breadcrumbs for nested routes', () => {
+  it('prefixes module routes with a link back to Dashboard', () => {
+    expect(buildBreadcrumbs('/seed_contract')).toEqual([
+      { label: 'Dashboard', href: '/dashboard', isCurrent: false },
+      { label: 'Seed Contract', href: '/seed_contract', isCurrent: true },
+    ]);
+
     expect(buildBreadcrumbs('/field_operations/plantations')).toEqual([
+      { label: 'Dashboard', href: '/dashboard', isCurrent: false },
       { label: 'Field Operations', href: '/field_operations', isCurrent: false },
       { label: 'Plantations', href: '/field_operations/plantations', isCurrent: true },
     ]);
 
     expect(buildBreadcrumbs('/master/seed-sizes')).toEqual([
+      { label: 'Dashboard', href: '/dashboard', isCurrent: false },
       { label: 'Master', href: '/master', isCurrent: false },
       { label: 'Seed Sizes', href: '/master/seed-sizes', isCurrent: true },
     ]);
@@ -25,6 +32,7 @@ describe('buildBreadcrumbs', () => {
 
   it('title-cases unknown hyphen or underscore segments', () => {
     expect(buildBreadcrumbs('/field_operations/crop_inspections/summary-view')).toEqual([
+      { label: 'Dashboard', href: '/dashboard', isCurrent: false },
       { label: 'Field Operations', href: '/field_operations', isCurrent: false },
       { label: 'Crop Inspections', href: '/field_operations/crop_inspections', isCurrent: false },
       {

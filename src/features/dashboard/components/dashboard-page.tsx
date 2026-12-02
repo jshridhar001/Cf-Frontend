@@ -1,61 +1,8 @@
-import {
-  ArrowLeftRight,
-  ArrowUpRight,
-  ClipboardList,
-  FileText,
-  type LucideIcon,
-  Sprout,
-  Truck,
-  Warehouse,
-} from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ArrowUpRight } from 'lucide-react';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { CardAction, CardDescription, CardTitle } from '@/components/ui/card';
-
-type DashboardModule = {
-  id: string;
-  title: string;
-  description: string;
-  icon: LucideIcon;
-};
-
-const DASHBOARD_MODULES: readonly DashboardModule[] = [
-  {
-    id: 'seed-contracts',
-    title: 'Seed Contracts',
-    description: 'Manage grower agreements, seasonal commitments, and contract documentation.',
-    icon: FileText,
-  },
-  {
-    id: 'seed-requisitions',
-    title: 'Seed Requisitions',
-    description: 'Track seed demand requests, variety allocations, and approval workflows.',
-    icon: ClipboardList,
-  },
-  {
-    id: 'seed-dispatches',
-    title: 'Seed Dispatches',
-    description: 'Schedule seed deliveries, monitor dispatch lots, and confirm receipts.',
-    icon: Truck,
-  },
-  {
-    id: 'field-operations',
-    title: 'Field Operations',
-    description: 'Oversee plantations, field visits, crop inspections, and agronomic activities.',
-    icon: Sprout,
-  },
-  {
-    id: 'cold-storage',
-    title: 'Cold Storage',
-    description: 'Monitor cold store inventory, gate passes, and facility storage status.',
-    icon: Warehouse,
-  },
-  {
-    id: 'transfer-stock',
-    title: 'Transfer Stock',
-    description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
-    icon: ArrowLeftRight,
-  },
-] as const;
+import { DASHBOARD_MODULES } from '@/features/dashboard/lib/modules';
 
 export function DashboardPage() {
   return (
@@ -74,8 +21,15 @@ export function DashboardPage() {
           return (
             <PageCard
               key={module.id}
-              className="group cursor-pointer transition-all hover:bg-muted/30 hover:ring-foreground/15 dark:hover:ring-foreground/20"
+              className="group relative cursor-pointer transition-all hover:bg-muted/30 hover:ring-foreground/15 dark:hover:ring-foreground/20"
             >
+              {module.to ? (
+                <Link
+                  to={module.to}
+                  aria-label={module.title}
+                  className="absolute inset-0 z-10 rounded-[inherit]"
+                />
+              ) : null}
               <PageCardHeader>
                 <div className="flex items-center gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">

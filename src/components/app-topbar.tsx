@@ -138,7 +138,7 @@ export function AppTopbar() {
           className="mx-2 h-6 w-px shrink-0 rounded-full bg-muted-foreground/25"
         />
         <Breadcrumb className="min-w-0">
-          <BreadcrumbList className="flex-nowrap overflow-hidden">
+          <BreadcrumbList className="flex-nowrap overflow-hidden font-heading tracking-tight">
             {breadcrumbs.map((crumb, index) => (
               <Fragment key={crumb.href}>
                 {index > 0 ? <BreadcrumbSeparator className="shrink-0" /> : null}
