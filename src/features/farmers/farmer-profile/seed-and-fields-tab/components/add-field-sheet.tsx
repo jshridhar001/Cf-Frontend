@@ -14,20 +14,32 @@ import {
 import { useMe } from '@/features/auth/api/use-me';
 import { useCreateField } from '@/features/farmers/farmer-profile/seed-and-fields-tab/api/use-create-field';
 import { FieldGeoInput } from '@/features/farmers/farmer-profile/seed-and-fields-tab/components/field-geo-input';
-import { getFieldSurveyFromInput } from '@/features/farmers/farmer-profile/seed-and-fields-tab/lib/field-survey';
-import { acresFromSquareMeters } from '@/features/farmers/farmer-profile/seed-and-fields-tab/lib/geo-metrics';
-import { normalizeGeoLocationForStorage } from '@/features/farmers/farmer-profile/seed-and-fields-tab/lib/normalize-geo-location';
+import {
+  acresFilledFromBoundary,
+  buildCreateFieldRequest,
+} from '@/features/farmers/farmer-profile/seed-and-fields-tab/lib/create-field-request';
+import { parseGeoLocationInput } from '@/features/farmers/farmer-profile/seed-and-fields-tab/lib/parse-geo-location';
+
+const positiveAcres = z
+  .string()
+  .trim()
+  .min(1, 'Acres is required')
+  .refine(
+    (value) => /^\d+(\.\d{1,2})?$/.test(value),
+    'Enter a valid number with up to 2 decimal places',
+  )
+  .refine((value) => Number.parseFloat(value) > 0, 'Must be greater than 0');
 
 const createFieldFormSchema = z.object({
   name: z.string().trim().min(1, 'Field name is required').max(120),
+  acres: positiveAcres,
   geoLocation: z
     .string()
     .trim()
-    .min(1, 'Upload a KML file so acres can be calculated.')
-    .refine((value) => {
-      const survey = getFieldSurveyFromInput(value);
-      return survey !== null && survey.areaSquareMeters > 0;
-    }, 'Upload a KML plot boundary so acres can be calculated.'),
+    .refine(
+      (value) => !value || parseGeoLocationInput(value).success,
+      'Upload a valid KML plot boundary.',
+    ),
 });
 
 export function AddFieldSheet({
@@ -48,8 +60,8 @@ export function AddFieldSheet({
         <SheetHeader className="pr-12">
           <SheetTitle>Add field</SheetTitle>
           <SheetDescription>
-            Register a land plot for this farmer. You can record farming activities on the field
-            detail screen.
+            Register a land plot for this farmer by entering its acres. A plot boundary is optional.
+            You can record farming activities on the field detail screen.
           </SheetDescription>
         </SheetHeader>
         {open && currentUserId ? (
@@ -82,21 +94,21 @@ function AddFieldForm({
   const form = useForm({
     defaultValues: {
       name: '',
+      acres: '',
       geoLocation: '',
     },
     validators: { onSubmit: createFieldFormSchema },
     onSubmit: async ({ value }) => {
-      const geoTrimmed = value.geoLocation.trim();
-      const survey = getFieldSurveyFromInput(geoTrimmed);
-      if (!survey || survey.areaSquareMeters <= 0) return;
       try {
-        await createField({
-          farmerId,
-          name: value.name.trim(),
-          acres: acresFromSquareMeters(survey.areaSquareMeters),
-          assignedOfficerId: currentUserId,
-          geoLocation: normalizeGeoLocationForStorage(geoTrimmed),
-        });
+        await createField(
+          buildCreateFieldRequest({
+            farmerId,
+            currentUserId,
+            name: value.name,
+            acres: value.acres,
+            geoLocation: value.geoLocation,
+          }),
+        );
         onOpenChange(false);
       } catch {
         // Error toast is handled by the mutation.
@@ -134,6 +146,28 @@ function AddFieldForm({
           }}
         </form.Field>
 
+        <form.Field name="acres">
+          {(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel htmlFor="field-acres">Acres</FieldLabel>
+                <Input
+                  id="field-acres"
+                  inputMode="decimal"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  placeholder="e.g. 2.5"
+                  autoComplete="off"
+                  aria-invalid={isInvalid}
+                />
+                {isInvalid ? <FieldError errors={field.state.meta.errors} /> : null}
+              </Field>
+            );
+          }}
+        </form.Field>
+
         <form.Field name="geoLocation">
           {(field) => {
             const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -143,10 +177,13 @@ function AddFieldForm({
                 value={field.state.value}
                 fieldName={form.state.values.name}
                 onBlur={field.handleBlur}
-                onChange={field.handleChange}
+                onChange={(value) => {
+                  field.handleChange(value);
+                  const filled = acresFilledFromBoundary(form.getFieldValue('acres'), value);
+                  if (filled) form.setFieldValue('acres', filled);
+                }}
                 isInvalid={isInvalid}
                 errors={field.state.meta.errors}
-                optional={false}
               />
             );
           }}

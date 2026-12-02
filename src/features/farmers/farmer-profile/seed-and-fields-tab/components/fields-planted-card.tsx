@@ -203,7 +203,9 @@ function FieldRow({
       <TableCell>
         <FieldNameLink farmerId={farmerId} field={field} />
       </TableCell>
-      <TableCell>{survey ? survey.formattedArea.primary : <EmptyValue />}</TableCell>
+      <TableCell>
+        {survey ? survey.formattedArea.primary : <StoredAcres acres={field.acres} />}
+      </TableCell>
       <TableCell>{survey ? <ViewMapButton onClick={onView} /> : <EmptyValue />}</TableCell>
       <TableCell>
         <FieldRowActions onEdit={onEdit} onDelete={onDelete} />
@@ -242,7 +244,7 @@ function FieldListItem({
           <FieldNameLink farmerId={farmerId} field={field} />
         </ItemTitle>
         <ItemDescription>
-          {survey ? survey.formattedArea.primary : 'No survey area'}
+          {survey ? survey.formattedArea.primary : <StoredAcres acres={field.acres} />}
         </ItemDescription>
       </ItemContent>
       <ItemActions>
@@ -299,4 +301,10 @@ function ViewMapButton({ onClick, className }: { onClick: () => void; className?
 
 function EmptyValue() {
   return <span className="text-muted-foreground">—</span>;
+}
+
+function StoredAcres({ acres }: { acres: string }) {
+  const value = Number.parseFloat(acres);
+  if (!Number.isFinite(value) || value <= 0) return <EmptyValue />;
+  return `${value.toFixed(2)} acres`;
 }
