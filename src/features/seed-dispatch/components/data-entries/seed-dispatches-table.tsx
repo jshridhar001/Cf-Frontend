@@ -1,0 +1,379 @@
+import {
+  type ColumnDef,
+  type ColumnFiltersState,
+  type SortingState,
+  useTable,
+} from '@tanstack/react-table';
+import { SearchIcon } from 'lucide-react';
+import * as React from 'react';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemHeader,
+  ItemTitle,
+} from '@/components/ui/item';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  ariaSortValue,
+  MasterTableSortHeader,
+} from '@/features/master/components/master-table-sort-header';
+import {
+  type MasterTableFeatures,
+  masterTableFeatures,
+} from '@/features/master/lib/master-table-features';
+import { formatContractDate } from '@/features/seed-contract/lib/format-seed-contract';
+import {
+  LINE_COLUMN_IDS,
+  lotColumnAlign,
+  STOP_COLUMN_IDS,
+} from '@/features/seed-dispatch/components/data-entries/columns';
+import {
+  LotFarmer,
+  LotQuantity,
+  LotText,
+  lotBagQuantity,
+  lotColdStorage,
+  lotContracted,
+  lotGeneration,
+  lotRequested,
+  lotSize,
+  lotStation,
+  lotVariety,
+  SeedDispatchStatusBadge,
+} from '@/features/seed-dispatch/components/data-entries/dispatch-cells';
+import { formatDispatchStatus } from '@/features/seed-dispatch/lib/format-seed-dispatch';
+import {
+  SEED_DISPATCH_STATUSES,
+  type SeedDispatch,
+  type SeedDispatchSizeLine,
+  type SeedDispatchStop,
+} from '@/features/seed-dispatch/types';
+
+type DispatchLine = {
+  stop: SeedDispatchStop | null;
+  line: SeedDispatchSizeLine | null;
+  lineIndex: number;
+  lineCount: number;
+};
+
+function dispatchLines(stops: Array<SeedDispatchStop | null>): DispatchLine[] {
+  return stops.flatMap((stop) => {
+    const sizeLines = stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null];
+    return sizeLines.map((line, lineIndex) => ({
+      stop,
+      line,
+      lineIndex,
+      lineCount: sizeLines.length,
+    }));
+  });
+}
+
+interface SeedDispatchesTableProps {
+  columns: ColumnDef<MasterTableFeatures, SeedDispatch>[];
+  data: SeedDispatch[];
+  onDisplayedRowCountChange?: (count: number) => void;
+}
+
+export function SeedDispatchesTable({
+  columns,
+  data,
+  onDisplayedRowCountChange,
+}: SeedDispatchesTableProps) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+
+  const table = useTable({
+    features: masterTableFeatures,
+    data,
+    columns,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    state: {
+      sorting,
+      columnFilters,
+    },
+  });
+
+  const farmerFilter = (table.getColumn('farmer')?.getFilterValue() as string | undefined) ?? '';
+  const statusFilter = (table.getColumn('status')?.getFilterValue() as string | undefined) ?? 'all';
+  const visibleDispatches = table.getRowModel().rows.map((row) => row.original);
+  const displayedRowCount = visibleDispatches.reduce((count, dispatch) => {
+    const stops = dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
+    return count + dispatchLines(stops).length;
+  }, 0);
+
+  React.useEffect(() => {
+    onDisplayedRowCountChange?.(displayedRowCount);
+  }, [displayedRowCount, onDisplayedRowCountChange]);
+
+  return (
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <InputGroup className="w-full sm:max-w-xs">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
+            placeholder="Filter farmers…"
+            value={farmerFilter}
+            onChange={(event) => table.getColumn('farmer')?.setFilterValue(event.target.value)}
+          />
+        </InputGroup>
+        <Select
+          value={statusFilter}
+          onValueChange={(value) =>
+            table.getColumn('status')?.setFilterValue(value === 'all' ? undefined : value)
+          }
+        >
+          <SelectTrigger size="default" className="h-9 w-full sm:h-8 sm:w-48">
+            <SelectValue placeholder="All statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            {SEED_DISPATCH_STATUSES.map((status) => (
+              <SelectItem key={status} value={status}>
+                {formatDispatchStatus(status)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="hidden overflow-hidden rounded-2xl border md:block">
+        <Table>
+          <TableHeader className="bg-muted">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                {headerGroup.headers.map((header) => {
+                  if (header.rowSpan === 0) return null;
+
+                  const canSort = header.column.getCanSort();
+                  const sorted = header.column.getIsSorted();
+                  const isGroup = header.subHeaders.length > 0;
+                  const align = lotColumnAlign(header.column.id);
+
+                  return (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      rowSpan={header.rowSpan}
+                      className={
+                        isGroup
+                          ? 'h-auto border-b border-border px-5 py-3.5 text-center text-xs font-medium tracking-wide text-muted-foreground uppercase'
+                          : align === 'right'
+                            ? 'h-auto px-5 py-3.5 text-right font-semibold'
+                            : 'h-auto px-5 py-3.5 font-semibold'
+                      }
+                      aria-sort={canSort ? ariaSortValue(sorted) : undefined}
+                    >
+                      <MasterTableSortHeader
+                        canSort={canSort}
+                        sorted={sorted}
+                        onToggle={header.column.getToggleSortingHandler()}
+                      >
+                        <table.FlexRender header={header} />
+                      </MasterTableSortHeader>
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => {
+                const stops =
+                  row.original.dispatchRequisitions.length > 0
+                    ? row.original.dispatchRequisitions
+                    : [null];
+
+                const lines = dispatchLines(stops);
+
+                return lines.map((entry, index) => (
+                  <TableRow
+                    key={entry.line?.id ?? `${entry.stop?.id ?? row.id}-${entry.lineIndex}`}
+                  >
+                    {row.getAllCells().map((cell) => {
+                      const columnId = cell.column.id;
+                      const isStopColumn = STOP_COLUMN_IDS.has(columnId);
+                      const isLineColumn = LINE_COLUMN_IDS.has(columnId);
+                      if (!isStopColumn && !isLineColumn && index > 0) return null;
+                      if (isStopColumn && entry.lineIndex > 0) return null;
+
+                      const alignRight =
+                        columnId === 'contracted' ||
+                        columnId === 'requested' ||
+                        columnId === 'dispatchedQuantity';
+
+                      return (
+                        <TableCell
+                          key={cell.id}
+                          rowSpan={
+                            !isStopColumn && !isLineColumn && lines.length > 1
+                              ? lines.length
+                              : isStopColumn && entry.lineCount > 1
+                                ? entry.lineCount
+                                : undefined
+                          }
+                          className={
+                            columnId === 'farmer'
+                              ? 'min-w-48 px-5 py-4 whitespace-normal align-top'
+                              : alignRight
+                                ? 'px-5 py-4 whitespace-normal text-right align-top'
+                                : 'px-5 py-4 whitespace-normal align-top'
+                          }
+                        >
+                          {columnId === 'farmer' ? (
+                            <LotFarmer stop={entry.stop} />
+                          ) : columnId === 'station' ? (
+                            <LotText value={lotStation(entry.stop)} />
+                          ) : columnId === 'contracted' ? (
+                            <LotQuantity value={lotContracted(entry.stop)} />
+                          ) : columnId === 'requested' ? (
+                            <LotQuantity value={lotRequested(entry.stop)} />
+                          ) : columnId === 'dispatchedVariety' ? (
+                            <LotText value={lotVariety(entry.stop)} />
+                          ) : columnId === 'dispatchedSize' ? (
+                            <LotText value={lotSize(entry.line)} />
+                          ) : columnId === 'dispatchedGeneration' ? (
+                            <LotText value={lotGeneration(entry.line)} />
+                          ) : columnId === 'dispatchedQuantity' ? (
+                            <LotQuantity value={lotBagQuantity(entry.line)} />
+                          ) : columnId === 'fromColdStorage' ? (
+                            <LotText value={lotColdStorage(entry.line)} />
+                          ) : (
+                            <table.FlexRender cell={cell} />
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ));
+              })
+            ) : (
+              <TableRow>
+                <TableCell colSpan={table.getAllLeafColumns().length} className="h-24 text-center">
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ItemGroup className="md:hidden">
+        {table.getRowModel().rows.length ? (
+          table.getRowModel().rows.map((row) => {
+            const dispatch = row.original;
+            const stops =
+              dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
+            const details = [
+              ['Truck number', dispatch.truckNumber],
+              ['Driver mobile', dispatch.driverMobile],
+              ['Gate pass', dispatch.manualGatePassNumber],
+              ['Net weight', dispatch.netWeight],
+              ['system_entry_date', formatContractDate(dispatch.createdAt)],
+            ] as const;
+
+            return (
+              <Item key={row.id} variant="outline" size="sm" className="items-start">
+                <ItemHeader className="gap-3">
+                  <ItemContent className="min-w-0">
+                    <ItemTitle>{dispatch.toLocation}</ItemTitle>
+                    <ItemDescription>
+                      {formatContractDate(dispatch.dispatchDate) ?? '—'}
+                    </ItemDescription>
+                  </ItemContent>
+                  <SeedDispatchStatusBadge status={dispatch.status} />
+                </ItemHeader>
+                <ItemContent>
+                  {details.map(([label, value]) =>
+                    value ? (
+                      <ItemDescription key={label}>
+                        {label}: {value}
+                      </ItemDescription>
+                    ) : null,
+                  )}
+                  {stops.map((stop) => (
+                    <div
+                      key={stop?.id ?? dispatch.id}
+                      className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
+                    >
+                      <LotFarmer stop={stop} />
+                      <div className="text-sm">
+                        <span className="text-muted-foreground">Station: </span>
+                        <LotText value={lotStation(stop)} />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-muted-foreground">Contracted</span>
+                          <LotQuantity value={lotContracted(stop)} />
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-muted-foreground">Requested</span>
+                          <LotQuantity value={lotRequested(stop)} />
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-2 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Variety dispatched: </span>
+                          <LotText value={lotVariety(stop)} />
+                        </div>
+                        {(stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null]).map(
+                          (line, lineIndex) => (
+                            <div
+                              key={line?.id ?? `${stop?.id ?? dispatch.id}-${lineIndex}`}
+                              className="grid grid-cols-2 gap-x-3 gap-y-1"
+                            >
+                              <span>
+                                <span className="text-muted-foreground">Seed size: </span>
+                                <LotText value={lotSize(line)} />
+                              </span>
+                              <span>
+                                <span className="text-muted-foreground">Generation: </span>
+                                <LotText value={lotGeneration(line)} />
+                              </span>
+                              <span>
+                                <span className="text-muted-foreground">Quantity: </span>
+                                <LotQuantity value={lotBagQuantity(line)} />
+                              </span>
+                              <span>
+                                <span className="text-muted-foreground">from_cold_storage: </span>
+                                <LotText value={lotColdStorage(line)} />
+                              </span>
+                            </div>
+                          ),
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </ItemContent>
+              </Item>
+            );
+          })
+        ) : (
+          <div className="rounded-2xl border px-3 py-8 text-center text-sm text-muted-foreground">
+            No results.
+          </div>
+        )}
+      </ItemGroup>
+    </div>
+  );
+}

@@ -78,10 +78,18 @@ function toStatusSplit(value: Record<SeedContractStatus, QuantityCents>): Contra
   };
 }
 
+export type QuantityEntry = {
+  status: SeedContractStatus;
+  acres: string | null;
+  bags: number | null;
+  station: { id: string; name: string };
+  variety: { id: string; name: string };
+};
+
 function addToGroup(
   groups: Map<string, QuantityGroup>,
   ref: { id: string; name: string },
-  contract: SeedContract,
+  entry: QuantityEntry,
 ) {
   const existing = groups.get(ref.id);
   const group = existing ?? {
@@ -93,8 +101,8 @@ function addToGroup(
 
   if (!existing) groups.set(ref.id, group);
 
-  addQuantity(group.total, contract.requestedAcres, contract.requestedBags);
-  addQuantity(group.byStatus[contract.status], contract.requestedAcres, contract.requestedBags);
+  addQuantity(group.total, entry.acres, entry.bags);
+  addQuantity(group.byStatus[entry.status], entry.acres, entry.bags);
 }
 
 function toRows(groups: Map<string, QuantityGroup>): ContractedAreaRow[] {
@@ -133,17 +141,17 @@ export function sumContractedAreaRows(rows: ContractedAreaRow[]): {
   };
 }
 
-export function computeContractedArea(contracts: SeedContract[]): ContractedAreaAnalytics {
+export function computeQuantityAnalytics(entries: QuantityEntry[]): ContractedAreaAnalytics {
   const total = emptyQuantity();
   const byStatus = emptyStatusQuantities();
   const stations = new Map<string, QuantityGroup>();
   const varieties = new Map<string, QuantityGroup>();
 
-  for (const contract of contracts) {
-    addQuantity(total, contract.requestedAcres, contract.requestedBags);
-    addQuantity(byStatus[contract.status], contract.requestedAcres, contract.requestedBags);
-    addToGroup(stations, contract.farmer.station, contract);
-    addToGroup(varieties, contract.variety, contract);
+  for (const entry of entries) {
+    addQuantity(total, entry.acres, entry.bags);
+    addQuantity(byStatus[entry.status], entry.acres, entry.bags);
+    addToGroup(stations, entry.station, entry);
+    addToGroup(varieties, entry.variety, entry);
   }
 
   return {
@@ -152,4 +160,16 @@ export function computeContractedArea(contracts: SeedContract[]): ContractedArea
     stations: toRows(stations),
     varieties: toRows(varieties),
   };
+}
+
+export function computeContractedArea(contracts: SeedContract[]): ContractedAreaAnalytics {
+  return computeQuantityAnalytics(
+    contracts.map((contract) => ({
+      status: contract.status,
+      acres: contract.requestedAcres,
+      bags: contract.requestedBags,
+      station: contract.farmer.station,
+      variety: contract.variety,
+    })),
+  );
 }

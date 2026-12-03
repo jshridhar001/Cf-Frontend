@@ -16,8 +16,11 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as AuthenticatedAccessControlRouteImport } from './routes/_authenticated/access-control'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedSeed_contractRouteImport } from './routes/_authenticated/seed_contract'
+import { Route as AuthenticatedSeed_dispatchRouteImport } from './routes/_authenticated/seed_dispatch'
+import { Route as AuthenticatedSeed_requisitionRouteImport } from './routes/_authenticated/seed_requisition'
 import { Route as AuthenticatedAccessControlPermissionsRouteImport } from './routes/_authenticated/access-control.permissions'
 import { Route as AuthenticatedAccessControlSessionsRouteImport } from './routes/_authenticated/access-control.sessions'
 import { Route as AuthenticatedAccessControlUsersRouteImport } from './routes/_authenticated/access-control.users'
@@ -33,6 +36,14 @@ import { Route as AuthenticatedSeed_contractDataEntriesRouteImport } from './rou
 import { Route as AuthenticatedSeed_contractOverviewRouteImport } from './routes/_authenticated/seed_contract.overview'
 import { Route as AuthenticatedSeed_contractReportRouteImport } from './routes/_authenticated/seed_contract.report'
 import { Route as AuthenticatedSeed_contractReportsRouteImport } from './routes/_authenticated/seed_contract.reports'
+import { Route as AuthenticatedSeed_dispatchIndexRouteImport } from './routes/_authenticated/seed_dispatch.index'
+import { Route as AuthenticatedSeed_dispatchDataEntriesRouteImport } from './routes/_authenticated/seed_dispatch.data-entries'
+import { Route as AuthenticatedSeed_dispatchOverviewRouteImport } from './routes/_authenticated/seed_dispatch.overview'
+import { Route as AuthenticatedSeed_dispatchReportRouteImport } from './routes/_authenticated/seed_dispatch.report'
+import { Route as AuthenticatedSeed_requisitionIndexRouteImport } from './routes/_authenticated/seed_requisition.index'
+import { Route as AuthenticatedSeed_requisitionDataEntriesRouteImport } from './routes/_authenticated/seed_requisition.data-entries'
+import { Route as AuthenticatedSeed_requisitionOverviewRouteImport } from './routes/_authenticated/seed_requisition.overview'
+import { Route as AuthenticatedSeed_requisitionReportRouteImport } from './routes/_authenticated/seed_requisition.report'
 import { Route as AuthenticatedMasterFacilitiesIdRouteImport } from './routes/_authenticated/master.facilities_.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +81,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedField_operationsRoute =
+  AuthenticatedField_operationsRouteImport.update({
+    id: '/field_operations',
+    path: '/field_operations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
   id: '/master',
   path: '/master',
@@ -79,6 +96,18 @@ const AuthenticatedSeed_contractRoute =
   AuthenticatedSeed_contractRouteImport.update({
     id: '/seed_contract',
     path: '/seed_contract',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSeed_dispatchRoute =
+  AuthenticatedSeed_dispatchRouteImport.update({
+    id: '/seed_dispatch',
+    path: '/seed_dispatch',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedSeed_requisitionRoute =
+  AuthenticatedSeed_requisitionRouteImport.update({
+    id: '/seed_requisition',
+    path: '/seed_requisition',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAccessControlPermissionsRoute =
@@ -171,6 +200,54 @@ const AuthenticatedSeed_contractReportsRoute =
     path: '/reports',
     getParentRoute: () => AuthenticatedSeed_contractRoute,
   } as any)
+const AuthenticatedSeed_dispatchIndexRoute =
+  AuthenticatedSeed_dispatchIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
+const AuthenticatedSeed_dispatchDataEntriesRoute =
+  AuthenticatedSeed_dispatchDataEntriesRouteImport.update({
+    id: '/data-entries',
+    path: '/data-entries',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
+const AuthenticatedSeed_dispatchOverviewRoute =
+  AuthenticatedSeed_dispatchOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
+const AuthenticatedSeed_dispatchReportRoute =
+  AuthenticatedSeed_dispatchReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
+const AuthenticatedSeed_requisitionIndexRoute =
+  AuthenticatedSeed_requisitionIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSeed_requisitionRoute,
+  } as any)
+const AuthenticatedSeed_requisitionDataEntriesRoute =
+  AuthenticatedSeed_requisitionDataEntriesRouteImport.update({
+    id: '/data-entries',
+    path: '/data-entries',
+    getParentRoute: () => AuthenticatedSeed_requisitionRoute,
+  } as any)
+const AuthenticatedSeed_requisitionOverviewRoute =
+  AuthenticatedSeed_requisitionOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedSeed_requisitionRoute,
+  } as any)
+const AuthenticatedSeed_requisitionReportRoute =
+  AuthenticatedSeed_requisitionReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedSeed_requisitionRoute,
+  } as any)
 const AuthenticatedMasterFacilitiesIdRoute =
   AuthenticatedMasterFacilitiesIdRouteImport.update({
     id: '/facilities_/$id',
@@ -185,8 +262,11 @@ export interface FileRoutesByFullPath {
   '/terms-of-service': typeof TermsOfServiceRoute
   '/access-control': typeof AuthenticatedAccessControlRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/field_operations': typeof AuthenticatedField_operationsRoute
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
+  '/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
+  '/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -201,7 +281,15 @@ export interface FileRoutesByFullPath {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
+  '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
+  '/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
+  '/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
+  '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
+  '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
+  '/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
+  '/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
 }
 export interface FileRoutesByTo {
@@ -211,6 +299,7 @@ export interface FileRoutesByTo {
   '/terms-of-service': typeof TermsOfServiceRoute
   '/access-control': typeof AuthenticatedAccessControlRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/field_operations': typeof AuthenticatedField_operationsRoute
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
@@ -226,7 +315,15 @@ export interface FileRoutesByTo {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
+  '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
+  '/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
+  '/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
+  '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
+  '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/seed_contract': typeof AuthenticatedSeed_contractIndexRoute
+  '/seed_dispatch': typeof AuthenticatedSeed_dispatchIndexRoute
+  '/seed_requisition': typeof AuthenticatedSeed_requisitionIndexRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
 }
 export interface FileRoutesById {
@@ -238,8 +335,11 @@ export interface FileRoutesById {
   '/terms-of-service': typeof TermsOfServiceRoute
   '/_authenticated/access-control': typeof AuthenticatedAccessControlRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/field_operations': typeof AuthenticatedField_operationsRoute
   '/_authenticated/master': typeof AuthenticatedMasterRouteWithChildren
   '/_authenticated/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
+  '/_authenticated/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
+  '/_authenticated/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
   '/_authenticated/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/_authenticated/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/_authenticated/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -254,7 +354,15 @@ export interface FileRoutesById {
   '/_authenticated/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/_authenticated/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/_authenticated/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/_authenticated/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
+  '/_authenticated/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
+  '/_authenticated/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
+  '/_authenticated/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
+  '/_authenticated/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
+  '/_authenticated/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/_authenticated/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
+  '/_authenticated/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
+  '/_authenticated/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
   '/_authenticated/master/facilities_/$id': typeof AuthenticatedMasterFacilitiesIdRoute
 }
 export interface FileRouteTypes {
@@ -266,8 +374,11 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/access-control'
     | '/dashboard'
+    | '/field_operations'
     | '/master'
     | '/seed_contract'
+    | '/seed_dispatch'
+    | '/seed_requisition'
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
@@ -282,7 +393,15 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/data-entries'
+    | '/seed_dispatch/overview'
+    | '/seed_dispatch/report'
+    | '/seed_requisition/data-entries'
+    | '/seed_requisition/overview'
+    | '/seed_requisition/report'
     | '/seed_contract/'
+    | '/seed_dispatch/'
+    | '/seed_requisition/'
     | '/master/facilities/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -292,6 +411,7 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/access-control'
     | '/dashboard'
+    | '/field_operations'
     | '/master'
     | '/access-control/permissions'
     | '/access-control/sessions'
@@ -307,7 +427,15 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/data-entries'
+    | '/seed_dispatch/overview'
+    | '/seed_dispatch/report'
+    | '/seed_requisition/data-entries'
+    | '/seed_requisition/overview'
+    | '/seed_requisition/report'
     | '/seed_contract'
+    | '/seed_dispatch'
+    | '/seed_requisition'
     | '/master/facilities/$id'
   id:
     | '__root__'
@@ -318,8 +446,11 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/_authenticated/access-control'
     | '/_authenticated/dashboard'
+    | '/_authenticated/field_operations'
     | '/_authenticated/master'
     | '/_authenticated/seed_contract'
+    | '/_authenticated/seed_dispatch'
+    | '/_authenticated/seed_requisition'
     | '/_authenticated/access-control/permissions'
     | '/_authenticated/access-control/sessions'
     | '/_authenticated/access-control/users'
@@ -334,7 +465,15 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_contract/overview'
     | '/_authenticated/seed_contract/report'
     | '/_authenticated/seed_contract/reports'
+    | '/_authenticated/seed_dispatch/data-entries'
+    | '/_authenticated/seed_dispatch/overview'
+    | '/_authenticated/seed_dispatch/report'
+    | '/_authenticated/seed_requisition/data-entries'
+    | '/_authenticated/seed_requisition/overview'
+    | '/_authenticated/seed_requisition/report'
     | '/_authenticated/seed_contract/'
+    | '/_authenticated/seed_dispatch/'
+    | '/_authenticated/seed_requisition/'
     | '/_authenticated/master/facilities_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -397,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/field_operations': {
+      id: '/_authenticated/field_operations'
+      path: '/field_operations'
+      fullPath: '/field_operations'
+      preLoaderRoute: typeof AuthenticatedField_operationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/master': {
       id: '/_authenticated/master'
       path: '/master'
@@ -409,6 +555,20 @@ declare module '@tanstack/react-router' {
       path: '/seed_contract'
       fullPath: '/seed_contract'
       preLoaderRoute: typeof AuthenticatedSeed_contractRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/seed_dispatch': {
+      id: '/_authenticated/seed_dispatch'
+      path: '/seed_dispatch'
+      fullPath: '/seed_dispatch'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/seed_requisition': {
+      id: '/_authenticated/seed_requisition'
+      path: '/seed_requisition'
+      fullPath: '/seed_requisition'
+      preLoaderRoute: typeof AuthenticatedSeed_requisitionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/access-control/permissions': {
@@ -516,6 +676,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSeed_contractReportsRouteImport
       parentRoute: typeof AuthenticatedSeed_contractRoute
     }
+    '/_authenticated/seed_dispatch/': {
+      id: '/_authenticated/seed_dispatch/'
+      path: '/'
+      fullPath: '/seed_dispatch/'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchIndexRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
+    '/_authenticated/seed_dispatch/data-entries': {
+      id: '/_authenticated/seed_dispatch/data-entries'
+      path: '/data-entries'
+      fullPath: '/seed_dispatch/data-entries'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchDataEntriesRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
+    '/_authenticated/seed_dispatch/overview': {
+      id: '/_authenticated/seed_dispatch/overview'
+      path: '/overview'
+      fullPath: '/seed_dispatch/overview'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchOverviewRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
+    '/_authenticated/seed_dispatch/report': {
+      id: '/_authenticated/seed_dispatch/report'
+      path: '/report'
+      fullPath: '/seed_dispatch/report'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchReportRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
+    '/_authenticated/seed_requisition/': {
+      id: '/_authenticated/seed_requisition/'
+      path: '/'
+      fullPath: '/seed_requisition/'
+      preLoaderRoute: typeof AuthenticatedSeed_requisitionIndexRouteImport
+      parentRoute: typeof AuthenticatedSeed_requisitionRoute
+    }
+    '/_authenticated/seed_requisition/data-entries': {
+      id: '/_authenticated/seed_requisition/data-entries'
+      path: '/data-entries'
+      fullPath: '/seed_requisition/data-entries'
+      preLoaderRoute: typeof AuthenticatedSeed_requisitionDataEntriesRouteImport
+      parentRoute: typeof AuthenticatedSeed_requisitionRoute
+    }
+    '/_authenticated/seed_requisition/overview': {
+      id: '/_authenticated/seed_requisition/overview'
+      path: '/overview'
+      fullPath: '/seed_requisition/overview'
+      preLoaderRoute: typeof AuthenticatedSeed_requisitionOverviewRouteImport
+      parentRoute: typeof AuthenticatedSeed_requisitionRoute
+    }
+    '/_authenticated/seed_requisition/report': {
+      id: '/_authenticated/seed_requisition/report'
+      path: '/report'
+      fullPath: '/seed_requisition/report'
+      preLoaderRoute: typeof AuthenticatedSeed_requisitionReportRouteImport
+      parentRoute: typeof AuthenticatedSeed_requisitionRoute
+    }
     '/_authenticated/master/facilities_/$id': {
       id: '/_authenticated/master/facilities_/$id'
       path: '/facilities/$id'
@@ -597,18 +813,72 @@ const AuthenticatedSeed_contractRouteWithChildren =
     AuthenticatedSeed_contractRouteChildren,
   )
 
+interface AuthenticatedSeed_dispatchRouteChildren {
+  AuthenticatedSeed_dispatchDataEntriesRoute: typeof AuthenticatedSeed_dispatchDataEntriesRoute
+  AuthenticatedSeed_dispatchOverviewRoute: typeof AuthenticatedSeed_dispatchOverviewRoute
+  AuthenticatedSeed_dispatchReportRoute: typeof AuthenticatedSeed_dispatchReportRoute
+  AuthenticatedSeed_dispatchIndexRoute: typeof AuthenticatedSeed_dispatchIndexRoute
+}
+
+const AuthenticatedSeed_dispatchRouteChildren: AuthenticatedSeed_dispatchRouteChildren =
+  {
+    AuthenticatedSeed_dispatchDataEntriesRoute:
+      AuthenticatedSeed_dispatchDataEntriesRoute,
+    AuthenticatedSeed_dispatchOverviewRoute:
+      AuthenticatedSeed_dispatchOverviewRoute,
+    AuthenticatedSeed_dispatchReportRoute:
+      AuthenticatedSeed_dispatchReportRoute,
+    AuthenticatedSeed_dispatchIndexRoute: AuthenticatedSeed_dispatchIndexRoute,
+  }
+
+const AuthenticatedSeed_dispatchRouteWithChildren =
+  AuthenticatedSeed_dispatchRoute._addFileChildren(
+    AuthenticatedSeed_dispatchRouteChildren,
+  )
+
+interface AuthenticatedSeed_requisitionRouteChildren {
+  AuthenticatedSeed_requisitionDataEntriesRoute: typeof AuthenticatedSeed_requisitionDataEntriesRoute
+  AuthenticatedSeed_requisitionOverviewRoute: typeof AuthenticatedSeed_requisitionOverviewRoute
+  AuthenticatedSeed_requisitionReportRoute: typeof AuthenticatedSeed_requisitionReportRoute
+  AuthenticatedSeed_requisitionIndexRoute: typeof AuthenticatedSeed_requisitionIndexRoute
+}
+
+const AuthenticatedSeed_requisitionRouteChildren: AuthenticatedSeed_requisitionRouteChildren =
+  {
+    AuthenticatedSeed_requisitionDataEntriesRoute:
+      AuthenticatedSeed_requisitionDataEntriesRoute,
+    AuthenticatedSeed_requisitionOverviewRoute:
+      AuthenticatedSeed_requisitionOverviewRoute,
+    AuthenticatedSeed_requisitionReportRoute:
+      AuthenticatedSeed_requisitionReportRoute,
+    AuthenticatedSeed_requisitionIndexRoute:
+      AuthenticatedSeed_requisitionIndexRoute,
+  }
+
+const AuthenticatedSeed_requisitionRouteWithChildren =
+  AuthenticatedSeed_requisitionRoute._addFileChildren(
+    AuthenticatedSeed_requisitionRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAccessControlRoute: typeof AuthenticatedAccessControlRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRouteWithChildren
   AuthenticatedSeed_contractRoute: typeof AuthenticatedSeed_contractRouteWithChildren
+  AuthenticatedSeed_dispatchRoute: typeof AuthenticatedSeed_dispatchRouteWithChildren
+  AuthenticatedSeed_requisitionRoute: typeof AuthenticatedSeed_requisitionRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccessControlRoute: AuthenticatedAccessControlRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedField_operationsRoute: AuthenticatedField_operationsRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRouteWithChildren,
   AuthenticatedSeed_contractRoute: AuthenticatedSeed_contractRouteWithChildren,
+  AuthenticatedSeed_dispatchRoute: AuthenticatedSeed_dispatchRouteWithChildren,
+  AuthenticatedSeed_requisitionRoute:
+    AuthenticatedSeed_requisitionRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

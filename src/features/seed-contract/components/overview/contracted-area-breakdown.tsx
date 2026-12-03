@@ -45,10 +45,12 @@ export function ContractedAreaBreakdown({
   title,
   nameHeader,
   rows,
+  description = 'Contracted acres and bags, with approved, pending, and rejected amounts.',
 }: {
   title: string;
   nameHeader: string;
   rows: ContractedAreaRow[];
+  description?: string;
 }) {
   const totals = useMemo(() => sumContractedAreaRows(rows), [rows]);
 
@@ -56,9 +58,7 @@ export function ContractedAreaBreakdown({
     <PageCard>
       <PageCardHeader>
         <CardTitle>{title}</CardTitle>
-        <CardDescription className="hidden sm:block">
-          Contracted acres and bags, with approved, pending, and rejected amounts.
-        </CardDescription>
+        <CardDescription className="hidden sm:block">{description}</CardDescription>
       </PageCardHeader>
       <PageCardContent>
         <div className="hidden overflow-hidden rounded-2xl border md:block">

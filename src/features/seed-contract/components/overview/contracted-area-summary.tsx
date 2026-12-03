@@ -6,12 +6,23 @@ import {
 } from '@/features/seed-contract/components/overview/contracted-status-amounts';
 import type { ContractedAreaAnalytics } from '@/features/seed-contract/lib/contracted-area';
 
-const cards = [
-  { label: 'Total contracted acres', unit: 'acres' },
-  { label: 'Total contracted bags', unit: 'bags' },
-] as const;
+const DEFAULT_LABELS = {
+  acres: 'Total contracted acres',
+  bags: 'Total contracted bags',
+} as const;
 
-export function ContractedAreaSummary({ analytics }: { analytics: ContractedAreaAnalytics }) {
+export function ContractedAreaSummary({
+  analytics,
+  labels = DEFAULT_LABELS,
+}: {
+  analytics: ContractedAreaAnalytics;
+  labels?: { acres: string; bags: string };
+}) {
+  const cards = [
+    { label: labels.acres, unit: 'acres' },
+    { label: labels.bags, unit: 'bags' },
+  ] as const;
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
       {cards.map((card) => (

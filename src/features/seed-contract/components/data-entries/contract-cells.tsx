@@ -62,7 +62,11 @@ export function RequisitionDetails({ requisitions }: { requisitions: SeedContrac
   );
 }
 
-export function ContractLinks({ contract }: { contract: SeedContract }) {
+export function ContractLinks({
+  contract,
+}: {
+  contract: Pick<SeedContract, 'engContractUrl' | 'hindiContractUrl'>;
+}) {
   if (!contract.engContractUrl && !contract.hindiContractUrl) {
     return <span className="text-muted-foreground">—</span>;
   }

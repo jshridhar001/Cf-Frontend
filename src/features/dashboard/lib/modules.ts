@@ -8,7 +8,11 @@ import {
   Warehouse,
 } from 'lucide-react';
 
-export type DashboardModulePath = '/seed_contract';
+export type DashboardModulePath =
+  | '/seed_contract'
+  | '/seed_requisition'
+  | '/seed_dispatch'
+  | '/field_operations';
 
 export type DashboardModule = {
   id: string;
@@ -31,18 +35,21 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     title: 'Seed Requisition',
     description: 'Track seed demand requests, variety allocations, and approval workflows.',
     icon: ClipboardList,
+    to: '/seed_requisition',
   },
   {
     id: 'seed-dispatch',
     title: 'Seed Dispatch',
     description: 'Schedule seed deliveries, monitor dispatch lots, and confirm receipts.',
     icon: Truck,
+    to: '/seed_dispatch',
   },
   {
     id: 'field-operations',
     title: 'Field Operations',
     description: 'Oversee plantations, field visits, crop inspections, and agronomic activities.',
     icon: Sprout,
+    to: '/field_operations',
   },
   {
     id: 'cold-storage',
