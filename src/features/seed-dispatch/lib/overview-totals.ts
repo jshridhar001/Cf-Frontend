@@ -18,6 +18,12 @@ export type SeedSizeColumnGroup = {
   generations: SeedSizeGenerationColumn[];
 };
 
+export type SeedSizeAcreRate = {
+  varietyId: string;
+  name: string;
+  seedBagsPerAcre: number | null;
+};
+
 export type DispatchOverviewRow = {
   id: string;
   name: string;
@@ -28,6 +34,7 @@ export type DispatchOverviewRow = {
   requestedAcres: string | null;
   dispatchedBags: number;
   dispatchedByColumn: Record<string, number>;
+  dispatchedAcresByColumn: Record<string, string>;
 };
 
 type QuantityBucket = {
@@ -40,6 +47,7 @@ type QuantityBucket = {
   requestedAcresCents: number | null;
   dispatchedBags: number;
   dispatchedByColumn: Map<string, number>;
+  dispatchedAcresCentsByColumn: Map<string, number>;
 };
 
 function acresToCents(value: string | null) {
@@ -67,9 +75,29 @@ function columnId(sizeName: string, generationName: string) {
   return `${sizeName}:${generationName}`;
 }
 
-function dispatchedByContract(dispatches: SeedDispatch[]) {
+function rateKey(varietyId: string, sizeName: string) {
+  return `${varietyId}:${sizeName}`;
+}
+
+function bagsPerAcreByVariety(seedSizes: SeedSizeAcreRate[]) {
+  const rates = new Map<string, number>();
+  for (const size of seedSizes) {
+    if (size.seedBagsPerAcre == null || size.seedBagsPerAcre === 0) continue;
+    rates.set(rateKey(size.varietyId, size.name), size.seedBagsPerAcre);
+  }
+  return rates;
+}
+
+function acresCentsForBags(bags: number, bagsPerAcre: number | undefined) {
+  if (bagsPerAcre == null) return null;
+  return Math.round((bags / bagsPerAcre) * 100);
+}
+
+function dispatchedByContract(dispatches: SeedDispatch[], seedSizes: SeedSizeAcreRate[]) {
+  const rates = bagsPerAcreByVariety(seedSizes);
   const totals = new Map<string, number>();
   const byColumn = new Map<string, Map<string, number>>();
+  const acresByColumn = new Map<string, Map<string, number>>();
 
   for (const dispatch of dispatches) {
     for (const stop of dispatch.dispatchRequisitions) {
@@ -80,11 +108,21 @@ function dispatchedByContract(dispatches: SeedDispatch[]) {
         const id = columnId(line.size.name, line.generation.name);
         columns.set(id, (columns.get(id) ?? 0) + line.bagQuantity);
         byColumn.set(stop.contract.id, columns);
+
+        const varietyId = stop.contract.variety?.id;
+        const acresCents = acresCentsForBags(
+          line.bagQuantity,
+          varietyId ? rates.get(rateKey(varietyId, line.size.name)) : undefined,
+        );
+        if (acresCents == null) continue;
+        const acres = acresByColumn.get(stop.contract.id) ?? new Map<string, number>();
+        acres.set(id, (acres.get(id) ?? 0) + acresCents);
+        acresByColumn.set(stop.contract.id, acres);
       }
     }
   }
 
-  return { totals, byColumn };
+  return { totals, byColumn, acresByColumn };
 }
 
 function seedSizeColumns(dispatches: SeedDispatch[]): SeedSizeColumnGroup[] {
@@ -121,6 +159,7 @@ function addContract(
   contract: SeedContract,
   dispatchedBags: number,
   columns: Map<string, number> | undefined,
+  acresColumns: Map<string, number> | undefined,
 ) {
   bucket.contractedBags = addNumber(bucket.contractedBags, contract.requestedBags);
   bucket.contractedAcresCents = addNumber(
@@ -138,9 +177,18 @@ function addContract(
 
   bucket.dispatchedBags += dispatchedBags;
 
-  if (!columns) return;
-  for (const [id, bags] of columns) {
-    bucket.dispatchedByColumn.set(id, (bucket.dispatchedByColumn.get(id) ?? 0) + bags);
+  if (columns) {
+    for (const [id, bags] of columns) {
+      bucket.dispatchedByColumn.set(id, (bucket.dispatchedByColumn.get(id) ?? 0) + bags);
+    }
+  }
+
+  if (!acresColumns) return;
+  for (const [id, cents] of acresColumns) {
+    bucket.dispatchedAcresCentsByColumn.set(
+      id,
+      (bucket.dispatchedAcresCentsByColumn.get(id) ?? 0) + cents,
+    );
   }
 }
 
@@ -155,6 +203,9 @@ function toRow(bucket: QuantityBucket): DispatchOverviewRow {
     requestedAcres: centsToAcres(bucket.requestedAcresCents),
     dispatchedBags: bucket.dispatchedBags,
     dispatchedByColumn: Object.fromEntries(bucket.dispatchedByColumn),
+    dispatchedAcresByColumn: Object.fromEntries(
+      [...bucket.dispatchedAcresCentsByColumn].map(([id, cents]) => [id, (cents / 100).toFixed(2)]),
+    ),
   };
 }
 
@@ -162,6 +213,7 @@ function groupRows(
   contracts: SeedContract[],
   dispatched: Map<string, number>,
   byColumn: Map<string, Map<string, number>>,
+  acresByColumn: Map<string, Map<string, number>>,
   keyOf: (contract: SeedContract) => { id: string; name: string; detail: string | null },
 ) {
   const buckets = new Map<string, QuantityBucket>();
@@ -178,8 +230,15 @@ function groupRows(
       requestedAcresCents: null,
       dispatchedBags: 0,
       dispatchedByColumn: new Map(),
+      dispatchedAcresCentsByColumn: new Map(),
     };
-    addContract(bucket, contract, dispatched.get(contract.id) ?? 0, byColumn.get(contract.id));
+    addContract(
+      bucket,
+      contract,
+      dispatched.get(contract.id) ?? 0,
+      byColumn.get(contract.id),
+      acresByColumn.get(contract.id),
+    );
     buckets.set(key.id, bucket);
   }
 
@@ -206,19 +265,40 @@ function farmerDetail(contract: SeedContract) {
   return [contract.farmer.station.name, contract.farmer.family?.name].filter(Boolean).join(' · ');
 }
 
-export function dispatchOverviewTotals(contracts: SeedContract[], dispatches: SeedDispatch[]) {
-  const dispatched = dispatchedByContract(dispatches);
+function countedDispatches(dispatches: SeedDispatch[], includeInTransit: boolean) {
+  if (includeInTransit) return dispatches;
+  return dispatches.filter((dispatch) => dispatch.status !== 'IN_TRANSIT');
+}
+
+export function dispatchOverviewTotals(
+  contracts: SeedContract[],
+  dispatches: SeedDispatch[],
+  seedSizes: SeedSizeAcreRate[] = [],
+  includeInTransit = false,
+) {
+  const counted = countedDispatches(dispatches, includeInTransit);
+  const dispatched = dispatchedByContract(counted, seedSizes);
   const group = (
     keyOf: (contract: SeedContract) => { id: string; name: string; detail: string | null },
-  ) => groupRows(contracts, dispatched.totals, dispatched.byColumn, keyOf);
+  ) =>
+    groupRows(contracts, dispatched.totals, dispatched.byColumn, dispatched.acresByColumn, keyOf);
 
   return {
-    sizeColumns: seedSizeColumns(dispatches),
+    sizeColumns: seedSizeColumns(counted),
     byFarmer: group((contract) => ({
       id: contract.farmer.id,
       name: contract.farmer.name,
       detail: farmerDetail(contract) || null,
     })),
+    byFamily: group((contract) => ({
+      id: contract.farmer.family?.id ?? 'no-family',
+      name: contract.farmer.family?.name ?? 'No family',
+      detail: null,
+    })).sort((left, right) => {
+      if (left.id === 'no-family') return 1;
+      if (right.id === 'no-family') return -1;
+      return left.name.localeCompare(right.name);
+    }),
     byStation: group((contract) => ({
       id: contract.farmer.station.id,
       name: contract.farmer.station.name,

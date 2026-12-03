@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useSeedSizes } from '@/features/master/api/use-seed-sizes';
 import { useSeedContracts } from '@/features/seed-contract/api/use-seed-contracts';
 import { useSeedDispatches } from '@/features/seed-dispatch/api/use-seed-dispatches';
 import { DispatchOverviewTable } from '@/features/seed-dispatch/components/overview/dispatch-overview-tables';
@@ -23,28 +26,40 @@ export function OverviewTabContent() {
     isError: dispatchesError,
     error: dispatchesLoadError,
   } = useSeedDispatches();
+  const {
+    data: seedSizes,
+    isPending: seedSizesPending,
+    isError: seedSizesError,
+    error: seedSizesLoadError,
+  } = useSeedSizes();
+  const [generationId, setGenerationId] = useState<string | null>(null);
+  const [includeInTransit, setIncludeInTransit] = useState(false);
 
   const totals = useMemo(
-    () => (contracts && dispatches ? dispatchOverviewTotals(contracts, dispatches) : null),
-    [contracts, dispatches],
+    () =>
+      contracts && dispatches && seedSizes
+        ? dispatchOverviewTotals(contracts, dispatches, seedSizes, includeInTransit)
+        : null,
+    [contracts, dispatches, seedSizes, includeInTransit],
   );
   const generations = useMemo(
     () => (totals ? overviewGenerations(totals.sizeColumns) : []),
     [totals],
   );
-  const [generationId, setGenerationId] = useState<string | null>(null);
   const selectedGenerationId = generations.some((generation) => generation.id === generationId)
     ? generationId
     : (generations[0]?.id ?? null);
 
   const loading =
     (contractsPending && contracts === undefined) ||
-    (dispatchesPending && dispatches === undefined);
+    (dispatchesPending && dispatches === undefined) ||
+    (seedSizesPending && seedSizes === undefined);
 
   return (
     <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       {loading ? (
         <>
+          <Skeleton className="h-64 w-full rounded-4xl" />
           <Skeleton className="h-64 w-full rounded-4xl" />
           <Skeleton className="h-64 w-full rounded-4xl" />
           <Skeleton className="h-64 w-full rounded-4xl" />
@@ -63,19 +78,35 @@ export function OverviewTabContent() {
         </p>
       ) : null}
 
+      {seedSizesError && seedSizes === undefined ? (
+        <p className="text-sm text-destructive">
+          {getApiErrorMessage(seedSizesLoadError, 'Failed to load seed sizes.')}
+        </p>
+      ) : null}
+
       {totals ? (
         <>
-          {generations.length > 0 && selectedGenerationId ? (
-            <Tabs value={selectedGenerationId} onValueChange={setGenerationId}>
-              <TabsList className="w-full sm:w-fit">
-                {generations.map((generation) => (
-                  <TabsTrigger key={generation.id} value={generation.id}>
-                    {generation.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          ) : null}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {generations.length > 0 && selectedGenerationId ? (
+              <Tabs value={selectedGenerationId} onValueChange={setGenerationId}>
+                <TabsList className="w-full sm:w-fit">
+                  {generations.map((generation) => (
+                    <TabsTrigger key={generation.id} value={generation.id}>
+                      {generation.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
+            ) : null}
+            <div className="flex items-center gap-2">
+              <Switch
+                id="include-in-transit"
+                checked={includeInTransit}
+                onCheckedChange={setIncludeInTransit}
+              />
+              <Label htmlFor="include-in-transit">Include In-Transit</Label>
+            </div>
+          </div>
           <DispatchOverviewTable
             title="By farmer"
             nameHeader="Farmer"
@@ -83,6 +114,15 @@ export function OverviewTabContent() {
             rows={totals.byFarmer}
             sizeColumns={totals.sizeColumns}
             generationId={selectedGenerationId}
+          />
+          <DispatchOverviewTable
+            title="By family"
+            nameHeader="Family"
+            description="Contracted, requested, and dispatched quantities for each family."
+            rows={totals.byFamily}
+            sizeColumns={totals.sizeColumns}
+            generationId={selectedGenerationId}
+            pinLastRowId="no-family"
           />
           <DispatchOverviewTable
             title="By station"

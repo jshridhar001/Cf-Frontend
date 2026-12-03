@@ -26,6 +26,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -73,6 +74,67 @@ type DispatchLine = {
   lineCount: number;
 };
 
+type LotTotals = {
+  contractedBags: number | null;
+  contractedAcres: string | null;
+  requestedBags: number | null;
+  requestedAcres: string | null;
+  quantity: number;
+};
+
+function addAcres(currentCents: number | null, value: string | null) {
+  if (value == null) return currentCents;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return currentCents;
+  return (currentCents ?? 0) + Math.round(parsed * 100);
+}
+
+function lotTotals(dispatches: SeedDispatch[]): LotTotals {
+  let contractedBags: number | null = null;
+  let contractedAcresCents: number | null = null;
+  let requestedBags: number | null = null;
+  let requestedAcresCents: number | null = null;
+  let quantity = 0;
+
+  for (const dispatch of dispatches) {
+    for (const stop of dispatch.dispatchRequisitions) {
+      if (stop.contract.requestedBags != null) {
+        contractedBags = (contractedBags ?? 0) + stop.contract.requestedBags;
+      }
+      contractedAcresCents = addAcres(contractedAcresCents, stop.contract.requestedAcres);
+      if (stop.requisition?.bags != null) {
+        requestedBags = (requestedBags ?? 0) + stop.requisition.bags;
+      }
+      requestedAcresCents = addAcres(requestedAcresCents, stop.requisition?.acres ?? null);
+      for (const line of stop.sizeLines) {
+        quantity += line.bagQuantity;
+      }
+    }
+  }
+
+  return {
+    contractedBags,
+    contractedAcres: contractedAcresCents == null ? null : (contractedAcresCents / 100).toFixed(2),
+    requestedBags,
+    requestedAcres: requestedAcresCents == null ? null : (requestedAcresCents / 100).toFixed(2),
+    quantity,
+  };
+}
+
+function mixedTotalText(bags: number | null, acres: string | null) {
+  const parts = [
+    bags == null ? null : `${bags} bags`,
+    acres == null ? null : `${acres} acres`,
+  ].filter((part) => part != null);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+function TotalQuantity({ bags, acres }: { bags: number | null; acres: string | null }) {
+  const text = mixedTotalText(bags, acres);
+  if (!text) return <span className="text-muted-foreground">—</span>;
+  return <span className="tabular-nums">{text}</span>;
+}
+
 function dispatchLines(stops: Array<SeedDispatchStop | null>): DispatchLine[] {
   return stops.flatMap((stop) => {
     const sizeLines = stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null];
@@ -114,6 +176,7 @@ export function SeedDispatchesTable({
   const farmerFilter = (table.getColumn('farmer')?.getFilterValue() as string | undefined) ?? '';
   const statusFilter = (table.getColumn('status')?.getFilterValue() as string | undefined) ?? 'all';
   const visibleDispatches = table.getRowModel().rows.map((row) => row.original);
+  const totals = lotTotals(visibleDispatches);
   const displayedRowCount = visibleDispatches.reduce((count, dispatch) => {
     const stops = dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
     return count + dispatchLines(stops).length;
@@ -275,99 +338,145 @@ export function SeedDispatchesTable({
               </TableRow>
             )}
           </TableBody>
+          {visibleDispatches.length > 0 ? (
+            <TableFooter>
+              <TableRow className="hover:bg-transparent">
+                {table.getAllLeafColumns().map((column, index) => (
+                  <TableCell
+                    key={column.id}
+                    className={
+                      column.id === 'contracted' ||
+                      column.id === 'requested' ||
+                      column.id === 'dispatchedQuantity'
+                        ? 'text-right font-medium'
+                        : 'font-medium'
+                    }
+                  >
+                    {column.id === 'contracted' ? (
+                      <TotalQuantity bags={totals.contractedBags} acres={totals.contractedAcres} />
+                    ) : column.id === 'requested' ? (
+                      <TotalQuantity bags={totals.requestedBags} acres={totals.requestedAcres} />
+                    ) : column.id === 'dispatchedQuantity' ? (
+                      <span className="tabular-nums">{totals.quantity}</span>
+                    ) : index === 0 ? (
+                      'Total'
+                    ) : null}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableFooter>
+          ) : null}
         </Table>
       </div>
 
       <ItemGroup className="md:hidden">
-        {table.getRowModel().rows.length ? (
-          table.getRowModel().rows.map((row) => {
-            const dispatch = row.original;
-            const stops =
-              dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
-            const details = [
-              ['Truck number', dispatch.truckNumber],
-              ['Driver mobile', dispatch.driverMobile],
-              ['Gate pass', dispatch.manualGatePassNumber],
-              ['Net weight', dispatch.netWeight],
-              ['system_entry_date', formatContractDate(dispatch.createdAt)],
-            ] as const;
+        {table.getRowModel().rows.length
+          ? table.getRowModel().rows.map((row) => {
+              const dispatch = row.original;
+              const stops =
+                dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
+              const details = [
+                ['Truck number', dispatch.truckNumber],
+                ['Driver mobile', dispatch.driverMobile],
+                ['Gate pass', dispatch.manualGatePassNumber],
+                ['Net weight', dispatch.netWeight],
+                ['system_entry_date', formatContractDate(dispatch.createdAt)],
+              ] as const;
 
-            return (
-              <Item key={row.id} variant="outline" size="sm" className="items-start">
-                <ItemHeader className="gap-3">
-                  <ItemContent className="min-w-0">
-                    <ItemTitle>{dispatch.toLocation}</ItemTitle>
-                    <ItemDescription>
-                      {formatContractDate(dispatch.dispatchDate) ?? '—'}
-                    </ItemDescription>
-                  </ItemContent>
-                  <SeedDispatchStatusBadge status={dispatch.status} />
-                </ItemHeader>
-                <ItemContent>
-                  {details.map(([label, value]) =>
-                    value ? (
-                      <ItemDescription key={label}>
-                        {label}: {value}
+              return (
+                <Item key={row.id} variant="outline" size="sm" className="items-start">
+                  <ItemHeader className="gap-3">
+                    <ItemContent className="min-w-0">
+                      <ItemTitle>{dispatch.toLocation}</ItemTitle>
+                      <ItemDescription>
+                        {formatContractDate(dispatch.dispatchDate) ?? '—'}
                       </ItemDescription>
-                    ) : null,
-                  )}
-                  {stops.map((stop) => (
-                    <div
-                      key={stop?.id ?? dispatch.id}
-                      className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
-                    >
-                      <LotFarmer stop={stop} />
-                      <div className="text-sm">
-                        <span className="text-muted-foreground">Station: </span>
-                        <LotText value={lotStation(stop)} />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-muted-foreground">Contracted</span>
-                          <LotQuantity value={lotContracted(stop)} />
+                    </ItemContent>
+                    <SeedDispatchStatusBadge status={dispatch.status} />
+                  </ItemHeader>
+                  <ItemContent>
+                    {details.map(([label, value]) =>
+                      value ? (
+                        <ItemDescription key={label}>
+                          {label}: {value}
+                        </ItemDescription>
+                      ) : null,
+                    )}
+                    {stops.map((stop) => (
+                      <div
+                        key={stop?.id ?? dispatch.id}
+                        className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
+                      >
+                        <LotFarmer stop={stop} />
+                        <div className="text-sm">
+                          <span className="text-muted-foreground">Station: </span>
+                          <LotText value={lotStation(stop)} />
                         </div>
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-muted-foreground">Requested</span>
-                          <LotQuantity value={lotRequested(stop)} />
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-muted-foreground">Contracted</span>
+                            <LotQuantity value={lotContracted(stop)} />
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-muted-foreground">Requested</span>
+                            <LotQuantity value={lotRequested(stop)} />
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-2 text-sm">
+                          <div>
+                            <span className="text-muted-foreground">Variety dispatched: </span>
+                            <LotText value={lotVariety(stop)} />
+                          </div>
+                          {(stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null]).map(
+                            (line, lineIndex) => (
+                              <div
+                                key={line?.id ?? `${stop?.id ?? dispatch.id}-${lineIndex}`}
+                                className="grid grid-cols-2 gap-x-3 gap-y-1"
+                              >
+                                <span>
+                                  <span className="text-muted-foreground">Seed size: </span>
+                                  <LotText value={lotSize(line)} />
+                                </span>
+                                <span>
+                                  <span className="text-muted-foreground">Generation: </span>
+                                  <LotText value={lotGeneration(line)} />
+                                </span>
+                                <span>
+                                  <span className="text-muted-foreground">Quantity: </span>
+                                  <LotQuantity value={lotBagQuantity(line)} />
+                                </span>
+                                <span>
+                                  <span className="text-muted-foreground">from_cold_storage: </span>
+                                  <LotText value={lotColdStorage(line)} />
+                                </span>
+                              </div>
+                            ),
+                          )}
                         </div>
                       </div>
-                      <div className="flex flex-col gap-2 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">Variety dispatched: </span>
-                          <LotText value={lotVariety(stop)} />
-                        </div>
-                        {(stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null]).map(
-                          (line, lineIndex) => (
-                            <div
-                              key={line?.id ?? `${stop?.id ?? dispatch.id}-${lineIndex}`}
-                              className="grid grid-cols-2 gap-x-3 gap-y-1"
-                            >
-                              <span>
-                                <span className="text-muted-foreground">Seed size: </span>
-                                <LotText value={lotSize(line)} />
-                              </span>
-                              <span>
-                                <span className="text-muted-foreground">Generation: </span>
-                                <LotText value={lotGeneration(line)} />
-                              </span>
-                              <span>
-                                <span className="text-muted-foreground">Quantity: </span>
-                                <LotQuantity value={lotBagQuantity(line)} />
-                              </span>
-                              <span>
-                                <span className="text-muted-foreground">from_cold_storage: </span>
-                                <LotText value={lotColdStorage(line)} />
-                              </span>
-                            </div>
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </ItemContent>
-              </Item>
-            );
-          })
+                    ))}
+                  </ItemContent>
+                </Item>
+              );
+            })
+          : null}
+        {visibleDispatches.length > 0 ? (
+          <Item variant="outline" size="sm" className="items-start">
+            <ItemHeader>
+              <ItemTitle>Total</ItemTitle>
+            </ItemHeader>
+            <ItemContent>
+              <ItemDescription>
+                Contracted: {mixedTotalText(totals.contractedBags, totals.contractedAcres) ?? '—'}
+              </ItemDescription>
+              <ItemDescription>
+                Requested: {mixedTotalText(totals.requestedBags, totals.requestedAcres) ?? '—'}
+              </ItemDescription>
+              <ItemDescription>
+                Quantity: <span className="tabular-nums">{totals.quantity}</span>
+              </ItemDescription>
+            </ItemContent>
+          </Item>
         ) : (
           <div className="rounded-2xl border px-3 py-8 text-center text-sm text-muted-foreground">
             No results.

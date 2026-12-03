@@ -77,7 +77,7 @@ function dispatch(id: string, stops: SeedDispatchStop[]): SeedDispatch {
   return {
     id,
     toLocation: 'Bazpur',
-    status: 'IN_TRANSIT',
+    status: 'DELIVERED',
     dispatchDate: '2026-03-01',
     truckNumber: 'UK01',
     driverMobile: null,
@@ -188,6 +188,12 @@ describe('dispatchOverviewTotals', () => {
     );
 
     expect(rows.byFarmer.map((row) => row.name)).toEqual(['Asha', 'Bala']);
+    expect(rows.byFamily.map((row) => row.name)).toEqual(['Sharma', 'No family']);
+    expect(rows.byFamily.find((row) => row.name === 'Sharma')).toMatchObject({
+      contractedBags: 10,
+      contractedAcres: '3.00',
+      dispatchedBags: 8,
+    });
     expect(rows.byFarmer[0]).toMatchObject({
       contractedBags: 10,
       contractedAcres: '3.00',
@@ -315,5 +321,108 @@ describe('dispatchOverviewTotals', () => {
     ]);
     expect(overviewGenerations(rows.sizeColumns)).toEqual([{ id: 'G2', name: 'G2' }]);
     expect(rows.byFarmer[0]?.dispatchedByColumn).toEqual({ '40-45:G2': 9 });
+  });
+
+  it('leaves in-transit dispatches out until they are included', () => {
+    const delivered = stop('delivered', 'contract-1', [10]);
+    const inTransit = stop('in-transit', 'contract-1', [4]);
+    for (const entry of [delivered, inTransit]) {
+      entry.contract = { ...entry.contract, variety: { id: 'variety-jyoti', name: 'Jyoti' } };
+      entry.sizeLines[0] = {
+        ...entry.sizeLines[0],
+        size: { id: 'size-40', name: '40-45' },
+        generation: { id: 'g1', name: 'G1' },
+      };
+    }
+
+    const contracts = [
+      contract({ id: 'contract-1', variety: { id: 'variety-jyoti', name: 'Jyoti' } }),
+    ];
+    const dispatches = [
+      dispatch('delivered-dispatch', [delivered]),
+      { ...dispatch('transit-dispatch', [inTransit]), status: 'IN_TRANSIT' as const },
+    ];
+    const rates = [{ varietyId: 'variety-jyoti', name: '40-45', seedBagsPerAcre: 5 }];
+
+    expect(dispatchOverviewTotals(contracts, dispatches, rates).byFarmer[0]).toMatchObject({
+      dispatchedBags: 10,
+      dispatchedByColumn: { '40-45:G1': 10 },
+      dispatchedAcresByColumn: { '40-45:G1': '2.00' },
+    });
+    expect(dispatchOverviewTotals(contracts, dispatches, rates, true).byFarmer[0]).toMatchObject({
+      dispatchedBags: 14,
+      dispatchedByColumn: { '40-45:G1': 14 },
+      dispatchedAcresByColumn: { '40-45:G1': '2.80' },
+    });
+  });
+
+  it('converts dispatched bags to acres with each variety rate and keeps generations apart', () => {
+    const jyotiG1 = stop('stop-1', 'jyoti-contract', [10]);
+    const jyotiG2 = stop('stop-2', 'jyoti-contract', [5]);
+    const pukhrajG1 = stop('stop-3', 'pukhraj-contract', [8]);
+    const unrated = stop('stop-4', 'other-contract', [6]);
+
+    for (const entry of [jyotiG1, jyotiG2]) {
+      entry.contract = { ...entry.contract, variety: { id: 'variety-jyoti', name: 'Jyoti' } };
+      entry.sizeLines[0] = {
+        ...entry.sizeLines[0],
+        size: { id: 'size-40', name: '40-45' },
+        generation: { id: entry.id, name: entry.id === 'stop-1' ? 'G1' : 'G2' },
+      };
+    }
+    pukhrajG1.contract = {
+      ...pukhrajG1.contract,
+      variety: { id: 'variety-pukhraj', name: 'Pukhraj' },
+    };
+    pukhrajG1.sizeLines[0] = {
+      ...pukhrajG1.sizeLines[0],
+      size: { id: 'size-40b', name: '40-45' },
+      generation: { id: 'g1', name: 'G1' },
+    };
+    unrated.contract = { ...unrated.contract, variety: { id: 'variety-other', name: 'Other' } };
+    unrated.sizeLines[0] = {
+      ...unrated.sizeLines[0],
+      size: { id: 'size-35', name: '35-40' },
+      generation: { id: 'g1-other', name: 'G1' },
+    };
+
+    const rows = dispatchOverviewTotals(
+      [
+        contract({ id: 'jyoti-contract', variety: { id: 'variety-jyoti', name: 'Jyoti' } }),
+        contract({
+          id: 'pukhraj-contract',
+          variety: { id: 'variety-pukhraj', name: 'Pukhraj' },
+        }),
+        contract({
+          id: 'other-contract',
+          farmer: {
+            id: 'farmer-2',
+            name: 'Bala',
+            station: { id: 'station-bazpur', name: 'Bazpur' },
+            family: null,
+          },
+          variety: { id: 'variety-other', name: 'Other' },
+        }),
+      ],
+      [dispatch('dispatch-1', [jyotiG1, jyotiG2, pukhrajG1, unrated])],
+      [
+        { varietyId: 'variety-jyoti', name: '40-45', seedBagsPerAcre: 5 },
+        { varietyId: 'variety-pukhraj', name: '40-45', seedBagsPerAcre: 4 },
+        { varietyId: 'variety-other', name: '35-40', seedBagsPerAcre: null },
+      ],
+    );
+
+    expect(rows.byVariety.find((row) => row.name === 'Jyoti')?.dispatchedAcresByColumn).toEqual({
+      '40-45:G1': '2.00',
+      '40-45:G2': '1.00',
+    });
+    expect(rows.byFarmer.find((row) => row.name === 'Asha')?.dispatchedAcresByColumn).toEqual({
+      '40-45:G1': '4.00',
+      '40-45:G2': '1.00',
+    });
+    expect(rows.byFarmer.find((row) => row.name === 'Bala')).toMatchObject({
+      dispatchedByColumn: { '35-40:G1': 6 },
+      dispatchedAcresByColumn: {},
+    });
   });
 });
