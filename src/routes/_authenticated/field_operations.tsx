@@ -1,6 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { FieldOperationsPage } from '@/features/field-operations/components/field-operations-page';
+import { createFileRoute, Outlet } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/_authenticated/field_operations')({
-  component: FieldOperationsPage,
+  component: FieldOperationsLayout,
 });
+
+function FieldOperationsLayout() {
+  return <Outlet />;
+}

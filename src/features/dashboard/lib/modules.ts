@@ -12,7 +12,8 @@ export type DashboardModulePath =
   | '/seed_contract'
   | '/seed_requisition'
   | '/seed_dispatch'
-  | '/field_operations';
+  | '/field_operations'
+  | '/cold_storage';
 
 export type DashboardModule = {
   id: string;
@@ -56,6 +57,7 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     title: 'Cold Storage',
     description: 'Monitor cold store inventory, gate passes, and facility storage status.',
     icon: Warehouse,
+    to: '/cold_storage',
   },
   {
     id: 'transfer-stock',
