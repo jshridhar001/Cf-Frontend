@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ChevronDown, ClipboardCheck, ImageIcon, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { parseDateOnlyString } from '@/components/ui/date-picker';
@@ -12,8 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { SAMPLE_FIELD_VISIT } from '@/features/field-view/data/sample-field';
-import type { FieldVisit } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/field-visit-types';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useFieldVisits } from '@/features/field-view/api/use-field-visits';
+import { AddFieldVisitSheet } from '@/features/field-view/components/add-field-visit-sheet';
+import { DeleteFieldVisitDialog } from '@/features/field-view/components/delete-field-visit-dialog';
+import type { FieldVisit } from '@/features/field-view/types/field-visit';
 import { cn } from '@/lib/utils';
 
 function formatVisitDate(value: string) {
@@ -108,7 +111,15 @@ function VisitPhotoDialog({
   );
 }
 
-function FieldVisitCard({ visit }: { visit: FieldVisit }) {
+function FieldVisitCard({
+  visit,
+  onEdit,
+  onDelete,
+}: {
+  visit: FieldVisit;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   const photos = (visit.mediaUrls ?? []).filter((url) => url.length > 0);
   const [photosOpen, setPhotosOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -203,7 +214,13 @@ function FieldVisitCard({ visit }: { visit: FieldVisit }) {
             <span />
           )}
           <div className="ml-auto flex gap-2">
-            <Button type="button" variant="outline" size="sm" className="min-h-11 px-3 sm:min-h-8">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-11 px-3 sm:min-h-8"
+              onClick={onEdit}
+            >
               <Pencil />
               Edit
             </Button>
@@ -212,6 +229,7 @@ function FieldVisitCard({ visit }: { visit: FieldVisit }) {
               variant="outline"
               size="sm"
               className="min-h-11 px-3 text-destructive hover:text-destructive sm:min-h-8"
+              onClick={onDelete}
             >
               <Trash2 />
               Delete
@@ -231,31 +249,81 @@ function FieldVisitCard({ visit }: { visit: FieldVisit }) {
   );
 }
 
-const visits = [SAMPLE_FIELD_VISIT];
+export function FieldVisitsTab({ fieldId }: { fieldId: string }) {
+  const visitsQuery = useFieldVisits(fieldId);
+  const [visitOpen, setVisitOpen] = useState(false);
+  const [editing, setEditing] = useState<FieldVisit | null>(null);
+  const [deleting, setDeleting] = useState<FieldVisit | null>(null);
+  const visits = useMemo(() => {
+    return [...(visitsQuery.data ?? [])].sort(
+      (a, b) => a.startDate.localeCompare(b.startDate) || a.createdAt.localeCompare(b.createdAt),
+    );
+  }, [visitsQuery.data]);
 
-export function FieldVisitsTab() {
   return (
     <div className="mt-4 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight">Timeline</h2>
-          <p className="text-sm text-muted-foreground">{visitCountLabel(visits.length)}</p>
+          {visitsQuery.isPending ? (
+            <Skeleton className="mt-1.5 h-4 w-28" />
+          ) : (
+            <p className="text-sm text-muted-foreground">{visitCountLabel(visits.length)}</p>
+          )}
         </div>
-        <Button className="h-11 shrink-0 px-4 sm:h-9">
+        <Button
+          className="h-11 shrink-0 px-4 sm:h-9"
+          onClick={() => {
+            setEditing(null);
+            setVisitOpen(true);
+          }}
+        >
           <Plus />
           Add visit
         </Button>
       </div>
 
-      <ol className="relative flex flex-col gap-3">
-        <span
-          aria-hidden
-          className="absolute top-6 bottom-6 left-4 border-l border-dashed border-border sm:left-5"
-        />
-        {visits.map((visit) => (
-          <FieldVisitCard key={visit.id} visit={visit} />
-        ))}
-      </ol>
+      {visitsQuery.isPending ? <Skeleton className="h-36 w-full rounded-xl" /> : null}
+      {visitsQuery.isError ? (
+        <p className="text-sm text-muted-foreground">Couldn't load field visits.</p>
+      ) : null}
+      {visitsQuery.isSuccess && visits.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No visits recorded yet.</p>
+      ) : null}
+
+      {visits.length > 0 ? (
+        <ol className="relative flex flex-col gap-3">
+          <span
+            aria-hidden
+            className="absolute top-6 bottom-6 left-4 border-l border-dashed border-border sm:left-5"
+          />
+          {visits.map((visit) => (
+            <FieldVisitCard
+              key={visit.id}
+              visit={visit}
+              onEdit={() => {
+                setEditing(visit);
+                setVisitOpen(true);
+              }}
+              onDelete={() => setDeleting(visit)}
+            />
+          ))}
+        </ol>
+      ) : null}
+
+      <AddFieldVisitSheet
+        fieldId={fieldId}
+        visit={editing}
+        open={visitOpen}
+        onOpenChange={setVisitOpen}
+      />
+      <DeleteFieldVisitDialog
+        visit={deleting}
+        open={deleting != null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+      />
     </div>
   );
 }

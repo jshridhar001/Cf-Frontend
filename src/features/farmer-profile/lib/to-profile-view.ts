@@ -1,3 +1,4 @@
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import type {
   ApiFarmerProfile,
   ProfileDispatch,
@@ -16,7 +17,6 @@ import type {
   SeedDispatchRequisition,
   SeedDispatchStop,
 } from '@/features/seed-dispatch/types';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
 
 export type FarmerProfileSummary = {
   id: string;

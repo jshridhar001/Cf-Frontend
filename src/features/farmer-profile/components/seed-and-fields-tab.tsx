@@ -21,24 +21,28 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { AddFieldSheet } from '@/features/farmer-profile/fields/components/add-field-sheet';
+import { DeleteFieldDialog } from '@/features/farmer-profile/fields/components/delete-field-dialog';
+import { EditFieldSheet } from '@/features/farmer-profile/fields/components/edit-field-sheet';
+import { FieldPlotMap } from '@/features/farmer-profile/fields/components/field-plot-map';
+import { ViewFieldMapDialog } from '@/features/farmer-profile/fields/components/view-field-map-dialog';
+import { getFieldSurvey } from '@/features/farmer-profile/fields/lib/field-survey';
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import { FarmerStockSummaryTable } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/farmer-stock-summary-table';
-import { FieldPlotMap } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/field-plot-map';
-import { ViewFieldMapDialog } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/view-field-map-dialog';
-import { getFieldSurvey } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/field-survey';
 import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
 
 export function SeedAndFieldsTab({
   stock,
   fields,
+  farmerId,
   parcelsLabel = 'this farmer',
 }: {
   stock: FarmerStockSummary;
   fields: FarmerField[];
+  /** Required to add fields; omit on views that span several farmers (e.g. a family). */
+  farmerId?: string;
   parcelsLabel?: string;
 }) {
-  const [viewingField, setViewingField] = useState<FarmerField | null>(null);
-
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <PageCard>
@@ -52,27 +56,25 @@ export function SeedAndFieldsTab({
           <FarmerStockSummaryTable summary={stock} />
         </PageCardContent>
       </PageCard>
-      <FieldsPlantedCard
-        fields={fields}
-        parcelsLabel={parcelsLabel}
-        viewingField={viewingField}
-        onView={setViewingField}
-      />
+      <FieldsPlantedCard fields={fields} farmerId={farmerId} parcelsLabel={parcelsLabel} />
     </div>
   );
 }
 
 function FieldsPlantedCard({
   fields,
+  farmerId,
   parcelsLabel,
-  viewingField,
-  onView,
 }: {
   fields: FarmerField[];
+  farmerId?: string;
   parcelsLabel: string;
-  viewingField: FarmerField | null;
-  onView: (field: FarmerField | null) => void;
 }) {
+  const [addOpen, setAddOpen] = useState(false);
+  const [viewingField, setViewingField] = useState<FarmerField | null>(null);
+  const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  const [deletingField, setDeletingField] = useState<FarmerField | null>(null);
+
   return (
     <PageCard>
       <PageCardHeader>
@@ -85,59 +87,110 @@ function FieldsPlantedCard({
         <CardDescription className="hidden sm:block">
           Land parcels associated with {parcelsLabel}
         </CardDescription>
-        <CardAction>
-          <Button type="button" className="hidden md:inline-flex">
-            <Plus data-icon="inline-start" />
-            Add field
-          </Button>
-          <Button
-            type="button"
-            size="icon"
-            className="min-h-11 min-w-11 md:hidden"
-            aria-label="Add field"
-          >
-            <Plus />
-          </Button>
-        </CardAction>
+        {farmerId ? (
+          <CardAction>
+            <Button
+              type="button"
+              className="hidden md:inline-flex"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus data-icon="inline-start" />
+              Add field
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              className="min-h-11 min-w-11 md:hidden"
+              aria-label="Add field"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus />
+            </Button>
+          </CardAction>
+        ) : null}
       </PageCardHeader>
       <PageCardContent>
-        <div className="hidden overflow-hidden rounded-md border md:block">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead className="w-36">Plot</TableHead>
-                <TableHead>Field</TableHead>
-                <TableHead>Survey area</TableHead>
-                <TableHead className="w-28">Map</TableHead>
-                <TableHead className="w-24">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        {fields.length === 0 ? (
+          <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
+            No fields planted for {parcelsLabel}.
+          </p>
+        ) : (
+          <>
+            <div className="hidden overflow-hidden rounded-md border md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead className="w-36">Plot</TableHead>
+                    <TableHead>Field</TableHead>
+                    <TableHead>Survey area</TableHead>
+                    <TableHead className="w-28">Map</TableHead>
+                    <TableHead className="w-24">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {fields.map((field) => (
+                    <FieldRow
+                      key={field.id}
+                      field={field}
+                      onView={() => setViewingField(field)}
+                      onEdit={() => setEditingFieldId(field.id)}
+                      onDelete={() => setDeletingField(field)}
+                    />
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <ItemGroup className="md:hidden">
               {fields.map((field) => (
-                <FieldRow key={field.id} field={field} onView={() => onView(field)} />
+                <FieldListItem
+                  key={field.id}
+                  field={field}
+                  onView={() => setViewingField(field)}
+                  onEdit={() => setEditingFieldId(field.id)}
+                  onDelete={() => setDeletingField(field)}
+                />
               ))}
-            </TableBody>
-          </Table>
-        </div>
-        <ItemGroup className="md:hidden">
-          {fields.map((field) => (
-            <FieldListItem key={field.id} field={field} onView={() => onView(field)} />
-          ))}
-        </ItemGroup>
+            </ItemGroup>
+          </>
+        )}
       </PageCardContent>
+      {farmerId ? (
+        <AddFieldSheet farmerId={farmerId} open={addOpen} onOpenChange={setAddOpen} />
+      ) : null}
+      <EditFieldSheet
+        fieldId={editingFieldId}
+        open={editingFieldId !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingFieldId(null);
+        }}
+      />
+      <DeleteFieldDialog
+        field={deletingField}
+        open={deletingField !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeletingField(null);
+        }}
+      />
       <ViewFieldMapDialog
         field={viewingField}
         onOpenChange={(open) => {
-          if (!open) onView(null);
+          if (!open) setViewingField(null);
         }}
       />
     </PageCard>
   );
 }
 
-function FieldRow({ field, onView }: { field: FarmerField; onView: () => void }) {
+type FieldItemActions = {
+  field: FarmerField;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+};
+
+function FieldRow({ field, onView, onEdit, onDelete }: FieldItemActions) {
   const survey = useMemo(
     () => (field.geoLocation ? getFieldSurvey(field.geoLocation) : null),
     [field.geoLocation],
@@ -164,13 +217,13 @@ function FieldRow({ field, onView }: { field: FarmerField; onView: () => void })
       <TableCell>{survey ? survey.formattedArea.primary : <EmptyValue />}</TableCell>
       <TableCell>{survey ? <ViewMapButton onClick={onView} /> : <EmptyValue />}</TableCell>
       <TableCell>
-        <FieldRowActions />
+        <FieldRowActions onEdit={onEdit} onDelete={onDelete} />
       </TableCell>
     </TableRow>
   );
 }
 
-function FieldListItem({ field, onView }: { field: FarmerField; onView: () => void }) {
+function FieldListItem({ field, onView, onEdit, onDelete }: FieldItemActions) {
   const survey = useMemo(
     () => (field.geoLocation ? getFieldSurvey(field.geoLocation) : null),
     [field.geoLocation],
@@ -199,13 +252,21 @@ function FieldListItem({ field, onView }: { field: FarmerField; onView: () => vo
       </ItemContent>
       <ItemActions>
         {survey ? <ViewMapButton className="min-h-11" onClick={onView} /> : null}
-        <FieldRowActions className="min-h-11 min-w-11" />
+        <FieldRowActions className="min-h-11 min-w-11" onEdit={onEdit} onDelete={onDelete} />
       </ItemActions>
     </Item>
   );
 }
 
-function FieldRowActions({ className }: { className?: string }) {
+function FieldRowActions({
+  className,
+  onEdit,
+  onDelete,
+}: {
+  className?: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
@@ -214,6 +275,7 @@ function FieldRowActions({ className }: { className?: string }) {
         size="icon-sm"
         className={className}
         aria-label="Edit field"
+        onClick={onEdit}
       >
         <Pencil />
       </Button>
@@ -223,6 +285,7 @@ function FieldRowActions({ className }: { className?: string }) {
         size="icon-sm"
         className={className}
         aria-label="Delete field"
+        onClick={onDelete}
       >
         <Trash2 />
       </Button>

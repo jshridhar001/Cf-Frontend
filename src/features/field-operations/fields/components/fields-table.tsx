@@ -31,8 +31,8 @@ import {
   MasterTableSortHeader,
 } from '@/features/master/components/master-table-sort-header';
 import { masterTableFeatures } from '@/features/master/lib/master-table-features';
-import { ViewFieldMapDialog } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/view-field-map-dialog';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
+import { ViewFieldMapDialog } from '@/features/farmer-profile/fields/components/view-field-map-dialog';
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import { cn } from '@/lib/utils';
 
 function toFarmerField(field: FieldMaster): FarmerField {

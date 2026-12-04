@@ -6,6 +6,6 @@ export const Route = createFileRoute('/_authenticated/farmers/$id/fields/$fieldI
 });
 
 function FieldViewRoute() {
-  const { id } = Route.useParams();
-  return <FieldViewPage farmerId={id} />;
+  const { id, fieldId } = Route.useParams();
+  return <FieldViewPage farmerId={id} fieldId={fieldId} />;
 }

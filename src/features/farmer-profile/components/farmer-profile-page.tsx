@@ -94,6 +94,7 @@ export function FarmerProfilePage({ farmerId }: { farmerId: string }) {
             dispatches={view.dispatches}
             stock={stock}
             fields={view.fields}
+            farmerId={view.farmer.id}
           />
         </>
       ) : null}

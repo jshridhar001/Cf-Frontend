@@ -2,8 +2,8 @@ import { Map as MapIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import type { FieldMaster } from '@/features/field-operations/fields/types';
-import { FieldPlotMap } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/field-plot-map';
-import { getFieldSurvey } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/field-survey';
+import { FieldPlotMap } from '@/features/farmer-profile/fields/components/field-plot-map';
+import { getFieldSurvey } from '@/features/farmer-profile/fields/lib/field-survey';
 import { cn } from '@/lib/utils';
 
 export function FieldMapCell({

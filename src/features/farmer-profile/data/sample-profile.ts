@@ -1,7 +1,7 @@
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
 import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
 
 const createdAt = '2026-09-27T05:34:00.000Z';
 const updatedAt = '2026-10-02T07:49:00.000Z';

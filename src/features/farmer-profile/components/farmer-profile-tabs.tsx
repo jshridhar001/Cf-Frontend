@@ -5,10 +5,10 @@ import { SeedAndFieldsTab } from '@/features/farmer-profile/components/seed-and-
 import { SeedContractsTab } from '@/features/farmer-profile/components/seed-contracts-tab';
 import { SeedDispatchTab } from '@/features/farmer-profile/components/seed-dispatch-tab';
 import { SeedRequisitionTab } from '@/features/farmer-profile/components/seed-requisition-tab';
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
 import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
 
 const tabs = [
   {
@@ -44,12 +44,14 @@ export function FarmerProfileTabs({
   dispatches,
   stock,
   fields,
+  farmerId,
   parcelsLabel = 'this farmer',
 }: {
   contracts: SeedContract[];
   dispatches: SeedDispatch[];
   stock: FarmerStockSummary;
   fields: FarmerField[];
+  farmerId?: string;
   parcelsLabel?: string;
 }) {
   const [activeTab, setActiveTab] = useState<TabValue>('contracts');
@@ -87,7 +89,12 @@ export function FarmerProfileTabs({
         <SeedDispatchTab dispatches={dispatches} />
       </TabsContent>
       <TabsContent value="fields">
-        <SeedAndFieldsTab stock={stock} fields={fields} parcelsLabel={parcelsLabel} />
+        <SeedAndFieldsTab
+          stock={stock}
+          fields={fields}
+          farmerId={farmerId}
+          parcelsLabel={parcelsLabel}
+        />
       </TabsContent>
     </Tabs>
   );

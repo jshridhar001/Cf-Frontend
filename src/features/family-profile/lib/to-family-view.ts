@@ -5,7 +5,7 @@ import {
 } from '@/features/farmer-profile/lib/to-profile-view';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
-import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
+import type { FarmerField } from '@/features/farmer-profile/fields/types';
 
 export type FamilySummary = {
   id: string;
