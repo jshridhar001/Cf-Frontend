@@ -25,6 +25,7 @@ import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSeed_contractRouteImport } from './routes/_authenticated/seed_contract'
 import { Route as AuthenticatedSeed_dispatchRouteImport } from './routes/_authenticated/seed_dispatch'
 import { Route as AuthenticatedSeed_requisitionRouteImport } from './routes/_authenticated/seed_requisition'
+import { Route as AuthenticatedTask_managerRouteImport } from './routes/_authenticated/task_manager'
 import { Route as AuthenticatedAccessControlPermissionsRouteImport } from './routes/_authenticated/access-control.permissions'
 import { Route as AuthenticatedAccessControlSessionsRouteImport } from './routes/_authenticated/access-control.sessions'
 import { Route as AuthenticatedAccessControlUsersRouteImport } from './routes/_authenticated/access-control.users'
@@ -60,6 +61,7 @@ import { Route as AuthenticatedSeed_contractOverviewRouteImport } from './routes
 import { Route as AuthenticatedSeed_contractReportRouteImport } from './routes/_authenticated/seed_contract.report'
 import { Route as AuthenticatedSeed_contractReportsRouteImport } from './routes/_authenticated/seed_contract.reports'
 import { Route as AuthenticatedSeed_dispatchIndexRouteImport } from './routes/_authenticated/seed_dispatch.index'
+import { Route as AuthenticatedSeed_dispatchCreateRouteImport } from './routes/_authenticated/seed_dispatch.create'
 import { Route as AuthenticatedSeed_dispatchDataEntriesRouteImport } from './routes/_authenticated/seed_dispatch.data-entries'
 import { Route as AuthenticatedSeed_dispatchOverviewRouteImport } from './routes/_authenticated/seed_dispatch.overview'
 import { Route as AuthenticatedSeed_dispatchReportRouteImport } from './routes/_authenticated/seed_dispatch.report'
@@ -93,6 +95,7 @@ import { Route as AuthenticatedField_operationsStripTestPreDehaulmingDataEntries
 import { Route as AuthenticatedField_operationsStripTestPreDehaulmingOverviewRouteImport } from './routes/_authenticated/field_operations.strip-test-pre-dehaulming.overview'
 import { Route as AuthenticatedField_operationsStripTestPreDehaulmingReportRouteImport } from './routes/_authenticated/field_operations.strip-test-pre-dehaulming.report'
 import { Route as AuthenticatedMasterFacilitiesIdRouteImport } from './routes/_authenticated/master.facilities_.$id'
+import { Route as AuthenticatedTask_managerOfficersOfficerIdRouteImport } from './routes/_authenticated/task_manager_.officers.$officerId'
 import { Route as AuthenticatedFarmersIdFieldsFieldIdRouteImport } from './routes/_authenticated/farmers.$id.fields.$fieldId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -178,6 +181,12 @@ const AuthenticatedSeed_requisitionRoute =
   AuthenticatedSeed_requisitionRouteImport.update({
     id: '/seed_requisition',
     path: '/seed_requisition',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedTask_managerRoute =
+  AuthenticatedTask_managerRouteImport.update({
+    id: '/task_manager',
+    path: '/task_manager',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAccessControlPermissionsRoute =
@@ -386,6 +395,12 @@ const AuthenticatedSeed_dispatchIndexRoute =
   AuthenticatedSeed_dispatchIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
+const AuthenticatedSeed_dispatchCreateRoute =
+  AuthenticatedSeed_dispatchCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
     getParentRoute: () => AuthenticatedSeed_dispatchRoute,
   } as any)
 const AuthenticatedSeed_dispatchDataEntriesRoute =
@@ -600,6 +615,12 @@ const AuthenticatedMasterFacilitiesIdRoute =
     path: '/facilities/$id',
     getParentRoute: () => AuthenticatedMasterRoute,
   } as any)
+const AuthenticatedTask_managerOfficersOfficerIdRoute =
+  AuthenticatedTask_managerOfficersOfficerIdRouteImport.update({
+    id: '/task_manager_/officers/$officerId',
+    path: '/task_manager/officers/$officerId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedFarmersIdFieldsFieldIdRoute =
   AuthenticatedFarmersIdFieldsFieldIdRouteImport.update({
     id: '/$fieldId',
@@ -623,6 +644,7 @@ export interface FileRoutesByFullPath {
   '/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
   '/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
   '/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
+  '/task_manager': typeof AuthenticatedTask_managerRoute
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -654,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
   '/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
@@ -691,6 +714,7 @@ export interface FileRoutesByFullPath {
   '/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/task_manager/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
   '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesByTo {
@@ -704,6 +728,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/master': typeof AuthenticatedMasterRouteWithChildren
+  '/task_manager': typeof AuthenticatedTask_managerRoute
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -735,6 +760,7 @@ export interface FileRoutesByTo {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
   '/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
@@ -772,6 +798,7 @@ export interface FileRoutesByTo {
   '/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/task_manager/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
   '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesById {
@@ -792,6 +819,7 @@ export interface FileRoutesById {
   '/_authenticated/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
   '/_authenticated/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
   '/_authenticated/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
+  '/_authenticated/task_manager': typeof AuthenticatedTask_managerRoute
   '/_authenticated/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/_authenticated/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/_authenticated/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -823,6 +851,7 @@ export interface FileRoutesById {
   '/_authenticated/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/_authenticated/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/_authenticated/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/_authenticated/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/_authenticated/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/_authenticated/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
   '/_authenticated/seed_dispatch/report': typeof AuthenticatedSeed_dispatchReportRoute
@@ -860,6 +889,7 @@ export interface FileRoutesById {
   '/_authenticated/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/_authenticated/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/_authenticated/master/facilities_/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/_authenticated/task_manager_/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
   '/_authenticated/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRouteTypes {
@@ -880,6 +910,7 @@ export interface FileRouteTypes {
     | '/seed_contract'
     | '/seed_dispatch'
     | '/seed_requisition'
+    | '/task_manager'
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
@@ -911,6 +942,7 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/create'
     | '/seed_dispatch/data-entries'
     | '/seed_dispatch/overview'
     | '/seed_dispatch/report'
@@ -948,6 +980,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/overview'
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
+    | '/task_manager/officers/$officerId'
     | '/farmers/$id/fields/$fieldId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -961,6 +994,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/families'
     | '/master'
+    | '/task_manager'
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
@@ -992,6 +1026,7 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/create'
     | '/seed_dispatch/data-entries'
     | '/seed_dispatch/overview'
     | '/seed_dispatch/report'
@@ -1029,6 +1064,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/overview'
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
+    | '/task_manager/officers/$officerId'
     | '/farmers/$id/fields/$fieldId'
   id:
     | '__root__'
@@ -1048,6 +1084,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_contract'
     | '/_authenticated/seed_dispatch'
     | '/_authenticated/seed_requisition'
+    | '/_authenticated/task_manager'
     | '/_authenticated/access-control/permissions'
     | '/_authenticated/access-control/sessions'
     | '/_authenticated/access-control/users'
@@ -1079,6 +1116,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_contract/overview'
     | '/_authenticated/seed_contract/report'
     | '/_authenticated/seed_contract/reports'
+    | '/_authenticated/seed_dispatch/create'
     | '/_authenticated/seed_dispatch/data-entries'
     | '/_authenticated/seed_dispatch/overview'
     | '/_authenticated/seed_dispatch/report'
@@ -1116,6 +1154,7 @@ export interface FileRouteTypes {
     | '/_authenticated/field_operations/strip-test-pre-dehaulming/overview'
     | '/_authenticated/field_operations/strip-test-pre-dehaulming/report'
     | '/_authenticated/master/facilities_/$id'
+    | '/_authenticated/task_manager_/officers/$officerId'
     | '/_authenticated/farmers/$id/fields/$fieldId'
   fileRoutesById: FileRoutesById
 }
@@ -1239,6 +1278,13 @@ declare module '@tanstack/react-router' {
       path: '/seed_requisition'
       fullPath: '/seed_requisition'
       preLoaderRoute: typeof AuthenticatedSeed_requisitionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/task_manager': {
+      id: '/_authenticated/task_manager'
+      path: '/task_manager'
+      fullPath: '/task_manager'
+      preLoaderRoute: typeof AuthenticatedTask_managerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/access-control/permissions': {
@@ -1486,6 +1532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSeed_dispatchIndexRouteImport
       parentRoute: typeof AuthenticatedSeed_dispatchRoute
     }
+    '/_authenticated/seed_dispatch/create': {
+      id: '/_authenticated/seed_dispatch/create'
+      path: '/create'
+      fullPath: '/seed_dispatch/create'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchCreateRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
     '/_authenticated/seed_dispatch/data-entries': {
       id: '/_authenticated/seed_dispatch/data-entries'
       path: '/data-entries'
@@ -1716,6 +1769,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/master/facilities/$id'
       preLoaderRoute: typeof AuthenticatedMasterFacilitiesIdRouteImport
       parentRoute: typeof AuthenticatedMasterRoute
+    }
+    '/_authenticated/task_manager_/officers/$officerId': {
+      id: '/_authenticated/task_manager_/officers/$officerId'
+      path: '/task_manager/officers/$officerId'
+      fullPath: '/task_manager/officers/$officerId'
+      preLoaderRoute: typeof AuthenticatedTask_managerOfficersOfficerIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/farmers/$id/fields/$fieldId': {
       id: '/_authenticated/farmers/$id/fields/$fieldId'
@@ -2104,6 +2164,7 @@ const AuthenticatedSeed_contractRouteWithChildren =
   )
 
 interface AuthenticatedSeed_dispatchRouteChildren {
+  AuthenticatedSeed_dispatchCreateRoute: typeof AuthenticatedSeed_dispatchCreateRoute
   AuthenticatedSeed_dispatchDataEntriesRoute: typeof AuthenticatedSeed_dispatchDataEntriesRoute
   AuthenticatedSeed_dispatchOverviewRoute: typeof AuthenticatedSeed_dispatchOverviewRoute
   AuthenticatedSeed_dispatchReportRoute: typeof AuthenticatedSeed_dispatchReportRoute
@@ -2112,6 +2173,8 @@ interface AuthenticatedSeed_dispatchRouteChildren {
 
 const AuthenticatedSeed_dispatchRouteChildren: AuthenticatedSeed_dispatchRouteChildren =
   {
+    AuthenticatedSeed_dispatchCreateRoute:
+      AuthenticatedSeed_dispatchCreateRoute,
     AuthenticatedSeed_dispatchDataEntriesRoute:
       AuthenticatedSeed_dispatchDataEntriesRoute,
     AuthenticatedSeed_dispatchOverviewRoute:
@@ -2162,6 +2225,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSeed_contractRoute: typeof AuthenticatedSeed_contractRouteWithChildren
   AuthenticatedSeed_dispatchRoute: typeof AuthenticatedSeed_dispatchRouteWithChildren
   AuthenticatedSeed_requisitionRoute: typeof AuthenticatedSeed_requisitionRouteWithChildren
+  AuthenticatedTask_managerRoute: typeof AuthenticatedTask_managerRoute
+  AuthenticatedTask_managerOfficersOfficerIdRoute: typeof AuthenticatedTask_managerOfficersOfficerIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -2178,6 +2243,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSeed_dispatchRoute: AuthenticatedSeed_dispatchRouteWithChildren,
   AuthenticatedSeed_requisitionRoute:
     AuthenticatedSeed_requisitionRouteWithChildren,
+  AuthenticatedTask_managerRoute: AuthenticatedTask_managerRoute,
+  AuthenticatedTask_managerOfficersOfficerIdRoute:
+    AuthenticatedTask_managerOfficersOfficerIdRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -21,7 +21,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { SAMPLE_FIELDS, SAMPLE_STOCK } from '@/features/farmer-profile/data/sample-profile';
 import { FarmerStockSummaryTable } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/farmer-stock-summary-table';
 import { FieldPlotMap } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/field-plot-map';
 import { ViewFieldMapDialog } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/view-field-map-dialog';
@@ -30,12 +29,12 @@ import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profil
 import type { FarmerField } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/types';
 
 export function SeedAndFieldsTab({
-  stock = SAMPLE_STOCK,
-  fields = SAMPLE_FIELDS,
+  stock,
+  fields,
   parcelsLabel = 'this farmer',
 }: {
-  stock?: FarmerStockSummary;
-  fields?: FarmerField[];
+  stock: FarmerStockSummary;
+  fields: FarmerField[];
   parcelsLabel?: string;
 }) {
   const [viewingField, setViewingField] = useState<FarmerField | null>(null);

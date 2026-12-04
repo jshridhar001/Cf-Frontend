@@ -22,18 +22,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
-import {
-  FAMILY_DISPATCHES,
-  FAMILY_FIELDS,
-  FAMILY_MEMBERS,
-  familyApprovedRequisitionCount,
-  familyBagsReceived,
-  familyContractLabel,
-  familyDeliveredDispatchCount,
-  familyFieldAcres,
-  familyRequisitionCount,
-  SAMPLE_FAMILY,
-} from '@/features/family-profile/data/sample-family';
+import type { FamilySummary } from '@/features/family-profile/lib/to-family-view';
+import type { FarmerProfileStats } from '@/features/farmer-profile/lib/to-profile-view';
 import { cn } from '@/lib/utils';
 
 function familyInitials(name: string) {
@@ -42,16 +32,16 @@ function familyInitials(name: string) {
   return letters.join('') || '?';
 }
 
-function DetailField({ label, value }: { label: string; value: string }) {
+function DetailField({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="space-y-1.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-semibold tracking-tight">{value}</dd>
+      <dd className="text-sm font-semibold tracking-tight">{value || '—'}</dd>
     </div>
   );
 }
 
-function FamilyActions() {
+function FamilyActions({ name }: { name: string }) {
   return (
     <div className="flex shrink-0 items-center justify-start gap-2 md:justify-end">
       <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8">
@@ -65,7 +55,7 @@ function FamilyActions() {
             variant="outline"
             size="icon"
             className="min-h-11 min-w-11 md:size-8 md:min-h-8 md:min-w-8"
-            aria-label={`More actions for ${SAMPLE_FAMILY.name}`}
+            aria-label={`More actions for ${name}`}
           >
             <MoreHorizontal />
           </Button>
@@ -104,71 +94,74 @@ function StatTile({
   );
 }
 
-function FamilyFacts() {
-  const requisitions = familyRequisitionCount();
-  const approved = familyApprovedRequisitionCount();
-  const delivered = familyDeliveredDispatchCount();
-  const primary = FAMILY_MEMBERS[0];
-
+function FamilyFacts({ family, stats }: { family: FamilySummary; stats: FarmerProfileStats }) {
   return (
     <PageCardContent className="space-y-6 md:space-y-8">
       <dl className="grid gap-5 sm:grid-cols-3 sm:gap-10">
-        <DetailField label="Members" value={String(FAMILY_MEMBERS.length)} />
-        <DetailField label="Primary grower" value={primary?.name ?? '—'} />
-        <DetailField label="Contract" value={familyContractLabel()} />
+        <DetailField label="Members" value={String(family.memberCount)} />
+        <DetailField label="Primary grower" value={family.primaryName} />
+        <DetailField label="Contract" value={stats.contractLabel} />
       </dl>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={Package} label="Seed bags received" value={String(familyBagsReceived())} />
+        <StatTile icon={Package} label="Seed bags received" value={String(stats.bagsReceived)} />
         <StatTile
           icon={ClipboardList}
           label="Seed requisitions"
-          value={String(requisitions)}
-          caption={`${approved} approved`}
+          value={String(stats.requisitionCount)}
+          caption={`${stats.approvedRequisitionCount} approved`}
         />
         <StatTile
           icon={Truck}
           label="Seed dispatches"
-          value={String(FAMILY_DISPATCHES.length)}
-          caption={`${delivered} delivered`}
+          value={String(stats.dispatchCount)}
+          caption={`${stats.deliveredDispatchCount} delivered`}
         />
         <StatTile
           icon={Sprout}
           label="Fields planted"
-          value={String(FAMILY_FIELDS.length)}
-          caption={`${familyFieldAcres()} acres`}
+          value={String(stats.fieldCount)}
+          caption={`${stats.fieldAcres} acres`}
         />
       </div>
     </PageCardContent>
   );
 }
 
-function IdentityMeta() {
+function IdentityMeta({ family }: { family: FamilySummary }) {
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <span>Account #{SAMPLE_FAMILY.accountNumber}</span>
-      <span aria-hidden>·</span>
-      <span className="inline-flex items-center gap-1.5">
-        <Phone className="size-3.5" aria-hidden />
-        {SAMPLE_FAMILY.mobileNumber}
-      </span>
+      <span>Account #{family.accountNumber}</span>
+      {family.mobileNumber ? (
+        <>
+          <span aria-hidden>·</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Phone className="size-3.5" aria-hidden />
+            {family.mobileNumber}
+          </span>
+        </>
+      ) : null}
     </p>
   );
 }
 
-function PlaceMeta() {
+function PlaceMeta({ family }: { family: FamilySummary }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-      <span className="inline-flex items-center gap-1.5">
-        <MapPin className="size-3.5 shrink-0" aria-hidden />
-        {SAMPLE_FAMILY.station}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <MapPinned className="size-3.5 shrink-0" aria-hidden />
-        {SAMPLE_FAMILY.village}
-      </span>
+      {family.station ? (
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="size-3.5 shrink-0" aria-hidden />
+          {family.station}
+        </span>
+      ) : null}
+      {family.village ? (
+        <span className="inline-flex items-center gap-1.5">
+          <MapPinned className="size-3.5 shrink-0" aria-hidden />
+          {family.village}
+        </span>
+      ) : null}
       <span className="inline-flex items-center gap-1.5">
         <Users className="size-3.5 shrink-0" aria-hidden />
-        {FAMILY_MEMBERS.length} members
+        {family.memberCount} {family.memberCount === 1 ? 'member' : 'members'}
       </span>
       <Badge variant="outline" className="border-primary/25 bg-primary/10 text-primary">
         Family
@@ -177,7 +170,13 @@ function PlaceMeta() {
   );
 }
 
-export function FamilyDetailsCard() {
+export function FamilyDetailsCard({
+  family,
+  stats,
+}: {
+  family: FamilySummary;
+  stats: FarmerProfileStats;
+}) {
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
@@ -186,15 +185,15 @@ export function FamilyDetailsCard() {
         <PageCardHeader className="gap-2">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
-              {familyInitials(SAMPLE_FAMILY.name)}
+              {familyInitials(family.name)}
             </div>
             <div className="min-w-0">
               <h2 className="font-heading text-lg font-semibold tracking-tight text-balance">
-                {SAMPLE_FAMILY.name}
+                {family.name}
               </h2>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{SAMPLE_FAMILY.station}</span>
+                <span className="truncate">{family.station ?? '—'}</span>
               </p>
               <Button
                 type="button"
@@ -211,14 +210,14 @@ export function FamilyDetailsCard() {
         <div className={cn(detailsOpen ? 'block' : 'hidden')}>
           <PageCardContent className="space-y-5 pt-1 pb-5">
             <div className="space-y-3">
-              <IdentityMeta />
-              <PlaceMeta />
+              <IdentityMeta family={family} />
+              <PlaceMeta family={family} />
             </div>
-            <FamilyActions />
+            <FamilyActions name={family.name} />
           </PageCardContent>
           <Separator />
           <div className="pt-5">
-            <FamilyFacts />
+            <FamilyFacts family={family} stats={stats} />
           </div>
         </div>
       </div>
@@ -228,24 +227,24 @@ export function FamilyDetailsCard() {
           <div className="flex items-start justify-between gap-8">
             <div className="flex min-w-0 items-start gap-4">
               <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-base font-semibold text-primary">
-                {familyInitials(SAMPLE_FAMILY.name)}
+                {familyInitials(family.name)}
               </div>
               <div className="min-w-0 space-y-3 pt-0.5">
                 <div className="space-y-1">
                   <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-                    {SAMPLE_FAMILY.name}
+                    {family.name}
                   </h2>
-                  <IdentityMeta />
+                  <IdentityMeta family={family} />
                 </div>
-                <PlaceMeta />
+                <PlaceMeta family={family} />
               </div>
             </div>
-            <FamilyActions />
+            <FamilyActions name={family.name} />
           </div>
         </PageCardHeader>
         <Separator />
         <div className="pt-6">
-          <FamilyFacts />
+          <FamilyFacts family={family} stats={stats} />
         </div>
       </div>
     </PageCard>

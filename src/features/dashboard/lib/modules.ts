@@ -3,13 +3,14 @@ import {
   ClipboardList,
   FileChartColumn,
   FileText,
+  ListTodo,
   type LucideIcon,
   Sprout,
   Truck,
   Users,
   Warehouse,
 } from 'lucide-react';
-import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
+import { canAccessAdminRoutes, isFieldOfficerRole } from '@/features/auth/lib/authorization';
 
 export type DashboardModulePath =
   | '/farmers'
@@ -17,6 +18,7 @@ export type DashboardModulePath =
   | '/seed_requisition'
   | '/seed_dispatch'
   | '/field_operations'
+  | '/task_manager'
   | '/cold_storage'
   | '/cf_report';
 
@@ -65,6 +67,13 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     to: '/field_operations',
   },
   {
+    id: 'task-manager',
+    title: 'Task Manager',
+    description: 'Track scheduled field tasks across plantations and field officers.',
+    icon: ListTodo,
+    to: '/task_manager',
+  },
+  {
     id: 'cold-storage',
     title: 'Cold Storage',
     description: 'Monitor cold store inventory, gate passes, and facility storage status.',
@@ -80,10 +89,23 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
 ];
 
 const FIELD_OPERATIONS_MODULE_ID = 'field-operations';
+const TASK_MANAGER_MODULE_ID = 'task-manager';
+const FIELD_STAFF_MODULE_IDS = new Set([FIELD_OPERATIONS_MODULE_ID, TASK_MANAGER_MODULE_ID]);
+
+const MY_TASKS_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
+  title: 'My Tasks',
+  description: 'See the field tasks and season schedule assigned to you.',
+};
 
 export function dashboardModulesForRole(role?: string | null): readonly DashboardModule[] {
-  if (canAccessAdminRoutes(role)) return DASHBOARD_MODULES;
-  return DASHBOARD_MODULES.filter((module) => module.id === FIELD_OPERATIONS_MODULE_ID);
+  const modules = canAccessAdminRoutes(role)
+    ? DASHBOARD_MODULES
+    : DASHBOARD_MODULES.filter((module) => FIELD_STAFF_MODULE_IDS.has(module.id));
+
+  if (!isFieldOfficerRole(role)) return modules;
+  return modules.map((module) =>
+    module.id === TASK_MANAGER_MODULE_ID ? { ...module, ...MY_TASKS_MODULE } : module,
+  );
 }
 
 export const MASTER_REPORT_MODULES: readonly DashboardModule[] = [

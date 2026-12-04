@@ -2,12 +2,11 @@ import { useMemo, useState } from 'react';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { Badge } from '@/components/ui/badge';
 import { CardAction, CardDescription, CardTitle } from '@/components/ui/card';
-import { SAMPLE_CONTRACTS } from '@/features/farmer-profile/data/sample-profile';
 import { columns } from '@/features/seed-contract/components/data-entries/columns';
 import { SeedContractsTable } from '@/features/seed-contract/components/data-entries/seed-contracts-table';
 import type { SeedContract } from '@/features/seed-contract/types';
 
-export function SeedContractsTab({ contracts = SAMPLE_CONTRACTS }: { contracts?: SeedContract[] }) {
+export function SeedContractsTab({ contracts }: { contracts: SeedContract[] }) {
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
   const rows = useMemo(() => contracts, [contracts]);
   const rowLabel = displayedRowCount === 1 ? 'row' : 'rows';

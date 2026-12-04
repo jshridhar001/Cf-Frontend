@@ -22,17 +22,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
-import {
-  SAMPLE_DISPATCHES,
-  SAMPLE_FARMER,
-  SAMPLE_FIELDS,
-  sampleApprovedRequisitionCount,
-  sampleBagsReceived,
-  sampleContractLabel,
-  sampleDeliveredDispatchCount,
-  sampleFieldAcres,
-  sampleRequisitionCount,
-} from '@/features/farmer-profile/data/sample-profile';
+import type {
+  FarmerProfileStats,
+  FarmerProfileSummary,
+} from '@/features/farmer-profile/lib/to-profile-view';
 import { cn } from '@/lib/utils';
 
 function farmerInitials(name: string) {
@@ -41,16 +34,16 @@ function farmerInitials(name: string) {
   return letters.join('') || '?';
 }
 
-function DetailField({ label, value }: { label: string; value: string }) {
+function DetailField({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="space-y-1.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-semibold tracking-tight">{value}</dd>
+      <dd className="text-sm font-semibold tracking-tight">{value || '—'}</dd>
     </div>
   );
 }
 
-function FarmerActions() {
+function FarmerActions({ name }: { name: string }) {
   return (
     <div className="flex shrink-0 items-center justify-start gap-2 md:justify-end">
       <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8">
@@ -64,7 +57,7 @@ function FarmerActions() {
             variant="outline"
             size="icon"
             className="min-h-11 min-w-11 md:size-8 md:min-h-8 md:min-w-8"
-            aria-label={`More actions for ${SAMPLE_FARMER.name}`}
+            aria-label={`More actions for ${name}`}
           >
             <MoreHorizontal />
           </Button>
@@ -103,80 +96,93 @@ function StatTile({
   );
 }
 
-function FarmerFacts() {
-  const requisitions = sampleRequisitionCount();
-  const approved = sampleApprovedRequisitionCount();
-  const delivered = sampleDeliveredDispatchCount();
-  const fieldAcres = sampleFieldAcres();
-
+function FarmerFacts({
+  farmer,
+  stats,
+}: {
+  farmer: FarmerProfileSummary;
+  stats: FarmerProfileStats;
+}) {
   return (
     <PageCardContent className="space-y-6 md:space-y-8">
       <dl className="grid gap-5 sm:grid-cols-3 sm:gap-10">
-        <DetailField label="Aadhaar number" value={SAMPLE_FARMER.aadharNumber} />
-        <DetailField label="PAN number" value={SAMPLE_FARMER.panNumber} />
-        <DetailField label="Contract" value={sampleContractLabel()} />
+        <DetailField label="Aadhaar number" value={farmer.aadharNumber} />
+        <DetailField label="PAN number" value={farmer.panNumber} />
+        <DetailField label="Contract" value={stats.contractLabel} />
       </dl>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={Package} label="Seed bags received" value={String(sampleBagsReceived())} />
+        <StatTile icon={Package} label="Seed bags received" value={String(stats.bagsReceived)} />
         <StatTile
           icon={ClipboardList}
           label="Seed requisitions"
-          value={String(requisitions)}
-          caption={`${approved} approved`}
+          value={String(stats.requisitionCount)}
+          caption={`${stats.approvedRequisitionCount} approved`}
         />
         <StatTile
           icon={Truck}
           label="Seed dispatches"
-          value={String(SAMPLE_DISPATCHES.length)}
-          caption={`${delivered} delivered`}
+          value={String(stats.dispatchCount)}
+          caption={`${stats.deliveredDispatchCount} delivered`}
         />
         <StatTile
           icon={Sprout}
           label="Fields planted"
-          value={String(SAMPLE_FIELDS.length)}
-          caption={`${fieldAcres} acres`}
+          value={String(stats.fieldCount)}
+          caption={`${stats.fieldAcres} acres`}
         />
       </div>
     </PageCardContent>
   );
 }
 
-function IdentityMeta() {
+function IdentityMeta({ farmer }: { farmer: FarmerProfileSummary }) {
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <span>Account #{SAMPLE_FARMER.accountNumber}</span>
+      <span>Account #{farmer.accountNumber}</span>
       <span aria-hidden>·</span>
       <span className="inline-flex items-center gap-1.5">
         <Phone className="size-3.5" aria-hidden />
-        {SAMPLE_FARMER.mobileNumber}
+        {farmer.mobileNumber}
       </span>
     </p>
   );
 }
 
-function PlaceMeta() {
+function PlaceMeta({ farmer }: { farmer: FarmerProfileSummary }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-      <span className="inline-flex items-center gap-1.5">
-        <MapPin className="size-3.5 shrink-0" aria-hidden />
-        {SAMPLE_FARMER.station}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <MapPinned className="size-3.5 shrink-0" aria-hidden />
-        {SAMPLE_FARMER.village}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <Users className="size-3.5 shrink-0" aria-hidden />
-        {SAMPLE_FARMER.family}
-      </span>
+      {farmer.station ? (
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="size-3.5 shrink-0" aria-hidden />
+          {farmer.station}
+        </span>
+      ) : null}
+      {farmer.village ? (
+        <span className="inline-flex items-center gap-1.5">
+          <MapPinned className="size-3.5 shrink-0" aria-hidden />
+          {farmer.village}
+        </span>
+      ) : null}
+      {farmer.family ? (
+        <span className="inline-flex items-center gap-1.5">
+          <Users className="size-3.5 shrink-0" aria-hidden />
+          {farmer.family}
+        </span>
+      ) : null}
       <Badge variant="outline" className="border-primary/25 bg-primary/10 text-primary">
-        {SAMPLE_FARMER.accountType}
+        {farmer.accountTypeLabel}
       </Badge>
     </div>
   );
 }
 
-export function FarmerDetailsCard() {
+export function FarmerDetailsCard({
+  farmer,
+  stats,
+}: {
+  farmer: FarmerProfileSummary;
+  stats: FarmerProfileStats;
+}) {
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
@@ -185,15 +191,15 @@ export function FarmerDetailsCard() {
         <PageCardHeader className="gap-2">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
-              {farmerInitials(SAMPLE_FARMER.name)}
+              {farmerInitials(farmer.name)}
             </div>
             <div className="min-w-0">
               <h2 className="font-heading text-lg font-semibold tracking-tight text-balance">
-                {SAMPLE_FARMER.name}
+                {farmer.name}
               </h2>
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{SAMPLE_FARMER.station}</span>
+                <span className="truncate">{farmer.station ?? '—'}</span>
               </p>
               <Button
                 type="button"
@@ -210,14 +216,14 @@ export function FarmerDetailsCard() {
         <div className={cn(detailsOpen ? 'block' : 'hidden')}>
           <PageCardContent className="space-y-5 pt-1 pb-5">
             <div className="space-y-3">
-              <IdentityMeta />
-              <PlaceMeta />
+              <IdentityMeta farmer={farmer} />
+              <PlaceMeta farmer={farmer} />
             </div>
-            <FarmerActions />
+            <FarmerActions name={farmer.name} />
           </PageCardContent>
           <Separator />
           <div className="pt-5">
-            <FarmerFacts />
+            <FarmerFacts farmer={farmer} stats={stats} />
           </div>
         </div>
       </div>
@@ -227,24 +233,24 @@ export function FarmerDetailsCard() {
           <div className="flex items-start justify-between gap-8">
             <div className="flex min-w-0 items-start gap-4">
               <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-base font-semibold text-primary">
-                {farmerInitials(SAMPLE_FARMER.name)}
+                {farmerInitials(farmer.name)}
               </div>
               <div className="min-w-0 space-y-3 pt-0.5">
                 <div className="space-y-1">
                   <h2 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-                    {SAMPLE_FARMER.name}
+                    {farmer.name}
                   </h2>
-                  <IdentityMeta />
+                  <IdentityMeta farmer={farmer} />
                 </div>
-                <PlaceMeta />
+                <PlaceMeta farmer={farmer} />
               </div>
             </div>
-            <FarmerActions />
+            <FarmerActions name={farmer.name} />
           </div>
         </PageCardHeader>
         <Separator />
         <div className="pt-6">
-          <FarmerFacts />
+          <FarmerFacts farmer={farmer} stats={stats} />
         </div>
       </div>
     </PageCard>

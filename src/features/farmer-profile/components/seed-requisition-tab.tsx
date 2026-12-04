@@ -2,18 +2,13 @@ import { useMemo, useState } from 'react';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { Badge } from '@/components/ui/badge';
 import { CardAction, CardDescription, CardTitle } from '@/components/ui/card';
-import { SAMPLE_CONTRACTS } from '@/features/farmer-profile/data/sample-profile';
 import type { SeedContract } from '@/features/seed-contract/types';
 import { createSeedRequisitionColumns } from '@/features/seed-requisition/components/data-entries/columns';
 import { SeedRequisitionsTable } from '@/features/seed-requisition/components/data-entries/seed-requisitions-table';
 import { contractRequestRows } from '@/features/seed-requisition/lib/contract-request-rows';
 import { contractRemainders } from '@/features/seed-requisition/lib/requisition-quantity';
 
-export function SeedRequisitionTab({
-  contracts = SAMPLE_CONTRACTS,
-}: {
-  contracts?: SeedContract[];
-}) {
+export function SeedRequisitionTab({ contracts }: { contracts: SeedContract[] }) {
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
   const rows = useMemo(() => contractRequestRows(contracts), [contracts]);
   const remainders = useMemo(() => contractRemainders(contracts), [contracts]);

@@ -1,7 +1,11 @@
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import { farmerProfileQueryOptions } from '@/features/farmer-profile/api/use-farmer-profile';
 import { FarmerProfilePage } from '@/features/farmer-profile/components/farmer-profile-page';
 
 export const Route = createFileRoute('/_authenticated/farmers/$id')({
+  loader: ({ context, params }) => {
+    void context.queryClient.prefetchQuery(farmerProfileQueryOptions(params.id));
+  },
   component: FarmerProfileLayout,
 });
 
@@ -18,5 +22,5 @@ function FarmerProfileLayout() {
     return <Outlet />;
   }
 
-  return <FarmerProfilePage />;
+  return <FarmerProfilePage farmerId={id} />;
 }

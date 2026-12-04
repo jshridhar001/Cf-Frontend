@@ -5,12 +5,6 @@ import { SeedAndFieldsTab } from '@/features/farmer-profile/components/seed-and-
 import { SeedContractsTab } from '@/features/farmer-profile/components/seed-contracts-tab';
 import { SeedDispatchTab } from '@/features/farmer-profile/components/seed-dispatch-tab';
 import { SeedRequisitionTab } from '@/features/farmer-profile/components/seed-requisition-tab';
-import {
-  SAMPLE_CONTRACTS,
-  SAMPLE_DISPATCHES,
-  SAMPLE_FIELDS,
-  SAMPLE_STOCK,
-} from '@/features/farmer-profile/data/sample-profile';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
 import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
@@ -46,16 +40,16 @@ const tabs = [
 type TabValue = (typeof tabs)[number]['value'];
 
 export function FarmerProfileTabs({
-  contracts = SAMPLE_CONTRACTS,
-  dispatches = SAMPLE_DISPATCHES,
-  stock = SAMPLE_STOCK,
-  fields = SAMPLE_FIELDS,
+  contracts,
+  dispatches,
+  stock,
+  fields,
   parcelsLabel = 'this farmer',
 }: {
-  contracts?: SeedContract[];
-  dispatches?: SeedDispatch[];
-  stock?: FarmerStockSummary;
-  fields?: FarmerField[];
+  contracts: SeedContract[];
+  dispatches: SeedDispatch[];
+  stock: FarmerStockSummary;
+  fields: FarmerField[];
   parcelsLabel?: string;
 }) {
   const [activeTab, setActiveTab] = useState<TabValue>('contracts');

@@ -13,6 +13,11 @@ export function SeedDispatchPage() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const isCreate = pathname === '/seed_dispatch/create' || pathname === '/seed_dispatch/create/';
+  if (isCreate) {
+    return <Outlet />;
+  }
+
   const activeTab =
     tabs.find((tab) => pathname === tab.to || pathname.startsWith(`${tab.to}/`))?.value ??
     'overview';

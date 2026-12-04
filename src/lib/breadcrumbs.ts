@@ -29,11 +29,15 @@ const SEGMENT_LABELS: Record<string, string> = {
   'cold-storage': 'Cold Storage',
   cold_storage: 'Cold Storage',
   cf_report: 'CF Report',
+  'task-manager': 'Task Manager',
+  task_manager: 'Task Manager',
   'seed-and-fields': 'Seed & Fields',
   families: 'Families',
   'transfer-stock': 'Transfer Stock',
   transfer_stock: 'Transfer Stock',
 };
+
+const NON_NAVIGABLE_SEGMENTS = new Set(['officers']);
 
 const ID_SEGMENT = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
 
@@ -67,11 +71,16 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
     return [{ ...DASHBOARD_CRUMB, isCurrent: true }];
   }
 
-  const crumbs = segments.map((segment, index) => ({
-    label: formatSegmentLabel(segment, segments[index - 1]),
-    href: `/${segments.slice(0, index + 1).join('/')}`,
-    isCurrent: index === segments.length - 1,
-  }));
+  const crumbs = segments
+    .map((segment, index) => ({
+      label: formatSegmentLabel(segment, segments[index - 1]),
+      href: `/${segments.slice(0, index + 1).join('/')}`,
+      isCurrent: index === segments.length - 1,
+      segment,
+    }))
+    // /task_manager/officers has no page of its own, so it is not a useful crumb.
+    .filter(({ segment, isCurrent }) => isCurrent || !NON_NAVIGABLE_SEGMENTS.has(segment))
+    .map(({ label, href, isCurrent }) => ({ label, href, isCurrent }));
 
   if (segments[0] === 'dashboard') {
     return crumbs;

@@ -60,4 +60,12 @@ describe('buildBreadcrumbs ids', () => {
       'Details',
     ]);
   });
+
+  it('skips the officers segment under task_manager', () => {
+    expect(
+      buildBreadcrumbs('/task_manager/officers/3f1c2a40-7b6e-4d11-9a2e-1c8b0d4e6f21').map(
+        (crumb) => crumb.label,
+      ),
+    ).toEqual(['Dashboard', 'Task Manager', 'Details']);
+  });
 });

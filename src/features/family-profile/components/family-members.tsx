@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { FAMILY_MEMBERS } from '@/features/family-profile/data/sample-family';
+import type { FamilyMemberRow } from '@/features/family-profile/lib/to-family-view';
 
 function MemberName({ id, name }: { id: string; name: string }) {
   return (
@@ -20,7 +20,7 @@ function MemberName({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function FamilyMembers() {
+export function FamilyMembers({ members }: { members: FamilyMemberRow[] }) {
   return (
     <PageCard>
       <PageCardHeader>
@@ -42,32 +42,32 @@ export function FamilyMembers() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {FAMILY_MEMBERS.map((member) => (
+              {members.map((member) => (
                 <TableRow key={member.id}>
                   <TableCell>
                     <MemberName id={member.id} name={member.name} />
                   </TableCell>
                   <TableCell>{member.accountNumber}</TableCell>
                   <TableCell>{member.mobileNumber}</TableCell>
-                  <TableCell>{member.accountType}</TableCell>
-                  <TableCell>{member.station}</TableCell>
+                  <TableCell>{member.accountTypeLabel}</TableCell>
+                  <TableCell>{member.station ?? '—'}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
         <ItemGroup className="md:hidden">
-          {FAMILY_MEMBERS.map((member) => (
+          {members.map((member) => (
             <Item key={member.id} variant="outline" size="sm" className="items-start">
               <ItemContent className="min-w-0">
                 <ItemTitle>
                   <MemberName id={member.id} name={member.name} />
                 </ItemTitle>
                 <ItemDescription>
-                  {member.accountType} · #{member.accountNumber}
+                  {member.accountTypeLabel} · #{member.accountNumber}
                 </ItemDescription>
                 <ItemDescription>
-                  {member.mobileNumber} · {member.station}
+                  {member.mobileNumber} · {member.station ?? '—'}
                 </ItemDescription>
               </ItemContent>
             </Item>
