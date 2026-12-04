@@ -1,19 +1,22 @@
 import {
   ArrowLeftRight,
   ClipboardList,
+  FileChartColumn,
   FileText,
   type LucideIcon,
   Sprout,
   Truck,
   Warehouse,
 } from 'lucide-react';
+import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
 
 export type DashboardModulePath =
   | '/seed_contract'
   | '/seed_requisition'
   | '/seed_dispatch'
   | '/field_operations'
-  | '/cold_storage';
+  | '/cold_storage'
+  | '/cf_report';
 
 export type DashboardModule = {
   id: string;
@@ -64,5 +67,23 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     title: 'Transfer Stock',
     description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
     icon: ArrowLeftRight,
+  },
+];
+
+const FIELD_OPERATIONS_MODULE_ID = 'field-operations';
+
+export function dashboardModulesForRole(role?: string | null): readonly DashboardModule[] {
+  if (canAccessAdminRoutes(role)) return DASHBOARD_MODULES;
+  return DASHBOARD_MODULES.filter((module) => module.id === FIELD_OPERATIONS_MODULE_ID);
+}
+
+export const MASTER_REPORT_MODULES: readonly DashboardModule[] = [
+  {
+    id: 'cf-report',
+    title: 'CF Report',
+    description:
+      'Farmer-wise view of contracts, requisitions, dispatches, fields, and crop activity.',
+    icon: FileChartColumn,
+    to: '/cf_report',
   },
 ];

@@ -43,6 +43,7 @@ import { formatContractDate } from '@/features/seed-contract/lib/format-seed-con
 import {
   LINE_COLUMN_IDS,
   lotColumnAlign,
+  QUANTITY_COLUMN_IDS,
   STOP_COLUMN_IDS,
 } from '@/features/seed-dispatch/components/data-entries/columns';
 import {
@@ -51,13 +52,16 @@ import {
   LotText,
   lotBagQuantity,
   lotColdStorage,
-  lotContracted,
+  lotContractAcres,
+  lotContractBags,
   lotGeneration,
-  lotRequested,
+  lotRequestedAcres,
+  lotRequestedBags,
   lotSize,
   lotStation,
   lotVariety,
   SeedDispatchStatusBadge,
+  SeedDispatchStopStatusBadge,
 } from '@/features/seed-dispatch/components/data-entries/dispatch-cells';
 import { formatDispatchStatus } from '@/features/seed-dispatch/lib/format-seed-dispatch';
 import {
@@ -121,18 +125,9 @@ function lotTotals(dispatches: SeedDispatch[]): LotTotals {
   };
 }
 
-function mixedTotalText(bags: number | null, acres: string | null) {
-  const parts = [
-    bags == null ? null : `${bags} bags`,
-    acres == null ? null : `${acres} acres`,
-  ].filter((part) => part != null);
-  return parts.length > 0 ? parts.join(' · ') : null;
-}
-
-function TotalQuantity({ bags, acres }: { bags: number | null; acres: string | null }) {
-  const text = mixedTotalText(bags, acres);
-  if (!text) return <span className="text-muted-foreground">—</span>;
-  return <span className="tabular-nums">{text}</span>;
+function footerQuantity(value: number | string | null) {
+  if (value == null) return <span className="text-muted-foreground">—</span>;
+  return <span className="tabular-nums">{value}</span>;
 }
 
 function dispatchLines(stops: Array<SeedDispatchStop | null>): DispatchLine[] {
@@ -173,7 +168,7 @@ export function SeedDispatchesTable({
     },
   });
 
-  const farmerFilter = (table.getColumn('farmer')?.getFilterValue() as string | undefined) ?? '';
+  const searchFilter = (table.getColumn('farmer')?.getFilterValue() as string | undefined) ?? '';
   const statusFilter = (table.getColumn('status')?.getFilterValue() as string | undefined) ?? 'all';
   const visibleDispatches = table.getRowModel().rows.map((row) => row.original);
   const totals = lotTotals(visibleDispatches);
@@ -194,8 +189,8 @@ export function SeedDispatchesTable({
             <SearchIcon />
           </InputGroupAddon>
           <InputGroupInput
-            placeholder="Filter farmers…"
-            value={farmerFilter}
+            placeholder="Filter farmers or truck number…"
+            value={searchFilter}
             onChange={(event) => table.getColumn('farmer')?.setFilterValue(event.target.value)}
           />
         </InputGroup>
@@ -280,10 +275,7 @@ export function SeedDispatchesTable({
                       if (!isStopColumn && !isLineColumn && index > 0) return null;
                       if (isStopColumn && entry.lineIndex > 0) return null;
 
-                      const alignRight =
-                        columnId === 'contracted' ||
-                        columnId === 'requested' ||
-                        columnId === 'dispatchedQuantity';
+                      const alignRight = QUANTITY_COLUMN_IDS.has(columnId);
 
                       return (
                         <TableCell
@@ -305,12 +297,22 @@ export function SeedDispatchesTable({
                         >
                           {columnId === 'farmer' ? (
                             <LotFarmer stop={entry.stop} />
+                          ) : columnId === 'stopStatus' ? (
+                            entry.stop ? (
+                              <SeedDispatchStopStatusBadge status={entry.stop.status} />
+                            ) : (
+                              <LotText value={null} />
+                            )
                           ) : columnId === 'station' ? (
                             <LotText value={lotStation(entry.stop)} />
-                          ) : columnId === 'contracted' ? (
-                            <LotQuantity value={lotContracted(entry.stop)} />
-                          ) : columnId === 'requested' ? (
-                            <LotQuantity value={lotRequested(entry.stop)} />
+                          ) : columnId === 'contractBags' ? (
+                            <LotQuantity value={lotContractBags(entry.stop)} />
+                          ) : columnId === 'contractAcres' ? (
+                            <LotQuantity value={lotContractAcres(entry.stop)} />
+                          ) : columnId === 'requestedBags' ? (
+                            <LotQuantity value={lotRequestedBags(entry.stop)} />
+                          ) : columnId === 'requestedAcres' ? (
+                            <LotQuantity value={lotRequestedAcres(entry.stop)} />
                           ) : columnId === 'dispatchedVariety' ? (
                             <LotText value={lotVariety(entry.stop)} />
                           ) : columnId === 'dispatchedSize' ? (
@@ -345,17 +347,17 @@ export function SeedDispatchesTable({
                   <TableCell
                     key={column.id}
                     className={
-                      column.id === 'contracted' ||
-                      column.id === 'requested' ||
-                      column.id === 'dispatchedQuantity'
-                        ? 'text-right font-medium'
-                        : 'font-medium'
+                      QUANTITY_COLUMN_IDS.has(column.id) ? 'text-right font-medium' : 'font-medium'
                     }
                   >
-                    {column.id === 'contracted' ? (
-                      <TotalQuantity bags={totals.contractedBags} acres={totals.contractedAcres} />
-                    ) : column.id === 'requested' ? (
-                      <TotalQuantity bags={totals.requestedBags} acres={totals.requestedAcres} />
+                    {column.id === 'contractBags' ? (
+                      footerQuantity(totals.contractedBags)
+                    ) : column.id === 'contractAcres' ? (
+                      footerQuantity(totals.contractedAcres)
+                    ) : column.id === 'requestedBags' ? (
+                      footerQuantity(totals.requestedBags)
+                    ) : column.id === 'requestedAcres' ? (
+                      footerQuantity(totals.requestedAcres)
                     ) : column.id === 'dispatchedQuantity' ? (
                       <span className="tabular-nums">{totals.quantity}</span>
                     ) : index === 0 ? (
@@ -408,18 +410,34 @@ export function SeedDispatchesTable({
                         className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
                       >
                         <LotFarmer stop={stop} />
+                        <div className="flex items-center gap-2 text-sm">
+                          <span className="text-muted-foreground">Status</span>
+                          {stop ? (
+                            <SeedDispatchStopStatusBadge status={stop.status} />
+                          ) : (
+                            <LotText value={null} />
+                          )}
+                        </div>
                         <div className="text-sm">
                           <span className="text-muted-foreground">Station: </span>
                           <LotText value={lotStation(stop)} />
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-sm">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Contracted</span>
-                            <LotQuantity value={lotContracted(stop)} />
+                            <span className="text-muted-foreground">Contract bags</span>
+                            <LotQuantity value={lotContractBags(stop)} />
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Requested</span>
-                            <LotQuantity value={lotRequested(stop)} />
+                            <span className="text-muted-foreground">Contract acres qty</span>
+                            <LotQuantity value={lotContractAcres(stop)} />
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-muted-foreground">Requested bags</span>
+                            <LotQuantity value={lotRequestedBags(stop)} />
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-muted-foreground">Requested acres</span>
+                            <LotQuantity value={lotRequestedAcres(stop)} />
                           </div>
                         </div>
                         <div className="flex flex-col gap-2 text-sm">
@@ -467,11 +485,13 @@ export function SeedDispatchesTable({
             </ItemHeader>
             <ItemContent>
               <ItemDescription>
-                Contracted: {mixedTotalText(totals.contractedBags, totals.contractedAcres) ?? '—'}
+                Contract bags: {totals.contractedBags ?? '—'}
               </ItemDescription>
               <ItemDescription>
-                Requested: {mixedTotalText(totals.requestedBags, totals.requestedAcres) ?? '—'}
+                Contract acres qty: {totals.contractedAcres ?? '—'}
               </ItemDescription>
+              <ItemDescription>Requested bags: {totals.requestedBags ?? '—'}</ItemDescription>
+              <ItemDescription>Requested acres: {totals.requestedAcres ?? '—'}</ItemDescription>
               <ItemDescription>
                 Quantity: <span className="tabular-nums">{totals.quantity}</span>
               </ItemDescription>

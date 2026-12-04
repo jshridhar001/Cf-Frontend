@@ -1,10 +1,13 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowUpRight } from 'lucide-react';
-import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
-import { CardAction, CardDescription, CardTitle } from '@/components/ui/card';
-import { DASHBOARD_MODULES } from '@/features/dashboard/lib/modules';
+import { useMe } from '@/features/auth/api/use-me';
+import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
+import { DashboardModuleCard } from '@/features/dashboard/components/dashboard-module-card';
+import { dashboardModulesForRole, MASTER_REPORT_MODULES } from '@/features/dashboard/lib/modules';
 
 export function DashboardPage() {
+  const { data: me } = useMe();
+  const showMasterReports = canAccessAdminRoutes(me?.user.role);
+  const modules = dashboardModulesForRole(me?.user.role);
+
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
       <div className="flex flex-col gap-1">
@@ -15,44 +18,31 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        {DASHBOARD_MODULES.map((module) => {
-          const Icon = module.icon;
-
-          return (
-            <PageCard
-              key={module.id}
-              className="group relative cursor-pointer transition-all hover:bg-muted/30 hover:ring-foreground/15 dark:hover:ring-foreground/20"
-            >
-              {module.to ? (
-                <Link
-                  to={module.to}
-                  aria-label={module.title}
-                  className="absolute inset-0 z-10 rounded-[inherit]"
-                />
-              ) : null}
-              <PageCardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </div>
-                  <CardTitle className="text-base font-semibold tracking-tight sm:text-lg">
-                    {module.title}
-                  </CardTitle>
-                </div>
-                <CardAction>
-                  <ArrowUpRight
-                    className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
-                    aria-hidden="true"
-                  />
-                </CardAction>
-              </PageCardHeader>
-              <PageCardContent>
-                <CardDescription className="leading-relaxed">{module.description}</CardDescription>
-              </PageCardContent>
-            </PageCard>
-          );
-        })}
+        {modules.map((module) => (
+          <DashboardModuleCard key={module.id} module={module} />
+        ))}
       </div>
+
+      {showMasterReports ? (
+        <section className="flex flex-col gap-4 sm:gap-6" aria-labelledby="master-reports-heading">
+          <div className="flex flex-col gap-1">
+            <h2
+              id="master-reports-heading"
+              className="scroll-m-20 text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Master Reports
+            </h2>
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              Read-only reports that bring data from every module together.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {MASTER_REPORT_MODULES.map((module) => (
+              <DashboardModuleCard key={module.id} module={module} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

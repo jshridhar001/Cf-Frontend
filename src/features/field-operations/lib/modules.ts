@@ -18,7 +18,9 @@ export type FieldOperationCardPath =
   | '/field_operations/strip-test-pre-dehaulming'
   | '/field_operations/strip-test-post-dehaulming'
   | '/field_operations/dehaulming'
-  | '/field_operations/field-officer-daily-report';
+  | '/field_operations/field-visit'
+  | '/field_operations/field-officer-daily-report'
+  | '/field_operations/field-tasks';
 
 export type FieldOperationCardGroup = 'plantation' | 'field-officer';
 
@@ -112,6 +114,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
     description: 'Review field visit records, notes, and inspection history.',
     icon: ClipboardList,
     group: 'field-officer',
+    to: '/field_operations/field-visit',
   },
   {
     id: 'field-officer-daily-report',
@@ -127,5 +130,6 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
     description: 'Review tasks assigned to field officers and their completion.',
     icon: ListTodo,
     group: 'field-officer',
+    to: '/field_operations/field-tasks',
   },
 ];

@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as AuthenticatedAccessControlRouteImport } from './routes/_authenticated/access-control'
+import { Route as AuthenticatedCf_reportRouteImport } from './routes/_authenticated/cf_report'
 import { Route as AuthenticatedCold_storageRouteImport } from './routes/_authenticated/cold_storage'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
@@ -25,12 +26,16 @@ import { Route as AuthenticatedSeed_requisitionRouteImport } from './routes/_aut
 import { Route as AuthenticatedAccessControlPermissionsRouteImport } from './routes/_authenticated/access-control.permissions'
 import { Route as AuthenticatedAccessControlSessionsRouteImport } from './routes/_authenticated/access-control.sessions'
 import { Route as AuthenticatedAccessControlUsersRouteImport } from './routes/_authenticated/access-control.users'
+import { Route as AuthenticatedCf_reportOverviewRouteImport } from './routes/_authenticated/cf_report.overview'
+import { Route as AuthenticatedCf_reportReportRouteImport } from './routes/_authenticated/cf_report.report'
 import { Route as AuthenticatedCold_storageDataEntriesRouteImport } from './routes/_authenticated/cold_storage.data-entries'
 import { Route as AuthenticatedCold_storageOverviewRouteImport } from './routes/_authenticated/cold_storage.overview'
 import { Route as AuthenticatedCold_storageReportRouteImport } from './routes/_authenticated/cold_storage.report'
 import { Route as AuthenticatedField_operationsIndexRouteImport } from './routes/_authenticated/field_operations.index'
 import { Route as AuthenticatedField_operationsDehaulmingRouteImport } from './routes/_authenticated/field_operations.dehaulming'
 import { Route as AuthenticatedField_operationsFieldOfficerDailyReportRouteImport } from './routes/_authenticated/field_operations.field-officer-daily-report'
+import { Route as AuthenticatedField_operationsFieldTasksRouteImport } from './routes/_authenticated/field_operations.field-tasks'
+import { Route as AuthenticatedField_operationsFieldVisitRouteImport } from './routes/_authenticated/field_operations.field-visit'
 import { Route as AuthenticatedField_operationsIrrigationRouteImport } from './routes/_authenticated/field_operations.irrigation'
 import { Route as AuthenticatedField_operationsPlantationRouteImport } from './routes/_authenticated/field_operations.plantation'
 import { Route as AuthenticatedField_operationsRougingRouteImport } from './routes/_authenticated/field_operations.rouging'
@@ -59,6 +64,12 @@ import { Route as AuthenticatedSeed_requisitionReportRouteImport } from './route
 import { Route as AuthenticatedField_operationsDehaulmingDataEntriesRouteImport } from './routes/_authenticated/field_operations.dehaulming.data-entries'
 import { Route as AuthenticatedField_operationsDehaulmingOverviewRouteImport } from './routes/_authenticated/field_operations.dehaulming.overview'
 import { Route as AuthenticatedField_operationsDehaulmingReportRouteImport } from './routes/_authenticated/field_operations.dehaulming.report'
+import { Route as AuthenticatedField_operationsFieldTasksDataEntriesRouteImport } from './routes/_authenticated/field_operations.field-tasks.data-entries'
+import { Route as AuthenticatedField_operationsFieldTasksOverviewRouteImport } from './routes/_authenticated/field_operations.field-tasks.overview'
+import { Route as AuthenticatedField_operationsFieldTasksReportRouteImport } from './routes/_authenticated/field_operations.field-tasks.report'
+import { Route as AuthenticatedField_operationsFieldVisitDataEntriesRouteImport } from './routes/_authenticated/field_operations.field-visit.data-entries'
+import { Route as AuthenticatedField_operationsFieldVisitOverviewRouteImport } from './routes/_authenticated/field_operations.field-visit.overview'
+import { Route as AuthenticatedField_operationsFieldVisitReportRouteImport } from './routes/_authenticated/field_operations.field-visit.report'
 import { Route as AuthenticatedField_operationsIrrigationDataEntriesRouteImport } from './routes/_authenticated/field_operations.irrigation.data-entries'
 import { Route as AuthenticatedField_operationsIrrigationOverviewRouteImport } from './routes/_authenticated/field_operations.irrigation.overview'
 import { Route as AuthenticatedField_operationsIrrigationReportRouteImport } from './routes/_authenticated/field_operations.irrigation.report'
@@ -106,6 +117,11 @@ const AuthenticatedAccessControlRoute =
     path: '/access-control',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCf_reportRoute = AuthenticatedCf_reportRouteImport.update({
+  id: '/cf_report',
+  path: '/cf_report',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedCold_storageRoute =
   AuthenticatedCold_storageRouteImport.update({
     id: '/cold_storage',
@@ -164,6 +180,18 @@ const AuthenticatedAccessControlUsersRoute =
     path: '/users',
     getParentRoute: () => AuthenticatedAccessControlRoute,
   } as any)
+const AuthenticatedCf_reportOverviewRoute =
+  AuthenticatedCf_reportOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedCf_reportRoute,
+  } as any)
+const AuthenticatedCf_reportReportRoute =
+  AuthenticatedCf_reportReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedCf_reportRoute,
+  } as any)
 const AuthenticatedCold_storageDataEntriesRoute =
   AuthenticatedCold_storageDataEntriesRouteImport.update({
     id: '/data-entries',
@@ -198,6 +226,18 @@ const AuthenticatedField_operationsFieldOfficerDailyReportRoute =
   AuthenticatedField_operationsFieldOfficerDailyReportRouteImport.update({
     id: '/field-officer-daily-report',
     path: '/field-officer-daily-report',
+    getParentRoute: () => AuthenticatedField_operationsRoute,
+  } as any)
+const AuthenticatedField_operationsFieldTasksRoute =
+  AuthenticatedField_operationsFieldTasksRouteImport.update({
+    id: '/field-tasks',
+    path: '/field-tasks',
+    getParentRoute: () => AuthenticatedField_operationsRoute,
+  } as any)
+const AuthenticatedField_operationsFieldVisitRoute =
+  AuthenticatedField_operationsFieldVisitRouteImport.update({
+    id: '/field-visit',
+    path: '/field-visit',
     getParentRoute: () => AuthenticatedField_operationsRoute,
   } as any)
 const AuthenticatedField_operationsIrrigationRoute =
@@ -368,6 +408,42 @@ const AuthenticatedField_operationsDehaulmingReportRoute =
     path: '/report',
     getParentRoute: () => AuthenticatedField_operationsDehaulmingRoute,
   } as any)
+const AuthenticatedField_operationsFieldTasksDataEntriesRoute =
+  AuthenticatedField_operationsFieldTasksDataEntriesRouteImport.update({
+    id: '/data-entries',
+    path: '/data-entries',
+    getParentRoute: () => AuthenticatedField_operationsFieldTasksRoute,
+  } as any)
+const AuthenticatedField_operationsFieldTasksOverviewRoute =
+  AuthenticatedField_operationsFieldTasksOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedField_operationsFieldTasksRoute,
+  } as any)
+const AuthenticatedField_operationsFieldTasksReportRoute =
+  AuthenticatedField_operationsFieldTasksReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedField_operationsFieldTasksRoute,
+  } as any)
+const AuthenticatedField_operationsFieldVisitDataEntriesRoute =
+  AuthenticatedField_operationsFieldVisitDataEntriesRouteImport.update({
+    id: '/data-entries',
+    path: '/data-entries',
+    getParentRoute: () => AuthenticatedField_operationsFieldVisitRoute,
+  } as any)
+const AuthenticatedField_operationsFieldVisitOverviewRoute =
+  AuthenticatedField_operationsFieldVisitOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedField_operationsFieldVisitRoute,
+  } as any)
+const AuthenticatedField_operationsFieldVisitReportRoute =
+  AuthenticatedField_operationsFieldVisitReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedField_operationsFieldVisitRoute,
+  } as any)
 const AuthenticatedField_operationsIrrigationDataEntriesRoute =
   AuthenticatedField_operationsIrrigationDataEntriesRouteImport.update({
     id: '/data-entries',
@@ -485,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/access-control': typeof AuthenticatedAccessControlRouteWithChildren
+  '/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
@@ -495,11 +572,15 @@ export interface FileRoutesByFullPath {
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
+  '/cf_report/overview': typeof AuthenticatedCf_reportOverviewRoute
+  '/cf_report/report': typeof AuthenticatedCf_reportReportRoute
   '/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
   '/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
+  '/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
+  '/field_operations/field-visit': typeof AuthenticatedField_operationsFieldVisitRouteWithChildren
   '/field_operations/irrigation': typeof AuthenticatedField_operationsIrrigationRouteWithChildren
   '/field_operations/plantation': typeof AuthenticatedField_operationsPlantationRouteWithChildren
   '/field_operations/rouging': typeof AuthenticatedField_operationsRougingRouteWithChildren
@@ -529,6 +610,12 @@ export interface FileRoutesByFullPath {
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
+  '/field_operations/field-tasks/data-entries': typeof AuthenticatedField_operationsFieldTasksDataEntriesRoute
+  '/field_operations/field-tasks/overview': typeof AuthenticatedField_operationsFieldTasksOverviewRoute
+  '/field_operations/field-tasks/report': typeof AuthenticatedField_operationsFieldTasksReportRoute
+  '/field_operations/field-visit/data-entries': typeof AuthenticatedField_operationsFieldVisitDataEntriesRoute
+  '/field_operations/field-visit/overview': typeof AuthenticatedField_operationsFieldVisitOverviewRoute
+  '/field_operations/field-visit/report': typeof AuthenticatedField_operationsFieldVisitReportRoute
   '/field_operations/irrigation/data-entries': typeof AuthenticatedField_operationsIrrigationDataEntriesRoute
   '/field_operations/irrigation/overview': typeof AuthenticatedField_operationsIrrigationOverviewRoute
   '/field_operations/irrigation/report': typeof AuthenticatedField_operationsIrrigationReportRoute
@@ -552,17 +639,22 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/access-control': typeof AuthenticatedAccessControlRouteWithChildren
+  '/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
+  '/cf_report/overview': typeof AuthenticatedCf_reportOverviewRoute
+  '/cf_report/report': typeof AuthenticatedCf_reportReportRoute
   '/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
   '/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
+  '/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
+  '/field_operations/field-visit': typeof AuthenticatedField_operationsFieldVisitRouteWithChildren
   '/field_operations/irrigation': typeof AuthenticatedField_operationsIrrigationRouteWithChildren
   '/field_operations/plantation': typeof AuthenticatedField_operationsPlantationRouteWithChildren
   '/field_operations/rouging': typeof AuthenticatedField_operationsRougingRouteWithChildren
@@ -592,6 +684,12 @@ export interface FileRoutesByTo {
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
+  '/field_operations/field-tasks/data-entries': typeof AuthenticatedField_operationsFieldTasksDataEntriesRoute
+  '/field_operations/field-tasks/overview': typeof AuthenticatedField_operationsFieldTasksOverviewRoute
+  '/field_operations/field-tasks/report': typeof AuthenticatedField_operationsFieldTasksReportRoute
+  '/field_operations/field-visit/data-entries': typeof AuthenticatedField_operationsFieldVisitDataEntriesRoute
+  '/field_operations/field-visit/overview': typeof AuthenticatedField_operationsFieldVisitOverviewRoute
+  '/field_operations/field-visit/report': typeof AuthenticatedField_operationsFieldVisitReportRoute
   '/field_operations/irrigation/data-entries': typeof AuthenticatedField_operationsIrrigationDataEntriesRoute
   '/field_operations/irrigation/overview': typeof AuthenticatedField_operationsIrrigationOverviewRoute
   '/field_operations/irrigation/report': typeof AuthenticatedField_operationsIrrigationReportRoute
@@ -617,6 +715,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/_authenticated/access-control': typeof AuthenticatedAccessControlRouteWithChildren
+  '/_authenticated/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/_authenticated/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
@@ -627,11 +726,15 @@ export interface FileRoutesById {
   '/_authenticated/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/_authenticated/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/_authenticated/access-control/users': typeof AuthenticatedAccessControlUsersRoute
+  '/_authenticated/cf_report/overview': typeof AuthenticatedCf_reportOverviewRoute
+  '/_authenticated/cf_report/report': typeof AuthenticatedCf_reportReportRoute
   '/_authenticated/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/_authenticated/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/_authenticated/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
   '/_authenticated/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/_authenticated/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
+  '/_authenticated/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
+  '/_authenticated/field_operations/field-visit': typeof AuthenticatedField_operationsFieldVisitRouteWithChildren
   '/_authenticated/field_operations/irrigation': typeof AuthenticatedField_operationsIrrigationRouteWithChildren
   '/_authenticated/field_operations/plantation': typeof AuthenticatedField_operationsPlantationRouteWithChildren
   '/_authenticated/field_operations/rouging': typeof AuthenticatedField_operationsRougingRouteWithChildren
@@ -661,6 +764,12 @@ export interface FileRoutesById {
   '/_authenticated/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/_authenticated/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/_authenticated/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
+  '/_authenticated/field_operations/field-tasks/data-entries': typeof AuthenticatedField_operationsFieldTasksDataEntriesRoute
+  '/_authenticated/field_operations/field-tasks/overview': typeof AuthenticatedField_operationsFieldTasksOverviewRoute
+  '/_authenticated/field_operations/field-tasks/report': typeof AuthenticatedField_operationsFieldTasksReportRoute
+  '/_authenticated/field_operations/field-visit/data-entries': typeof AuthenticatedField_operationsFieldVisitDataEntriesRoute
+  '/_authenticated/field_operations/field-visit/overview': typeof AuthenticatedField_operationsFieldVisitOverviewRoute
+  '/_authenticated/field_operations/field-visit/report': typeof AuthenticatedField_operationsFieldVisitReportRoute
   '/_authenticated/field_operations/irrigation/data-entries': typeof AuthenticatedField_operationsIrrigationDataEntriesRoute
   '/_authenticated/field_operations/irrigation/overview': typeof AuthenticatedField_operationsIrrigationOverviewRoute
   '/_authenticated/field_operations/irrigation/report': typeof AuthenticatedField_operationsIrrigationReportRoute
@@ -686,6 +795,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms-of-service'
     | '/access-control'
+    | '/cf_report'
     | '/cold_storage'
     | '/dashboard'
     | '/field_operations'
@@ -696,11 +806,15 @@ export interface FileRouteTypes {
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
+    | '/cf_report/overview'
+    | '/cf_report/report'
     | '/cold_storage/data-entries'
     | '/cold_storage/overview'
     | '/cold_storage/report'
     | '/field_operations/dehaulming'
     | '/field_operations/field-officer-daily-report'
+    | '/field_operations/field-tasks'
+    | '/field_operations/field-visit'
     | '/field_operations/irrigation'
     | '/field_operations/plantation'
     | '/field_operations/rouging'
@@ -730,6 +844,12 @@ export interface FileRouteTypes {
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
+    | '/field_operations/field-tasks/data-entries'
+    | '/field_operations/field-tasks/overview'
+    | '/field_operations/field-tasks/report'
+    | '/field_operations/field-visit/data-entries'
+    | '/field_operations/field-visit/overview'
+    | '/field_operations/field-visit/report'
     | '/field_operations/irrigation/data-entries'
     | '/field_operations/irrigation/overview'
     | '/field_operations/irrigation/report'
@@ -753,17 +873,22 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms-of-service'
     | '/access-control'
+    | '/cf_report'
     | '/cold_storage'
     | '/dashboard'
     | '/master'
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
+    | '/cf_report/overview'
+    | '/cf_report/report'
     | '/cold_storage/data-entries'
     | '/cold_storage/overview'
     | '/cold_storage/report'
     | '/field_operations/dehaulming'
     | '/field_operations/field-officer-daily-report'
+    | '/field_operations/field-tasks'
+    | '/field_operations/field-visit'
     | '/field_operations/irrigation'
     | '/field_operations/plantation'
     | '/field_operations/rouging'
@@ -793,6 +918,12 @@ export interface FileRouteTypes {
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
+    | '/field_operations/field-tasks/data-entries'
+    | '/field_operations/field-tasks/overview'
+    | '/field_operations/field-tasks/report'
+    | '/field_operations/field-visit/data-entries'
+    | '/field_operations/field-visit/overview'
+    | '/field_operations/field-visit/report'
     | '/field_operations/irrigation/data-entries'
     | '/field_operations/irrigation/overview'
     | '/field_operations/irrigation/report'
@@ -817,6 +948,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms-of-service'
     | '/_authenticated/access-control'
+    | '/_authenticated/cf_report'
     | '/_authenticated/cold_storage'
     | '/_authenticated/dashboard'
     | '/_authenticated/field_operations'
@@ -827,11 +959,15 @@ export interface FileRouteTypes {
     | '/_authenticated/access-control/permissions'
     | '/_authenticated/access-control/sessions'
     | '/_authenticated/access-control/users'
+    | '/_authenticated/cf_report/overview'
+    | '/_authenticated/cf_report/report'
     | '/_authenticated/cold_storage/data-entries'
     | '/_authenticated/cold_storage/overview'
     | '/_authenticated/cold_storage/report'
     | '/_authenticated/field_operations/dehaulming'
     | '/_authenticated/field_operations/field-officer-daily-report'
+    | '/_authenticated/field_operations/field-tasks'
+    | '/_authenticated/field_operations/field-visit'
     | '/_authenticated/field_operations/irrigation'
     | '/_authenticated/field_operations/plantation'
     | '/_authenticated/field_operations/rouging'
@@ -861,6 +997,12 @@ export interface FileRouteTypes {
     | '/_authenticated/field_operations/dehaulming/data-entries'
     | '/_authenticated/field_operations/dehaulming/overview'
     | '/_authenticated/field_operations/dehaulming/report'
+    | '/_authenticated/field_operations/field-tasks/data-entries'
+    | '/_authenticated/field_operations/field-tasks/overview'
+    | '/_authenticated/field_operations/field-tasks/report'
+    | '/_authenticated/field_operations/field-visit/data-entries'
+    | '/_authenticated/field_operations/field-visit/overview'
+    | '/_authenticated/field_operations/field-visit/report'
     | '/_authenticated/field_operations/irrigation/data-entries'
     | '/_authenticated/field_operations/irrigation/overview'
     | '/_authenticated/field_operations/irrigation/report'
@@ -929,6 +1071,13 @@ declare module '@tanstack/react-router' {
       path: '/access-control'
       fullPath: '/access-control'
       preLoaderRoute: typeof AuthenticatedAccessControlRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/cf_report': {
+      id: '/_authenticated/cf_report'
+      path: '/cf_report'
+      fullPath: '/cf_report'
+      preLoaderRoute: typeof AuthenticatedCf_reportRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/cold_storage': {
@@ -1001,6 +1150,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccessControlUsersRouteImport
       parentRoute: typeof AuthenticatedAccessControlRoute
     }
+    '/_authenticated/cf_report/overview': {
+      id: '/_authenticated/cf_report/overview'
+      path: '/overview'
+      fullPath: '/cf_report/overview'
+      preLoaderRoute: typeof AuthenticatedCf_reportOverviewRouteImport
+      parentRoute: typeof AuthenticatedCf_reportRoute
+    }
+    '/_authenticated/cf_report/report': {
+      id: '/_authenticated/cf_report/report'
+      path: '/report'
+      fullPath: '/cf_report/report'
+      preLoaderRoute: typeof AuthenticatedCf_reportReportRouteImport
+      parentRoute: typeof AuthenticatedCf_reportRoute
+    }
     '/_authenticated/cold_storage/data-entries': {
       id: '/_authenticated/cold_storage/data-entries'
       path: '/data-entries'
@@ -1041,6 +1204,20 @@ declare module '@tanstack/react-router' {
       path: '/field-officer-daily-report'
       fullPath: '/field_operations/field-officer-daily-report'
       preLoaderRoute: typeof AuthenticatedField_operationsFieldOfficerDailyReportRouteImport
+      parentRoute: typeof AuthenticatedField_operationsRoute
+    }
+    '/_authenticated/field_operations/field-tasks': {
+      id: '/_authenticated/field_operations/field-tasks'
+      path: '/field-tasks'
+      fullPath: '/field_operations/field-tasks'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldTasksRouteImport
+      parentRoute: typeof AuthenticatedField_operationsRoute
+    }
+    '/_authenticated/field_operations/field-visit': {
+      id: '/_authenticated/field_operations/field-visit'
+      path: '/field-visit'
+      fullPath: '/field_operations/field-visit'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldVisitRouteImport
       parentRoute: typeof AuthenticatedField_operationsRoute
     }
     '/_authenticated/field_operations/irrigation': {
@@ -1239,6 +1416,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedField_operationsDehaulmingReportRouteImport
       parentRoute: typeof AuthenticatedField_operationsDehaulmingRoute
     }
+    '/_authenticated/field_operations/field-tasks/data-entries': {
+      id: '/_authenticated/field_operations/field-tasks/data-entries'
+      path: '/data-entries'
+      fullPath: '/field_operations/field-tasks/data-entries'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldTasksDataEntriesRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldTasksRoute
+    }
+    '/_authenticated/field_operations/field-tasks/overview': {
+      id: '/_authenticated/field_operations/field-tasks/overview'
+      path: '/overview'
+      fullPath: '/field_operations/field-tasks/overview'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldTasksOverviewRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldTasksRoute
+    }
+    '/_authenticated/field_operations/field-tasks/report': {
+      id: '/_authenticated/field_operations/field-tasks/report'
+      path: '/report'
+      fullPath: '/field_operations/field-tasks/report'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldTasksReportRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldTasksRoute
+    }
+    '/_authenticated/field_operations/field-visit/data-entries': {
+      id: '/_authenticated/field_operations/field-visit/data-entries'
+      path: '/data-entries'
+      fullPath: '/field_operations/field-visit/data-entries'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldVisitDataEntriesRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldVisitRoute
+    }
+    '/_authenticated/field_operations/field-visit/overview': {
+      id: '/_authenticated/field_operations/field-visit/overview'
+      path: '/overview'
+      fullPath: '/field_operations/field-visit/overview'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldVisitOverviewRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldVisitRoute
+    }
+    '/_authenticated/field_operations/field-visit/report': {
+      id: '/_authenticated/field_operations/field-visit/report'
+      path: '/report'
+      fullPath: '/field_operations/field-visit/report'
+      preLoaderRoute: typeof AuthenticatedField_operationsFieldVisitReportRouteImport
+      parentRoute: typeof AuthenticatedField_operationsFieldVisitRoute
+    }
     '/_authenticated/field_operations/irrigation/data-entries': {
       id: '/_authenticated/field_operations/irrigation/data-entries'
       path: '/data-entries'
@@ -1374,6 +1593,22 @@ const AuthenticatedAccessControlRouteWithChildren =
     AuthenticatedAccessControlRouteChildren,
   )
 
+interface AuthenticatedCf_reportRouteChildren {
+  AuthenticatedCf_reportOverviewRoute: typeof AuthenticatedCf_reportOverviewRoute
+  AuthenticatedCf_reportReportRoute: typeof AuthenticatedCf_reportReportRoute
+}
+
+const AuthenticatedCf_reportRouteChildren: AuthenticatedCf_reportRouteChildren =
+  {
+    AuthenticatedCf_reportOverviewRoute: AuthenticatedCf_reportOverviewRoute,
+    AuthenticatedCf_reportReportRoute: AuthenticatedCf_reportReportRoute,
+  }
+
+const AuthenticatedCf_reportRouteWithChildren =
+  AuthenticatedCf_reportRoute._addFileChildren(
+    AuthenticatedCf_reportRouteChildren,
+  )
+
 interface AuthenticatedCold_storageRouteChildren {
   AuthenticatedCold_storageDataEntriesRoute: typeof AuthenticatedCold_storageDataEntriesRoute
   AuthenticatedCold_storageOverviewRoute: typeof AuthenticatedCold_storageOverviewRoute
@@ -1413,6 +1648,48 @@ const AuthenticatedField_operationsDehaulmingRouteChildren: AuthenticatedField_o
 const AuthenticatedField_operationsDehaulmingRouteWithChildren =
   AuthenticatedField_operationsDehaulmingRoute._addFileChildren(
     AuthenticatedField_operationsDehaulmingRouteChildren,
+  )
+
+interface AuthenticatedField_operationsFieldTasksRouteChildren {
+  AuthenticatedField_operationsFieldTasksDataEntriesRoute: typeof AuthenticatedField_operationsFieldTasksDataEntriesRoute
+  AuthenticatedField_operationsFieldTasksOverviewRoute: typeof AuthenticatedField_operationsFieldTasksOverviewRoute
+  AuthenticatedField_operationsFieldTasksReportRoute: typeof AuthenticatedField_operationsFieldTasksReportRoute
+}
+
+const AuthenticatedField_operationsFieldTasksRouteChildren: AuthenticatedField_operationsFieldTasksRouteChildren =
+  {
+    AuthenticatedField_operationsFieldTasksDataEntriesRoute:
+      AuthenticatedField_operationsFieldTasksDataEntriesRoute,
+    AuthenticatedField_operationsFieldTasksOverviewRoute:
+      AuthenticatedField_operationsFieldTasksOverviewRoute,
+    AuthenticatedField_operationsFieldTasksReportRoute:
+      AuthenticatedField_operationsFieldTasksReportRoute,
+  }
+
+const AuthenticatedField_operationsFieldTasksRouteWithChildren =
+  AuthenticatedField_operationsFieldTasksRoute._addFileChildren(
+    AuthenticatedField_operationsFieldTasksRouteChildren,
+  )
+
+interface AuthenticatedField_operationsFieldVisitRouteChildren {
+  AuthenticatedField_operationsFieldVisitDataEntriesRoute: typeof AuthenticatedField_operationsFieldVisitDataEntriesRoute
+  AuthenticatedField_operationsFieldVisitOverviewRoute: typeof AuthenticatedField_operationsFieldVisitOverviewRoute
+  AuthenticatedField_operationsFieldVisitReportRoute: typeof AuthenticatedField_operationsFieldVisitReportRoute
+}
+
+const AuthenticatedField_operationsFieldVisitRouteChildren: AuthenticatedField_operationsFieldVisitRouteChildren =
+  {
+    AuthenticatedField_operationsFieldVisitDataEntriesRoute:
+      AuthenticatedField_operationsFieldVisitDataEntriesRoute,
+    AuthenticatedField_operationsFieldVisitOverviewRoute:
+      AuthenticatedField_operationsFieldVisitOverviewRoute,
+    AuthenticatedField_operationsFieldVisitReportRoute:
+      AuthenticatedField_operationsFieldVisitReportRoute,
+  }
+
+const AuthenticatedField_operationsFieldVisitRouteWithChildren =
+  AuthenticatedField_operationsFieldVisitRoute._addFileChildren(
+    AuthenticatedField_operationsFieldVisitRouteChildren,
   )
 
 interface AuthenticatedField_operationsIrrigationRouteChildren {
@@ -1523,6 +1800,8 @@ const AuthenticatedField_operationsStripTestPreDehaulmingRouteWithChildren =
 interface AuthenticatedField_operationsRouteChildren {
   AuthenticatedField_operationsDehaulmingRoute: typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   AuthenticatedField_operationsFieldOfficerDailyReportRoute: typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
+  AuthenticatedField_operationsFieldTasksRoute: typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
+  AuthenticatedField_operationsFieldVisitRoute: typeof AuthenticatedField_operationsFieldVisitRouteWithChildren
   AuthenticatedField_operationsIrrigationRoute: typeof AuthenticatedField_operationsIrrigationRouteWithChildren
   AuthenticatedField_operationsPlantationRoute: typeof AuthenticatedField_operationsPlantationRouteWithChildren
   AuthenticatedField_operationsRougingRoute: typeof AuthenticatedField_operationsRougingRouteWithChildren
@@ -1537,6 +1816,10 @@ const AuthenticatedField_operationsRouteChildren: AuthenticatedField_operationsR
       AuthenticatedField_operationsDehaulmingRouteWithChildren,
     AuthenticatedField_operationsFieldOfficerDailyReportRoute:
       AuthenticatedField_operationsFieldOfficerDailyReportRoute,
+    AuthenticatedField_operationsFieldTasksRoute:
+      AuthenticatedField_operationsFieldTasksRouteWithChildren,
+    AuthenticatedField_operationsFieldVisitRoute:
+      AuthenticatedField_operationsFieldVisitRouteWithChildren,
     AuthenticatedField_operationsIrrigationRoute:
       AuthenticatedField_operationsIrrigationRouteWithChildren,
     AuthenticatedField_operationsPlantationRoute:
@@ -1656,6 +1939,7 @@ const AuthenticatedSeed_requisitionRouteWithChildren =
 
 interface AuthenticatedRouteChildren {
   AuthenticatedAccessControlRoute: typeof AuthenticatedAccessControlRouteWithChildren
+  AuthenticatedCf_reportRoute: typeof AuthenticatedCf_reportRouteWithChildren
   AuthenticatedCold_storageRoute: typeof AuthenticatedCold_storageRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRouteWithChildren
@@ -1667,6 +1951,7 @@ interface AuthenticatedRouteChildren {
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccessControlRoute: AuthenticatedAccessControlRouteWithChildren,
+  AuthenticatedCf_reportRoute: AuthenticatedCf_reportRouteWithChildren,
   AuthenticatedCold_storageRoute: AuthenticatedCold_storageRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedField_operationsRoute:

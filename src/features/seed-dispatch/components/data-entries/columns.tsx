@@ -23,11 +23,21 @@ function dateCell(value: string | null) {
   );
 }
 
+function dispatchSearchText(row: SeedDispatch) {
+  return [
+    row.truckNumber,
+    ...row.dispatchRequisitions.map((stop) => stop.contract.farmer.name),
+  ].join(' ');
+}
+
 export const STOP_COLUMN_IDS = new Set([
   'farmer',
+  'stopStatus',
   'station',
-  'contracted',
-  'requested',
+  'contractBags',
+  'contractAcres',
+  'requestedBags',
+  'requestedAcres',
   'dispatchedVariety',
 ]);
 
@@ -38,7 +48,13 @@ export const LINE_COLUMN_IDS = new Set([
   'fromColdStorage',
 ]);
 
-const QUANTITY_COLUMN_IDS = new Set(['contracted', 'requested', 'dispatchedQuantity']);
+export const QUANTITY_COLUMN_IDS = new Set([
+  'contractBags',
+  'contractAcres',
+  'requestedBags',
+  'requestedAcres',
+  'dispatchedQuantity',
+]);
 
 export function lotColumnAlign(columnId: string) {
   if (columnId === 'lots' || columnId === 'dispatched') return 'center';
@@ -96,16 +112,19 @@ export const columns = columnHelper.columns([
     header: 'Lots',
     enableSorting: false,
     columns: columnHelper.columns([
-      columnHelper.accessor(
-        (row) => row.dispatchRequisitions.map((stop) => stop.contract.farmer.name).join(' '),
-        {
-          id: 'farmer',
-          header: 'Farmer',
-          filterFn: 'includesString',
-          enableSorting: false,
-          cell: () => null,
-        },
-      ),
+      columnHelper.accessor(dispatchSearchText, {
+        id: 'farmer',
+        header: 'Farmer',
+        filterFn: 'includesString',
+        enableSorting: false,
+        cell: () => null,
+      }),
+      columnHelper.display({
+        id: 'stopStatus',
+        header: 'Status',
+        enableSorting: false,
+        cell: () => null,
+      }),
       columnHelper.accessor(
         (row) =>
           row.dispatchRequisitions.map((stop) => stop.contract.farmer.station.name).join(' '),
@@ -117,14 +136,26 @@ export const columns = columnHelper.columns([
         },
       ),
       columnHelper.display({
-        id: 'contracted',
-        header: 'Contracted',
+        id: 'contractBags',
+        header: 'Contract bags',
         enableSorting: false,
         cell: () => null,
       }),
       columnHelper.display({
-        id: 'requested',
-        header: 'Requested',
+        id: 'contractAcres',
+        header: 'Contract acres qty',
+        enableSorting: false,
+        cell: () => null,
+      }),
+      columnHelper.display({
+        id: 'requestedBags',
+        header: 'Requested bags',
+        enableSorting: false,
+        cell: () => null,
+      }),
+      columnHelper.display({
+        id: 'requestedAcres',
+        header: 'Requested acres',
         enableSorting: false,
         cell: () => null,
       }),

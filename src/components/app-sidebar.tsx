@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useMe } from '@/features/auth/api/use-me';
 import { canAccessAdminRoutes, homeLocationForRole } from '@/features/auth/lib/authorization';
-import { DASHBOARD_MODULES } from '@/features/dashboard/lib/modules';
+import { dashboardModulesForRole, MASTER_REPORT_MODULES } from '@/features/dashboard/lib/modules';
 import { BRAND_LOGO_SRC } from '@/lib/brand';
 import { env } from '@/lib/env';
 
@@ -62,6 +62,7 @@ function NavMain() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: me } = useMe();
   const showAdminNav = canAccessAdminRoutes(me?.user.role);
+  const modules = dashboardModulesForRole(me?.user.role);
 
   const navItems = platformNavItems.filter(
     (item) => !ADMIN_NAV_PATHS.has(item.url) || showAdminNav,
@@ -100,7 +101,7 @@ function NavMain() {
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
-            {DASHBOARD_MODULES.map((module) => {
+            {modules.map((module) => {
               const Icon = module.icon;
               const active = module.to ? isPathActive(pathname, module.to) : false;
 
@@ -129,6 +130,40 @@ function NavMain() {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
+
+      {showAdminNav ? (
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Master Reports
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {MASTER_REPORT_MODULES.map((module) => {
+                const Icon = module.icon;
+                const active = module.to ? isPathActive(pathname, module.to) : false;
+
+                return (
+                  <SidebarMenuItem key={module.id}>
+                    {module.to ? (
+                      <SidebarMenuButton asChild isActive={active} tooltip={module.title}>
+                        <Link to={module.to}>
+                          <Icon />
+                          <span>{module.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    ) : (
+                      <SidebarMenuButton disabled tooltip={module.title}>
+                        <Icon />
+                        <span>{module.title}</span>
+                      </SidebarMenuButton>
+                    )}
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ) : null}
     </>
   );
 }

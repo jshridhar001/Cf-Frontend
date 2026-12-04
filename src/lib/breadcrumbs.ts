@@ -28,6 +28,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   field_operations: 'Field Operations',
   'cold-storage': 'Cold Storage',
   cold_storage: 'Cold Storage',
+  cf_report: 'CF Report',
   'transfer-stock': 'Transfer Stock',
   transfer_stock: 'Transfer Stock',
 };
