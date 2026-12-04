@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
 import { MasterRowActions } from '@/features/master/components/master-row-actions';
@@ -64,30 +63,14 @@ export const farmerColumns = columnHelper.columns([
       if (label === 'Independent' || !row.original.familyId) {
         return <span className="text-muted-foreground">{label}</span>;
       }
-      return (
-        <Link
-          to="/families/$id"
-          params={{ id: row.original.familyId }}
-          className="font-medium underline-offset-4 hover:text-primary hover:underline"
-        >
-          {label}
-        </Link>
-      );
+      return <span className="font-medium">{label}</span>;
     },
   }),
   columnHelper.accessor('name', {
     header: 'Name',
     sortFn: 'text',
     meta: { filterLabel: 'Name' },
-    cell: ({ getValue, row }) => (
-      <Link
-        to="/farmers/$id"
-        params={{ id: row.original.id }}
-        className="font-medium text-primary underline-offset-4 hover:underline"
-      >
-        {getValue()}
-      </Link>
-    ),
+    cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
   }),
   columnHelper.accessor('accountNumber', {
     header: 'Account number',

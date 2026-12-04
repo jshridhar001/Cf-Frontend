@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import {
   ChevronDown,
   Landmark,
@@ -100,13 +99,7 @@ export function FarmerCard({
       <div className="flex flex-1 flex-col gap-3 rounded-t-4xl">
         <CardHeader className="px-4">
           <CardTitle className="line-clamp-2 min-h-12 pr-2 font-heading text-base leading-6 font-semibold tracking-tight">
-            <Link
-              to="/farmers/$id"
-              params={{ id: farmer.id }}
-              className="underline-offset-4 hover:text-primary hover:underline"
-            >
-              {farmer.name}
-            </Link>{' '}
+            {farmer.name}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               (#{farmer.accountNumber})
             </span>
