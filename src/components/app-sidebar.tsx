@@ -2,13 +2,11 @@ import { Link, useRouterState } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 import {
   ArrowLeftRight,
-  Bell,
   ChevronRight,
   ClipboardList,
   Database,
   LayoutDashboard,
   ListChecks,
-  MessageSquare,
   Shield,
   Truck,
   User,
@@ -46,8 +44,6 @@ type AppPath =
   | '/farmers/overview'
   | '/farmers/analytics'
   | '/farmers/report'
-  | '/messages'
-  | '/notifications'
   | '/task-manager'
   | '/seed-requisition/overview'
   | '/seed-requisition/analytics'
@@ -93,16 +89,6 @@ const platformNavItems: NavItem[] = [
       { title: 'Analytics', url: '/farmers/analytics' },
       { title: 'Report', url: '/farmers/report' },
     ],
-  },
-  {
-    title: 'Messages',
-    url: '/messages',
-    icon: MessageSquare,
-  },
-  {
-    title: 'Notifications',
-    url: '/notifications',
-    icon: Bell,
   },
   {
     title: 'Seed Requisition',
