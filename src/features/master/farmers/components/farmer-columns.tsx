@@ -1,4 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { Link } from '@tanstack/react-router';
 import { Badge } from '@/components/ui/badge';
 import { MasterRowActions } from '@/features/master/components/master-row-actions';
 import type { FarmerTableFeatures } from '@/features/master/farmers/lib/table-features';
@@ -16,6 +17,7 @@ import { formatCreatedAt } from '@/features/master/lib/format-created-at';
 export type FarmersTableMeta = {
   onEdit: (farmer: Farmer) => void;
   onDelete: (farmer: Farmer) => void;
+  linkToProfile?: boolean;
 };
 
 const columnHelper = createColumnHelper<FarmerTableFeatures, Farmer>();
@@ -58,19 +60,47 @@ export const farmerColumns = columnHelper.columns([
     header: 'Family',
     sortFn: 'text',
     meta: { filterLabel: 'Family' },
-    cell: ({ getValue, row }) => {
+    cell: ({ getValue, row, table }) => {
       const label = getValue();
-      if (label === 'Independent' || !row.original.familyId) {
-        return <span className="text-muted-foreground">{label}</span>;
+      const familyId = row.original.familyId;
+      const meta = table.options.meta as FarmersTableMeta | undefined;
+      if (!familyId || label === 'Independent' || !meta?.linkToProfile) {
+        if (!familyId || label === 'Independent') {
+          return <span className="text-muted-foreground">{label}</span>;
+        }
+        return <span className="font-medium">{label}</span>;
       }
-      return <span className="font-medium">{label}</span>;
+      return (
+        <Link
+          to="/families/$id"
+          params={{ id: familyId }}
+          className="font-medium text-primary"
+        >
+          {label}
+        </Link>
+      );
     },
   }),
   columnHelper.accessor('name', {
     header: 'Name',
     sortFn: 'text',
     meta: { filterLabel: 'Name' },
-    cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
+    cell: ({ getValue, row, table }) => {
+      const name = getValue();
+      const meta = table.options.meta as FarmersTableMeta | undefined;
+      if (!meta?.linkToProfile) {
+        return <span className="font-medium">{name}</span>;
+      }
+      return (
+        <Link
+          to="/farmers/$id"
+          params={{ id: row.original.id }}
+          className="font-medium text-primary"
+        >
+          {name}
+        </Link>
+      );
+    },
   }),
   columnHelper.accessor('accountNumber', {
     header: 'Account number',

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
   ChevronDown,
   Landmark,
@@ -8,7 +9,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { type ComponentProps, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,7 +36,7 @@ function FarmerRow({
   muted = false,
 }: {
   icon: typeof Phone;
-  value: string;
+  value: ReactNode;
   muted?: boolean;
 }) {
   return (
@@ -81,10 +82,12 @@ export function FarmerCard({
   farmer,
   onEdit,
   onDelete,
+  linkToProfile = false,
 }: {
   farmer: Farmer;
   onEdit: (farmer: Farmer) => void;
   onDelete: (farmer: Farmer) => void;
+  linkToProfile?: boolean;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const placeLabel = getFarmerPlacePath(farmer) || '—';
@@ -99,7 +102,17 @@ export function FarmerCard({
       <div className="flex flex-1 flex-col gap-3 rounded-t-4xl">
         <CardHeader className="px-4">
           <CardTitle className="line-clamp-2 min-h-12 pr-2 font-heading text-base leading-6 font-semibold tracking-tight">
-            {farmer.name}{' '}
+            {linkToProfile ? (
+              <Link
+                to="/farmers/$id"
+                params={{ id: farmer.id }}
+                className="font-medium text-primary"
+              >
+                {farmer.name}
+              </Link>
+            ) : (
+              farmer.name
+            )}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               (#{farmer.accountNumber})
             </span>
@@ -113,7 +126,22 @@ export function FarmerCard({
         <CardContent className="flex flex-1 flex-col gap-1.5 px-4">
           <FarmerRow
             icon={Users}
-            value={`${formatFarmerAccountType(farmer.accountType)} · ${familyName}`}
+            value={
+              linkToProfile && farmer.familyId ? (
+                <>
+                  {formatFarmerAccountType(farmer.accountType)} ·{' '}
+                  <Link
+                    to="/families/$id"
+                    params={{ id: farmer.familyId }}
+                    className="font-medium text-primary"
+                  >
+                    {familyName}
+                  </Link>
+                </>
+              ) : (
+                `${formatFarmerAccountType(farmer.accountType)} · ${familyName}`
+              )
+            }
             muted
           />
           <FarmerRow icon={Phone} value={farmer.mobileNumber} />
@@ -130,7 +158,17 @@ export function FarmerCard({
               </p>
               <p className="text-sm">{formatFarmerAccountType(farmer.accountType)}</p>
               <p className="text-sm whitespace-normal">
-                {familyName}
+                {linkToProfile && farmer.familyId ? (
+                  <Link
+                    to="/families/$id"
+                    params={{ id: farmer.familyId }}
+                    className="font-medium text-primary"
+                  >
+                    {familyName}
+                  </Link>
+                ) : (
+                  familyName
+                )}
                 {familyAccount ? ` · #${familyAccount}` : ''}
               </p>
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

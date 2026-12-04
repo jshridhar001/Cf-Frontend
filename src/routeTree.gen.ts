@@ -18,6 +18,7 @@ import { Route as AuthenticatedAccessControlRouteImport } from './routes/_authen
 import { Route as AuthenticatedCf_reportRouteImport } from './routes/_authenticated/cf_report'
 import { Route as AuthenticatedCold_storageRouteImport } from './routes/_authenticated/cold_storage'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFamiliesRouteImport } from './routes/_authenticated/families'
 import { Route as AuthenticatedFarmersRouteImport } from './routes/_authenticated/farmers'
 import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
@@ -32,7 +33,9 @@ import { Route as AuthenticatedCf_reportReportRouteImport } from './routes/_auth
 import { Route as AuthenticatedCold_storageDataEntriesRouteImport } from './routes/_authenticated/cold_storage.data-entries'
 import { Route as AuthenticatedCold_storageOverviewRouteImport } from './routes/_authenticated/cold_storage.overview'
 import { Route as AuthenticatedCold_storageReportRouteImport } from './routes/_authenticated/cold_storage.report'
+import { Route as AuthenticatedFamiliesIdRouteImport } from './routes/_authenticated/families.$id'
 import { Route as AuthenticatedFarmersIndexRouteImport } from './routes/_authenticated/farmers.index'
+import { Route as AuthenticatedFarmersIdRouteImport } from './routes/_authenticated/farmers.$id'
 import { Route as AuthenticatedField_operationsIndexRouteImport } from './routes/_authenticated/field_operations.index'
 import { Route as AuthenticatedField_operationsDehaulmingRouteImport } from './routes/_authenticated/field_operations.dehaulming'
 import { Route as AuthenticatedField_operationsFieldOfficerDailyReportRouteImport } from './routes/_authenticated/field_operations.field-officer-daily-report'
@@ -64,6 +67,7 @@ import { Route as AuthenticatedSeed_requisitionIndexRouteImport } from './routes
 import { Route as AuthenticatedSeed_requisitionDataEntriesRouteImport } from './routes/_authenticated/seed_requisition.data-entries'
 import { Route as AuthenticatedSeed_requisitionOverviewRouteImport } from './routes/_authenticated/seed_requisition.overview'
 import { Route as AuthenticatedSeed_requisitionReportRouteImport } from './routes/_authenticated/seed_requisition.report'
+import { Route as AuthenticatedFarmersIdFieldsRouteImport } from './routes/_authenticated/farmers.$id.fields'
 import { Route as AuthenticatedField_operationsDehaulmingDataEntriesRouteImport } from './routes/_authenticated/field_operations.dehaulming.data-entries'
 import { Route as AuthenticatedField_operationsDehaulmingOverviewRouteImport } from './routes/_authenticated/field_operations.dehaulming.overview'
 import { Route as AuthenticatedField_operationsDehaulmingReportRouteImport } from './routes/_authenticated/field_operations.dehaulming.report'
@@ -89,6 +93,7 @@ import { Route as AuthenticatedField_operationsStripTestPreDehaulmingDataEntries
 import { Route as AuthenticatedField_operationsStripTestPreDehaulmingOverviewRouteImport } from './routes/_authenticated/field_operations.strip-test-pre-dehaulming.overview'
 import { Route as AuthenticatedField_operationsStripTestPreDehaulmingReportRouteImport } from './routes/_authenticated/field_operations.strip-test-pre-dehaulming.report'
 import { Route as AuthenticatedMasterFacilitiesIdRouteImport } from './routes/_authenticated/master.facilities_.$id'
+import { Route as AuthenticatedFarmersIdFieldsFieldIdRouteImport } from './routes/_authenticated/farmers.$id.fields.$fieldId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -134,6 +139,11 @@ const AuthenticatedCold_storageRoute =
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFamiliesRoute = AuthenticatedFamiliesRouteImport.update({
+  id: '/families',
+  path: '/families',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedFarmersRoute = AuthenticatedFarmersRouteImport.update({
@@ -218,12 +228,22 @@ const AuthenticatedCold_storageReportRoute =
     path: '/report',
     getParentRoute: () => AuthenticatedCold_storageRoute,
   } as any)
+const AuthenticatedFamiliesIdRoute = AuthenticatedFamiliesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthenticatedFamiliesRoute,
+} as any)
 const AuthenticatedFarmersIndexRoute =
   AuthenticatedFarmersIndexRouteImport.update({
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedFarmersRoute,
   } as any)
+const AuthenticatedFarmersIdRoute = AuthenticatedFarmersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthenticatedFarmersRoute,
+} as any)
 const AuthenticatedField_operationsIndexRoute =
   AuthenticatedField_operationsIndexRouteImport.update({
     id: '/',
@@ -410,6 +430,12 @@ const AuthenticatedSeed_requisitionReportRoute =
     path: '/report',
     getParentRoute: () => AuthenticatedSeed_requisitionRoute,
   } as any)
+const AuthenticatedFarmersIdFieldsRoute =
+  AuthenticatedFarmersIdFieldsRouteImport.update({
+    id: '/fields',
+    path: '/fields',
+    getParentRoute: () => AuthenticatedFarmersIdRoute,
+  } as any)
 const AuthenticatedField_operationsDehaulmingDataEntriesRoute =
   AuthenticatedField_operationsDehaulmingDataEntriesRouteImport.update({
     id: '/data-entries',
@@ -574,6 +600,12 @@ const AuthenticatedMasterFacilitiesIdRoute =
     path: '/facilities/$id',
     getParentRoute: () => AuthenticatedMasterRoute,
   } as any)
+const AuthenticatedFarmersIdFieldsFieldIdRoute =
+  AuthenticatedFarmersIdFieldsFieldIdRouteImport.update({
+    id: '/$fieldId',
+    path: '/$fieldId',
+    getParentRoute: () => AuthenticatedFarmersIdFieldsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -584,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/farmers': typeof AuthenticatedFarmersRouteWithChildren
   '/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/master': typeof AuthenticatedMasterRouteWithChildren
@@ -598,6 +631,8 @@ export interface FileRoutesByFullPath {
   '/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
+  '/families/$id': typeof AuthenticatedFamiliesIdRoute
+  '/farmers/$id': typeof AuthenticatedFarmersIdRouteWithChildren
   '/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
   '/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
@@ -630,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -655,6 +691,7 @@ export interface FileRoutesByFullPath {
   '/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -665,6 +702,7 @@ export interface FileRoutesByTo {
   '/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
@@ -674,6 +712,8 @@ export interface FileRoutesByTo {
   '/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
+  '/families/$id': typeof AuthenticatedFamiliesIdRoute
+  '/farmers/$id': typeof AuthenticatedFarmersIdRouteWithChildren
   '/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
   '/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
@@ -706,6 +746,7 @@ export interface FileRoutesByTo {
   '/seed_contract': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -731,6 +772,7 @@ export interface FileRoutesByTo {
   '/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -743,6 +785,7 @@ export interface FileRoutesById {
   '/_authenticated/cf_report': typeof AuthenticatedCf_reportRouteWithChildren
   '/_authenticated/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/_authenticated/farmers': typeof AuthenticatedFarmersRouteWithChildren
   '/_authenticated/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/_authenticated/master': typeof AuthenticatedMasterRouteWithChildren
@@ -757,6 +800,8 @@ export interface FileRoutesById {
   '/_authenticated/cold_storage/data-entries': typeof AuthenticatedCold_storageDataEntriesRoute
   '/_authenticated/cold_storage/overview': typeof AuthenticatedCold_storageOverviewRoute
   '/_authenticated/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
+  '/_authenticated/families/$id': typeof AuthenticatedFamiliesIdRoute
+  '/_authenticated/farmers/$id': typeof AuthenticatedFarmersIdRouteWithChildren
   '/_authenticated/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/_authenticated/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
   '/_authenticated/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
@@ -789,6 +834,7 @@ export interface FileRoutesById {
   '/_authenticated/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/_authenticated/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/_authenticated/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/_authenticated/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/_authenticated/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/_authenticated/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/_authenticated/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -814,6 +860,7 @@ export interface FileRoutesById {
   '/_authenticated/field_operations/strip-test-pre-dehaulming/overview': typeof AuthenticatedField_operationsStripTestPreDehaulmingOverviewRoute
   '/_authenticated/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/_authenticated/master/facilities_/$id': typeof AuthenticatedMasterFacilitiesIdRoute
+  '/_authenticated/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -826,6 +873,7 @@ export interface FileRouteTypes {
     | '/cf_report'
     | '/cold_storage'
     | '/dashboard'
+    | '/families'
     | '/farmers'
     | '/field_operations'
     | '/master'
@@ -840,6 +888,8 @@ export interface FileRouteTypes {
     | '/cold_storage/data-entries'
     | '/cold_storage/overview'
     | '/cold_storage/report'
+    | '/families/$id'
+    | '/farmers/$id'
     | '/field_operations/dehaulming'
     | '/field_operations/field-officer-daily-report'
     | '/field_operations/field-tasks'
@@ -872,6 +922,7 @@ export interface FileRouteTypes {
     | '/seed_contract/'
     | '/seed_dispatch/'
     | '/seed_requisition/'
+    | '/farmers/$id/fields'
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
@@ -897,6 +948,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/overview'
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
+    | '/farmers/$id/fields/$fieldId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -907,6 +959,7 @@ export interface FileRouteTypes {
     | '/cf_report'
     | '/cold_storage'
     | '/dashboard'
+    | '/families'
     | '/master'
     | '/access-control/permissions'
     | '/access-control/sessions'
@@ -916,6 +969,8 @@ export interface FileRouteTypes {
     | '/cold_storage/data-entries'
     | '/cold_storage/overview'
     | '/cold_storage/report'
+    | '/families/$id'
+    | '/farmers/$id'
     | '/field_operations/dehaulming'
     | '/field_operations/field-officer-daily-report'
     | '/field_operations/field-tasks'
@@ -948,6 +1003,7 @@ export interface FileRouteTypes {
     | '/seed_contract'
     | '/seed_dispatch'
     | '/seed_requisition'
+    | '/farmers/$id/fields'
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
@@ -973,6 +1029,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/overview'
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
+    | '/farmers/$id/fields/$fieldId'
   id:
     | '__root__'
     | '/'
@@ -984,6 +1041,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cf_report'
     | '/_authenticated/cold_storage'
     | '/_authenticated/dashboard'
+    | '/_authenticated/families'
     | '/_authenticated/farmers'
     | '/_authenticated/field_operations'
     | '/_authenticated/master'
@@ -998,6 +1056,8 @@ export interface FileRouteTypes {
     | '/_authenticated/cold_storage/data-entries'
     | '/_authenticated/cold_storage/overview'
     | '/_authenticated/cold_storage/report'
+    | '/_authenticated/families/$id'
+    | '/_authenticated/farmers/$id'
     | '/_authenticated/field_operations/dehaulming'
     | '/_authenticated/field_operations/field-officer-daily-report'
     | '/_authenticated/field_operations/field-tasks'
@@ -1030,6 +1090,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_contract/'
     | '/_authenticated/seed_dispatch/'
     | '/_authenticated/seed_requisition/'
+    | '/_authenticated/farmers/$id/fields'
     | '/_authenticated/field_operations/dehaulming/data-entries'
     | '/_authenticated/field_operations/dehaulming/overview'
     | '/_authenticated/field_operations/dehaulming/report'
@@ -1055,6 +1116,7 @@ export interface FileRouteTypes {
     | '/_authenticated/field_operations/strip-test-pre-dehaulming/overview'
     | '/_authenticated/field_operations/strip-test-pre-dehaulming/report'
     | '/_authenticated/master/facilities_/$id'
+    | '/_authenticated/farmers/$id/fields/$fieldId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1128,6 +1190,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/families': {
+      id: '/_authenticated/families'
+      path: '/families'
+      fullPath: '/families'
+      preLoaderRoute: typeof AuthenticatedFamiliesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/farmers': {
@@ -1228,11 +1297,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCold_storageReportRouteImport
       parentRoute: typeof AuthenticatedCold_storageRoute
     }
+    '/_authenticated/families/$id': {
+      id: '/_authenticated/families/$id'
+      path: '/$id'
+      fullPath: '/families/$id'
+      preLoaderRoute: typeof AuthenticatedFamiliesIdRouteImport
+      parentRoute: typeof AuthenticatedFamiliesRoute
+    }
     '/_authenticated/farmers/': {
       id: '/_authenticated/farmers/'
       path: '/'
       fullPath: '/farmers/'
       preLoaderRoute: typeof AuthenticatedFarmersIndexRouteImport
+      parentRoute: typeof AuthenticatedFarmersRoute
+    }
+    '/_authenticated/farmers/$id': {
+      id: '/_authenticated/farmers/$id'
+      path: '/$id'
+      fullPath: '/farmers/$id'
+      preLoaderRoute: typeof AuthenticatedFarmersIdRouteImport
       parentRoute: typeof AuthenticatedFarmersRoute
     }
     '/_authenticated/field_operations/': {
@@ -1452,6 +1535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSeed_requisitionReportRouteImport
       parentRoute: typeof AuthenticatedSeed_requisitionRoute
     }
+    '/_authenticated/farmers/$id/fields': {
+      id: '/_authenticated/farmers/$id/fields'
+      path: '/fields'
+      fullPath: '/farmers/$id/fields'
+      preLoaderRoute: typeof AuthenticatedFarmersIdFieldsRouteImport
+      parentRoute: typeof AuthenticatedFarmersIdRoute
+    }
     '/_authenticated/field_operations/dehaulming/data-entries': {
       id: '/_authenticated/field_operations/dehaulming/data-entries'
       path: '/data-entries'
@@ -1627,6 +1717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMasterFacilitiesIdRouteImport
       parentRoute: typeof AuthenticatedMasterRoute
     }
+    '/_authenticated/farmers/$id/fields/$fieldId': {
+      id: '/_authenticated/farmers/$id/fields/$fieldId'
+      path: '/$fieldId'
+      fullPath: '/farmers/$id/fields/$fieldId'
+      preLoaderRoute: typeof AuthenticatedFarmersIdFieldsFieldIdRouteImport
+      parentRoute: typeof AuthenticatedFarmersIdFieldsRoute
+    }
   }
 }
 
@@ -1686,11 +1783,56 @@ const AuthenticatedCold_storageRouteWithChildren =
     AuthenticatedCold_storageRouteChildren,
   )
 
+interface AuthenticatedFamiliesRouteChildren {
+  AuthenticatedFamiliesIdRoute: typeof AuthenticatedFamiliesIdRoute
+}
+
+const AuthenticatedFamiliesRouteChildren: AuthenticatedFamiliesRouteChildren = {
+  AuthenticatedFamiliesIdRoute: AuthenticatedFamiliesIdRoute,
+}
+
+const AuthenticatedFamiliesRouteWithChildren =
+  AuthenticatedFamiliesRoute._addFileChildren(
+    AuthenticatedFamiliesRouteChildren,
+  )
+
+interface AuthenticatedFarmersIdFieldsRouteChildren {
+  AuthenticatedFarmersIdFieldsFieldIdRoute: typeof AuthenticatedFarmersIdFieldsFieldIdRoute
+}
+
+const AuthenticatedFarmersIdFieldsRouteChildren: AuthenticatedFarmersIdFieldsRouteChildren =
+  {
+    AuthenticatedFarmersIdFieldsFieldIdRoute:
+      AuthenticatedFarmersIdFieldsFieldIdRoute,
+  }
+
+const AuthenticatedFarmersIdFieldsRouteWithChildren =
+  AuthenticatedFarmersIdFieldsRoute._addFileChildren(
+    AuthenticatedFarmersIdFieldsRouteChildren,
+  )
+
+interface AuthenticatedFarmersIdRouteChildren {
+  AuthenticatedFarmersIdFieldsRoute: typeof AuthenticatedFarmersIdFieldsRouteWithChildren
+}
+
+const AuthenticatedFarmersIdRouteChildren: AuthenticatedFarmersIdRouteChildren =
+  {
+    AuthenticatedFarmersIdFieldsRoute:
+      AuthenticatedFarmersIdFieldsRouteWithChildren,
+  }
+
+const AuthenticatedFarmersIdRouteWithChildren =
+  AuthenticatedFarmersIdRoute._addFileChildren(
+    AuthenticatedFarmersIdRouteChildren,
+  )
+
 interface AuthenticatedFarmersRouteChildren {
+  AuthenticatedFarmersIdRoute: typeof AuthenticatedFarmersIdRouteWithChildren
   AuthenticatedFarmersIndexRoute: typeof AuthenticatedFarmersIndexRoute
 }
 
 const AuthenticatedFarmersRouteChildren: AuthenticatedFarmersRouteChildren = {
+  AuthenticatedFarmersIdRoute: AuthenticatedFarmersIdRouteWithChildren,
   AuthenticatedFarmersIndexRoute: AuthenticatedFarmersIndexRoute,
 }
 
@@ -2013,6 +2155,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCf_reportRoute: typeof AuthenticatedCf_reportRouteWithChildren
   AuthenticatedCold_storageRoute: typeof AuthenticatedCold_storageRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFamiliesRoute: typeof AuthenticatedFamiliesRouteWithChildren
   AuthenticatedFarmersRoute: typeof AuthenticatedFarmersRouteWithChildren
   AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRouteWithChildren
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRouteWithChildren
@@ -2026,6 +2169,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCf_reportRoute: AuthenticatedCf_reportRouteWithChildren,
   AuthenticatedCold_storageRoute: AuthenticatedCold_storageRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFamiliesRoute: AuthenticatedFamiliesRouteWithChildren,
   AuthenticatedFarmersRoute: AuthenticatedFarmersRouteWithChildren,
   AuthenticatedField_operationsRoute:
     AuthenticatedField_operationsRouteWithChildren,

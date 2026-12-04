@@ -10,5 +10,12 @@ export const Route = createFileRoute('/_authenticated/farmers/')({
 });
 
 function FarmersIndexPage() {
-  return <FarmersListView enableTableLayout onlyWithSeedContracts allowDeleteAll={false} />;
+  return (
+    <FarmersListView
+      enableTableLayout
+      onlyWithSeedContracts
+      allowDeleteAll={false}
+      linkToProfile
+    />
+  );
 }

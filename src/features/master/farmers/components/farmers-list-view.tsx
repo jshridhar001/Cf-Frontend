@@ -65,6 +65,7 @@ type FarmersListViewProps = {
   onlyWithSeedContracts?: boolean;
   allowCreate?: boolean;
   allowDeleteAll?: boolean;
+  linkToProfile?: boolean;
 };
 
 function isFarmersLayout(value: string): value is FarmersLayout {
@@ -96,6 +97,7 @@ export function FarmersListView({
   onlyWithSeedContracts = false,
   allowCreate = true,
   allowDeleteAll = true,
+  linkToProfile = false,
 }: FarmersListViewProps) {
   const queryClient = useQueryClient();
   const {
@@ -148,6 +150,7 @@ export function FarmersListView({
     meta: {
       onEdit: setEditingFarmer,
       onDelete: setDeletingFarmer,
+      linkToProfile,
     },
   });
 
@@ -239,6 +242,7 @@ export function FarmersListView({
             farmer={farmer}
             onEdit={setEditingFarmer}
             onDelete={setDeletingFarmer}
+            linkToProfile={linkToProfile}
           />
         ))}
       </div>
