@@ -29,12 +29,19 @@ const SEGMENT_LABELS: Record<string, string> = {
   'cold-storage': 'Cold Storage',
   cold_storage: 'Cold Storage',
   cf_report: 'CF Report',
+  'seed-and-fields': 'Seed & Fields',
+  families: 'Families',
   'transfer-stock': 'Transfer Stock',
   transfer_stock: 'Transfer Stock',
 };
 
-function formatSegmentLabel(segment: string): string {
+const ID_SEGMENT = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
+
+function formatSegmentLabel(segment: string, previous?: string): string {
   const decoded = decodeURIComponent(segment);
+  if (ID_SEGMENT.test(decoded)) {
+    return previous === 'farmers' || previous === 'families' ? 'Profile' : 'Details';
+  }
   const key = decoded.toLowerCase();
   if (key in SEGMENT_LABELS) {
     return SEGMENT_LABELS[key];
@@ -61,7 +68,7 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
   }
 
   const crumbs = segments.map((segment, index) => ({
-    label: formatSegmentLabel(segment),
+    label: formatSegmentLabel(segment, segments[index - 1]),
     href: `/${segments.slice(0, index + 1).join('/')}`,
     isCurrent: index === segments.length - 1,
   }));

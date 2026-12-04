@@ -2,6 +2,7 @@ import {
   CalendarDays,
   ClipboardList,
   Droplet,
+  LandPlot,
   Leaf,
   ListTodo,
   type LucideIcon,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export type FieldOperationCardPath =
+  | '/field_operations/fields'
   | '/field_operations/plantation'
   | '/field_operations/irrigation'
   | '/field_operations/rouging'
@@ -22,7 +24,7 @@ export type FieldOperationCardPath =
   | '/field_operations/field-officer-daily-report'
   | '/field_operations/field-tasks';
 
-export type FieldOperationCardGroup = 'plantation' | 'field-officer';
+export type FieldOperationCardGroup = 'fields' | 'plantation' | 'field-officer';
 
 export type FieldOperationCard = {
   id: string;
@@ -41,6 +43,11 @@ export type FieldOperationSection = {
 
 export const FIELD_OPERATION_SECTIONS: readonly FieldOperationSection[] = [
   {
+    id: 'fields',
+    heading: 'Fields List',
+    description: 'Review every field, its farmer, assigned officer, and recorded activity.',
+  },
+  {
     id: 'plantation',
     heading: 'Plantation operations',
     description: 'Record planting, irrigation, crop care, and harvest on grower fields.',
@@ -53,6 +60,14 @@ export const FIELD_OPERATION_SECTIONS: readonly FieldOperationSection[] = [
 ];
 
 export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
+  {
+    id: 'fields',
+    title: 'Fields',
+    description: 'Every field with its farmer, assigned officer, and activity records.',
+    icon: LandPlot,
+    group: 'fields',
+    to: '/field_operations/fields',
+  },
   {
     id: 'plantation',
     title: 'Plantation',

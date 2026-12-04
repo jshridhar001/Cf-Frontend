@@ -47,7 +47,7 @@ import {
 import {
   FARMER_SORT_OPTIONS,
   type FarmerSortValue,
-  farmerHasSeedRequisitions,
+  farmerHasSeedContracts,
   filterAndSortFarmers,
   isFarmerSortValue,
 } from '@/features/master/farmers/lib/filter-sort';
@@ -60,9 +60,10 @@ const DESKTOP_LAYOUT_QUERY = '(min-width: 768px)';
 type FarmersLayout = 'cards' | 'table';
 
 type FarmersListViewProps = {
-  onlyWithSeedRequisitions?: boolean;
   enableTableLayout?: boolean;
-  showMissingRequisitionFilter?: boolean;
+  showMissingContractFilter?: boolean;
+  allowCreate?: boolean;
+  allowDeleteAll?: boolean;
 };
 
 function isFarmersLayout(value: string): value is FarmersLayout {
@@ -89,12 +90,19 @@ function FarmersListSkeleton() {
 }
 
 export function FarmersListView({
-  onlyWithSeedRequisitions = false,
   enableTableLayout = false,
-  showMissingRequisitionFilter = false,
+  showMissingContractFilter = false,
+  allowCreate = true,
+  allowDeleteAll = true,
 }: FarmersListViewProps) {
   const queryClient = useQueryClient();
-  const { data: farmers, isPending, isError, error, isFetching } = useFarmers();
+  const {
+    data: farmers,
+    isPending,
+    isError,
+    error,
+    isFetching,
+  } = useFarmers();
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<FarmerSortValue>(DEFAULT_SORT);
   const [layout, setLayout] = useState<FarmersLayout>(getDefaultFarmersLayout);
@@ -102,27 +110,21 @@ export function FarmersListView({
   const [editingFarmer, setEditingFarmer] = useState<Farmer | null>(null);
   const [deletingFarmer, setDeletingFarmer] = useState<Farmer | null>(null);
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
-  const [onlyMissingRequisitions, setOnlyMissingRequisitions] = useState(false);
+  const [onlyMissingContracts, setOnlyMissingContracts] = useState(false);
 
   const farmerRecords = farmers ?? [];
 
-  const missingRequisitionCount = useMemo(
-    () => farmerRecords.filter((farmer) => !farmerHasSeedRequisitions(farmer)).length,
+  const missingContractCount = useMemo(
+    () => farmerRecords.filter((farmer) => !farmerHasSeedContracts(farmer)).length,
     [farmerRecords],
   );
 
   const farmerList = useMemo(() => {
-    if (onlyWithSeedRequisitions) return farmerRecords.filter(farmerHasSeedRequisitions);
-    if (showMissingRequisitionFilter && onlyMissingRequisitions) {
-      return farmerRecords.filter((farmer) => !farmerHasSeedRequisitions(farmer));
+    if (showMissingContractFilter && onlyMissingContracts) {
+      return farmerRecords.filter((farmer) => !farmerHasSeedContracts(farmer));
     }
     return farmerRecords;
-  }, [
-    farmerRecords,
-    onlyMissingRequisitions,
-    onlyWithSeedRequisitions,
-    showMissingRequisitionFilter,
-  ]);
+  }, [farmerRecords, onlyMissingContracts, showMissingContractFilter]);
 
   const allFarmersCount = farmerRecords.length;
   const canDeleteAll = allFarmersCount > 0;
@@ -159,7 +161,7 @@ export function FarmersListView({
   const refreshList = () => {
     setSearch('');
     setSort(DEFAULT_SORT);
-    setOnlyMissingRequisitions(false);
+    setOnlyMissingContracts(false);
     table.setGlobalFilter(emptyGlobalFilter());
     table.resetSorting();
     table.resetColumnFilters();
@@ -200,20 +202,16 @@ export function FarmersListView({
           <EmptyTitle>
             {hasSearch
               ? 'No matching farmers'
-              : onlyMissingRequisitions
-                ? 'No farmers without a seed requisition'
-                : onlyWithSeedRequisitions
-                  ? 'No farmers with seed requisitions yet'
-                  : 'No farmers yet'}
+              : onlyMissingContracts
+                ? 'No farmers without a seed contract'
+                : 'No farmers yet'}
           </EmptyTitle>
           <EmptyDescription>
             {hasSearch
               ? 'Try a different name or clear the search.'
-              : onlyMissingRequisitions
-                ? 'Every farmer has at least one seed requisition.'
-                : onlyWithSeedRequisitions
-                  ? 'Farmers appear here once they have at least one seed requisition.'
-                  : 'Add a farmer to populate this list.'}
+              : onlyMissingContracts
+                ? 'Every farmer has at least one seed contract.'
+                : 'Add a farmer to populate this list.'}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -236,24 +234,24 @@ export function FarmersListView({
       </div>
     ));
 
-  const missingRequisitionLabel = `${missingRequisitionCount} ${
-    missingRequisitionCount === 1 ? 'farmer has' : 'farmers have'
-  } no seed requisition`;
+  const missingContractLabel = `${missingContractCount} ${
+    missingContractCount === 1 ? 'farmer has' : 'farmers have'
+  } no seed contract`;
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
-      {showMissingRequisitionFilter ? (
+      {showMissingContractFilter ? (
         <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <p className="text-sm leading-none font-medium">{missingRequisitionLabel}</p>
+          <p className="text-sm leading-none font-medium">{missingContractLabel}</p>
           <Button
             type="button"
-            variant={onlyMissingRequisitions ? 'secondary' : 'outline'}
+            variant={onlyMissingContracts ? 'secondary' : 'outline'}
             className="h-11 w-full sm:h-9 sm:w-auto"
-            aria-pressed={onlyMissingRequisitions}
-            disabled={!onlyMissingRequisitions && missingRequisitionCount === 0}
-            onClick={() => setOnlyMissingRequisitions((current) => !current)}
+            aria-pressed={onlyMissingContracts}
+            disabled={!onlyMissingContracts && missingContractCount === 0}
+            onClick={() => setOnlyMissingContracts((current) => !current)}
           >
-            {onlyMissingRequisitions ? 'Show all farmers' : 'Show these farmers'}
+            {onlyMissingContracts ? 'Show all farmers' : 'Show these farmers'}
           </Button>
         </div>
       ) : null}
@@ -375,38 +373,44 @@ export function FarmersListView({
                 <ViewFiltersSheet table={table} />
               </>
             ) : null}
-            <Button
-              type="button"
-              variant="destructive"
-              size="icon"
-              className="size-11 shrink-0 rounded-full md:hidden"
-              aria-label="Delete all farmers"
-              disabled={!canDeleteAll}
-              onClick={() => setDeleteAllOpen(true)}
-            >
-              <Trash2Icon />
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              className="hidden md:inline-flex"
-              disabled={!canDeleteAll}
-              onClick={() => setDeleteAllOpen(true)}
-            >
-              <Trash2Icon data-icon="inline-start" />
-              Delete All
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-11 min-w-0 flex-1 gap-1.5 sm:h-9 sm:flex-none sm:w-auto"
-              onClick={() => setCreateOpen(true)}
-              aria-label="Add farmer"
-            >
-              <UserPlus className="size-4 shrink-0" />
-              <span className="hidden sm:inline">Add Farmer</span>
-            </Button>
+            {allowDeleteAll ? (
+              <>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  className="size-11 shrink-0 rounded-full md:hidden"
+                  aria-label="Delete all farmers"
+                  disabled={!canDeleteAll}
+                  onClick={() => setDeleteAllOpen(true)}
+                >
+                  <Trash2Icon />
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="hidden md:inline-flex"
+                  disabled={!canDeleteAll}
+                  onClick={() => setDeleteAllOpen(true)}
+                >
+                  <Trash2Icon data-icon="inline-start" />
+                  Delete All
+                </Button>
+              </>
+            ) : null}
+            {allowCreate ? (
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-11 min-w-0 flex-1 gap-1.5 sm:h-9 sm:flex-none sm:w-auto"
+                onClick={() => setCreateOpen(true)}
+                aria-label="Add farmer"
+              >
+                <UserPlus className="size-4 shrink-0" />
+                <span className="hidden sm:inline">Add Farmer</span>
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>
@@ -430,11 +434,13 @@ export function FarmersListView({
           if (!open) setDeletingFarmer(null);
         }}
       />
-      <DeleteAllFarmersDialog
-        open={deleteAllOpen}
-        onOpenChange={setDeleteAllOpen}
-        count={allFarmersCount}
-      />
+      {allowDeleteAll ? (
+        <DeleteAllFarmersDialog
+          open={deleteAllOpen}
+          onOpenChange={setDeleteAllOpen}
+          count={allFarmersCount}
+        />
+      ) : null}
     </div>
   );
 }

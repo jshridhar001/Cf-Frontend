@@ -53,19 +53,19 @@ export type FarmerPlace = {
   updatedAt: string;
 };
 
-export type FarmerSeedRequisitionVariety = {
+export type FarmerSeedContractVariety = {
   id: string;
   name: string;
   createdAt?: string;
   updatedAt?: string;
 };
 
-export type FarmerSeedRequisitionExpectedSize = {
+export type FarmerSeedContractExpectedSize = {
   id: string;
   name: string;
 };
 
-export type FarmerSeedRequisition = {
+export type FarmerSeedContract = {
   id: string;
   farmerId: string;
   varietyId: string;
@@ -77,8 +77,9 @@ export type FarmerSeedRequisition = {
   fulfilledAcres: string;
   requisitionDate: string | null;
   contractDate: string | null;
-  deliveries: {
+  requisitions: {
     id: string;
+    contractId: string;
     deliveryDate: string;
     acres: string | null;
     bags: number | null;
@@ -91,8 +92,8 @@ export type FarmerSeedRequisition = {
   createdById: string;
   createdAt: string;
   updatedAt: string;
-  variety: FarmerSeedRequisitionVariety | null;
-  expectedSize: FarmerSeedRequisitionExpectedSize | null;
+  variety: FarmerSeedContractVariety | null;
+  expectedSize: FarmerSeedContractExpectedSize | null;
 };
 
 export type ApiFarmer = {
@@ -134,7 +135,7 @@ export type ApiFarmer = {
   pincode: FarmerPlace | null;
   postOffice: FarmerPlace | null;
   village: FarmerPlace | null;
-  seedRequisitions: FarmerSeedRequisition[];
+  seedContracts: FarmerSeedContract[];
 };
 
 export type Farmer = {
@@ -167,7 +168,7 @@ export type Farmer = {
   familyName?: string | null;
   familyAccountNumber?: string | null;
   contracts?: FarmerContract[];
-  seedRequisitions: FarmerSeedRequisition[];
+  seedContracts: FarmerSeedContract[];
   bankName: string;
   ifscCode: string;
   bankAccountNumber: string;
@@ -277,7 +278,7 @@ export function toFarmer(row: ApiFarmer): Farmer {
     family,
     familyName: family?.name ?? row.familyName ?? null,
     familyAccountNumber: family?.accountNumber ?? row.familyAccountNumber ?? null,
-    seedRequisitions: row.seedRequisitions ?? [],
+    seedContracts: row.seedContracts ?? [],
     bankName: row.bankName,
     bankAccountNumber: row.bankAccountNumber,
     ifscCode: row.ifscCode,

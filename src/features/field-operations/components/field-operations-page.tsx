@@ -51,7 +51,7 @@ export function FieldOperationsPage() {
           Field Operations
         </h1>
         <p className="hidden text-sm text-muted-foreground sm:block">
-          Choose a plantation operation or a field officer report.
+          Choose a field, a plantation operation, or a field officer report.
         </p>
       </div>
 

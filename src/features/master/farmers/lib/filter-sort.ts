@@ -13,8 +13,8 @@ export function isFarmerSortValue(value: string): value is FarmerSortValue {
   return FARMER_SORT_OPTIONS.some((option) => option.value === value);
 }
 
-export function farmerHasSeedRequisitions(farmer: Farmer): boolean {
-  return farmer.seedRequisitions.length > 0;
+export function farmerHasSeedContracts(farmer: Farmer): boolean {
+  return farmer.seedContracts.length > 0;
 }
 
 function accountSortValue(accountNumber: string) {

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
   ChevronDown,
   Landmark,
@@ -69,11 +70,11 @@ function CardIconButton({ className, ...props }: ComponentProps<typeof Button>) 
 }
 
 function farmerRemarkLines(farmer: Farmer) {
-  return farmer.seedRequisitions.flatMap((requisition) => {
-    const remarks = requisition.remarks?.trim();
+  return farmer.seedContracts.flatMap((contract) => {
+    const remarks = contract.remarks?.trim();
     if (!remarks) return [];
-    const variety = requisition.variety?.name?.trim();
-    return [{ id: requisition.id, text: variety ? `${variety}: ${remarks}` : remarks }];
+    const variety = contract.variety?.name?.trim();
+    return [{ id: contract.id, text: variety ? `${variety}: ${remarks}` : remarks }];
   });
 }
 
@@ -99,7 +100,13 @@ export function FarmerCard({
       <div className="flex flex-1 flex-col gap-3 rounded-t-4xl">
         <CardHeader className="px-4">
           <CardTitle className="line-clamp-2 min-h-12 pr-2 font-heading text-base leading-6 font-semibold tracking-tight">
-            {farmer.name}{' '}
+            <Link
+              to="/farmers/$id"
+              params={{ id: farmer.id }}
+              className="underline-offset-4 hover:text-primary hover:underline"
+            >
+              {farmer.name}
+            </Link>{' '}
             <span className="text-sm font-normal text-muted-foreground">
               (#{farmer.accountNumber})
             </span>

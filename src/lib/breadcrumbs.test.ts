@@ -43,3 +43,21 @@ describe('buildBreadcrumbs', () => {
     ]);
   });
 });
+
+describe('buildBreadcrumbs ids', () => {
+  it('labels id segments instead of showing raw ids', () => {
+    const id = '3f2b8c1e-5a7d-4e1f-9b6a-0c2d4e6f8a10';
+    expect(buildBreadcrumbs(`/farmers/${id}/seed-and-fields`).map((crumb) => crumb.label)).toEqual([
+      'Dashboard',
+      'Farmers',
+      'Profile',
+      'Seed & Fields',
+    ]);
+    expect(buildBreadcrumbs(`/master/facilities/${id}`).map((crumb) => crumb.label)).toEqual([
+      'Dashboard',
+      'Master',
+      'Facilities',
+      'Details',
+    ]);
+  });
+});
