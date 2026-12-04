@@ -62,6 +62,7 @@ type FarmersLayout = 'cards' | 'table';
 type FarmersListViewProps = {
   enableTableLayout?: boolean;
   showMissingContractFilter?: boolean;
+  onlyWithSeedContracts?: boolean;
   allowCreate?: boolean;
   allowDeleteAll?: boolean;
 };
@@ -92,6 +93,7 @@ function FarmersListSkeleton() {
 export function FarmersListView({
   enableTableLayout = false,
   showMissingContractFilter = false,
+  onlyWithSeedContracts = false,
   allowCreate = true,
   allowDeleteAll = true,
 }: FarmersListViewProps) {
@@ -112,7 +114,11 @@ export function FarmersListView({
   const [deleteAllOpen, setDeleteAllOpen] = useState(false);
   const [onlyMissingContracts, setOnlyMissingContracts] = useState(false);
 
-  const farmerRecords = farmers ?? [];
+  const farmerRecords = useMemo(() => {
+    const rows = farmers ?? [];
+    if (!onlyWithSeedContracts) return rows;
+    return rows.filter(farmerHasSeedContracts);
+  }, [farmers, onlyWithSeedContracts]);
 
   const missingContractCount = useMemo(
     () => farmerRecords.filter((farmer) => !farmerHasSeedContracts(farmer)).length,
@@ -204,14 +210,18 @@ export function FarmersListView({
               ? 'No matching farmers'
               : onlyMissingContracts
                 ? 'No farmers without a seed contract'
-                : 'No farmers yet'}
+                : onlyWithSeedContracts
+                  ? 'No farmers with a seed contract'
+                  : 'No farmers yet'}
           </EmptyTitle>
           <EmptyDescription>
             {hasSearch
               ? 'Try a different name or clear the search.'
               : onlyMissingContracts
                 ? 'Every farmer has at least one seed contract.'
-                : 'Add a farmer to populate this list.'}
+                : onlyWithSeedContracts
+                  ? 'A farmer shows up here once they have a seed contract.'
+                  : 'Add a farmer to populate this list.'}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

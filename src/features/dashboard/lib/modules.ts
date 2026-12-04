@@ -6,11 +6,13 @@ import {
   type LucideIcon,
   Sprout,
   Truck,
+  Users,
   Warehouse,
 } from 'lucide-react';
 import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
 
 export type DashboardModulePath =
+  | '/farmers'
   | '/seed_contract'
   | '/seed_requisition'
   | '/seed_dispatch'
@@ -27,6 +29,13 @@ export type DashboardModule = {
 };
 
 export const DASHBOARD_MODULES: readonly DashboardModule[] = [
+  {
+    id: 'farmers',
+    title: 'Farmers',
+    description: 'Growers who already have a seed contract.',
+    icon: Users,
+    to: '/farmers',
+  },
   {
     id: 'seed-contract',
     title: 'Seed Contract',
