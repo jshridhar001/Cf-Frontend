@@ -9,7 +9,7 @@ export type ContractRequestRow = {
 };
 
 export function contractRequestRows(contracts: SeedContract[]): ContractRequestRow[] {
-  return contracts.flatMap((contract) => {
+  return contracts.flatMap((contract): ContractRequestRow[] => {
     if (contract.requisitions.length === 0) {
       return [{ id: contract.id, contract, requisition: null }];
     }

@@ -49,11 +49,9 @@ function toFarmerField(field: FieldMaster): FarmerField {
   };
 }
 
-function cellValue(spec: FieldLeafSpec, placement: FieldPlacement<unknown>, field: FieldMaster) {
+function cellValue(spec: FieldLeafSpec, placement: FieldPlacement<unknown>): React.ReactNode {
   if (placement.kind !== 'start') return null;
-  if (spec.id === 'field_map') {
-    return field;
-  }
+  if (spec.id === 'field_map') return null;
   return (spec.render as (item: unknown) => React.ReactNode)(placement.item);
 }
 
@@ -172,7 +170,15 @@ export function FieldsTable({ fields }: { fields: FieldMaster[] }) {
                       if (placement.kind === 'covered') return null;
 
                       const endsBlock = rowIndex + placement.span >= grid.height;
-                      const value = cellValue(spec, placement, row.original);
+                      const value =
+                        spec.id === 'field_map' && placement.kind === 'start' ? (
+                          <FieldMapCell
+                            field={row.original}
+                            onView={() => setViewingField(row.original)}
+                          />
+                        ) : (
+                          cellValue(spec, placement)
+                        );
 
                       return (
                         <TableCell
@@ -187,14 +193,7 @@ export function FieldsTable({ fields }: { fields: FieldMaster[] }) {
                             placement.kind === 'empty' && 'bg-muted/30',
                           )}
                         >
-                          {spec.id === 'field_map' && value ? (
-                            <FieldMapCell
-                              field={row.original}
-                              onView={() => setViewingField(row.original)}
-                            />
-                          ) : (
-                            value
-                          )}
+                          {value}
                         </TableCell>
                       );
                     })}
