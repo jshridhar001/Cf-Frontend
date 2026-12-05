@@ -15,5 +15,5 @@ export function totalRougingCount(values: Array<string | null>) {
     return total + Math.round(parsed * 1000);
   }, 0);
 
-  return (millis / 1000).toFixed(3);
+  return (millis / 1000).toFixed(2);
 }

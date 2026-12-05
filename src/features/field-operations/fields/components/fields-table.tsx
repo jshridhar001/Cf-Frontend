@@ -33,6 +33,7 @@ import {
 import { masterTableFeatures } from '@/features/master/lib/master-table-features';
 import { ViewFieldMapDialog } from '@/features/farmer-profile/fields/components/view-field-map-dialog';
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
 function toFarmerField(field: FieldMaster): FarmerField {
@@ -225,7 +226,9 @@ export function FieldsTable({ fields }: { fields: FieldMaster[] }) {
                     <ItemTitle>{field.name}</ItemTitle>
                     <ItemDescription>{field.farmer.name}</ItemDescription>
                   </ItemContent>
-                  <span className="shrink-0 text-sm tabular-nums">{field.acres} ac</span>
+                  <span className="shrink-0 text-sm tabular-nums">
+                    {formatUpTo2Decimals(field.acres)} ac
+                  </span>
                 </ItemHeader>
                 <ItemContent>
                   <ItemDescription>{field.assignedOfficer.name}</ItemDescription>

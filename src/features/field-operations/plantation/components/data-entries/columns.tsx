@@ -2,7 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { formatPlantationDate } from '@/features/field-operations/plantation/lib/format-plantation';
 import type { Plantation } from '@/features/field-operations/plantation/types';
 import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
-import { SeedContractStatusBadge } from '@/features/seed-contract/components/data-entries/contract-cells';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 const columnHelper = createColumnHelper<MasterTableFeatures, Plantation>();
 
@@ -53,7 +53,9 @@ export const columns = columnHelper.columns([
     id: 'acres',
     header: 'Acres planted',
     sortFn: 'alphanumeric',
-    cell: ({ row }) => <span className="tabular-nums">{row.original.acresPlanted}</span>,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatUpTo2Decimals(row.original.acresPlanted)}</span>
+    ),
   }),
   columnHelper.accessor('startDate', {
     header: 'Start date',
@@ -75,16 +77,5 @@ export const columns = columnHelper.columns([
         emptyValue()
       );
     },
-  }),
-  columnHelper.accessor((row) => row.contract?.status ?? '', {
-    id: 'contract',
-    header: 'Contract',
-    sortFn: 'text',
-    cell: ({ row }) =>
-      row.original.contract ? (
-        <SeedContractStatusBadge status={row.original.contract.status} />
-      ) : (
-        emptyValue()
-      ),
   }),
 ]);

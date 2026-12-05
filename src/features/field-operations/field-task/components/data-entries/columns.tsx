@@ -2,6 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { formatFieldTaskDate } from '@/features/field-operations/field-task/lib/format-field-task';
 import type { FieldTask } from '@/features/field-operations/field-task/types';
 import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 import { FieldTaskStatusBadge } from './task-cells';
 
 const columnHelper = createColumnHelper<MasterTableFeatures, FieldTask>();
@@ -61,6 +62,8 @@ export const columns = columnHelper.columns([
   columnHelper.accessor('progress', {
     header: 'Progress',
     sortFn: 'alphanumeric',
-    cell: ({ row }) => <span className="tabular-nums">{row.original.progress}%</span>,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatUpTo2Decimals(row.original.progress)}%</span>
+    ),
   }),
 ]);

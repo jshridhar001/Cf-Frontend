@@ -16,6 +16,7 @@ const ACTIVITY_LABELS: Record<FieldTaskActivity, string> = {
   STRIP_TEST_PRE_DEHAULMING: 'Strip Test (Pre-Dehaulming)',
   DEHAULMING: 'Dehaulming',
   STRIP_TEST_POST_DEHAULMING: 'Strip Test (Post-Dehaulming)',
+  HARVESTING_ADVISORY: 'Harvesting Advisory',
 };
 
 export type TaskStatusView = {

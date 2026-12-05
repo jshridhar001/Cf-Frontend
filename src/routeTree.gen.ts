@@ -20,6 +20,7 @@ import { Route as AuthenticatedCold_storageRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFamiliesRouteImport } from './routes/_authenticated/families'
 import { Route as AuthenticatedFarmersRouteImport } from './routes/_authenticated/farmers'
+import { Route as AuthenticatedField_officer_attendanceRouteImport } from './routes/_authenticated/field_officer_attendance'
 import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedSeed_contractRouteImport } from './routes/_authenticated/seed_contract'
@@ -154,6 +155,12 @@ const AuthenticatedFarmersRoute = AuthenticatedFarmersRouteImport.update({
   path: '/farmers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedField_officer_attendanceRoute =
+  AuthenticatedField_officer_attendanceRouteImport.update({
+    id: '/field_officer_attendance',
+    path: '/field_officer_attendance',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedField_operationsRoute =
   AuthenticatedField_operationsRouteImport.update({
     id: '/field_operations',
@@ -639,6 +646,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/farmers': typeof AuthenticatedFarmersRouteWithChildren
+  '/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
@@ -727,6 +735,7 @@ export interface FileRoutesByTo {
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
+  '/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/task_manager': typeof AuthenticatedTask_managerRoute
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
@@ -814,6 +823,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/_authenticated/farmers': typeof AuthenticatedFarmersRouteWithChildren
+  '/_authenticated/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/_authenticated/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/_authenticated/master': typeof AuthenticatedMasterRouteWithChildren
   '/_authenticated/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
@@ -905,6 +915,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/families'
     | '/farmers'
+    | '/field_officer_attendance'
     | '/field_operations'
     | '/master'
     | '/seed_contract'
@@ -993,6 +1004,7 @@ export interface FileRouteTypes {
     | '/cold_storage'
     | '/dashboard'
     | '/families'
+    | '/field_officer_attendance'
     | '/master'
     | '/task_manager'
     | '/access-control/permissions'
@@ -1079,6 +1091,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/families'
     | '/_authenticated/farmers'
+    | '/_authenticated/field_officer_attendance'
     | '/_authenticated/field_operations'
     | '/_authenticated/master'
     | '/_authenticated/seed_contract'
@@ -1243,6 +1256,13 @@ declare module '@tanstack/react-router' {
       path: '/farmers'
       fullPath: '/farmers'
       preLoaderRoute: typeof AuthenticatedFarmersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/field_officer_attendance': {
+      id: '/_authenticated/field_officer_attendance'
+      path: '/field_officer_attendance'
+      fullPath: '/field_officer_attendance'
+      preLoaderRoute: typeof AuthenticatedField_officer_attendanceRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/field_operations': {
@@ -2220,6 +2240,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFamiliesRoute: typeof AuthenticatedFamiliesRouteWithChildren
   AuthenticatedFarmersRoute: typeof AuthenticatedFarmersRouteWithChildren
+  AuthenticatedField_officer_attendanceRoute: typeof AuthenticatedField_officer_attendanceRoute
   AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRouteWithChildren
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRouteWithChildren
   AuthenticatedSeed_contractRoute: typeof AuthenticatedSeed_contractRouteWithChildren
@@ -2236,6 +2257,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFamiliesRoute: AuthenticatedFamiliesRouteWithChildren,
   AuthenticatedFarmersRoute: AuthenticatedFarmersRouteWithChildren,
+  AuthenticatedField_officer_attendanceRoute:
+    AuthenticatedField_officer_attendanceRoute,
   AuthenticatedField_operationsRoute:
     AuthenticatedField_operationsRouteWithChildren,
   AuthenticatedMasterRoute: AuthenticatedMasterRouteWithChildren,

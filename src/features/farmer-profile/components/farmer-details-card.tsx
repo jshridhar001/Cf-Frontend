@@ -85,13 +85,13 @@ function StatTile({
   caption?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl bg-muted/50 px-4 py-4">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <Icon className="size-4 shrink-0" aria-hidden />
-        <p className="text-sm leading-5">{label}</p>
+    <div className="min-w-0 rounded-xl bg-muted/40 px-3.5 py-3">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
+        <p className="text-[11px] font-medium tracking-wide uppercase">{label}</p>
       </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-1 min-h-4 text-xs text-muted-foreground">{caption}</p>
+      <p className="mt-1.5 text-sm font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-0.5 min-h-3.5 text-[11px] leading-4 text-muted-foreground">{caption}</p>
     </div>
   );
 }
@@ -111,24 +111,29 @@ function FarmerFacts({
         <DetailField label="Contract" value={stats.contractLabel} />
       </dl>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile icon={Package} label="Seed bags received" value={String(stats.bagsReceived)} />
         <StatTile
           icon={ClipboardList}
-          label="Seed requisitions"
-          value={String(stats.requisitionCount)}
-          caption={`${stats.approvedRequisitionCount} approved`}
+          label="Contracted"
+          value={`${stats.contractedAcres} acres`}
+          caption={`${stats.contractedExtraBags} extra bags`}
+        />
+        <StatTile
+          icon={Package}
+          label="Requisitioned"
+          value={`${stats.requisitionedAcres} acres`}
+          caption={`${stats.requisitionedExtraBags} extra bags`}
         />
         <StatTile
           icon={Truck}
-          label="Seed dispatches"
-          value={String(stats.dispatchCount)}
-          caption={`${stats.deliveredDispatchCount} delivered`}
+          label="Dispatched"
+          value={`${stats.dispatchedBags} bags`}
+          caption={`${stats.inTransitBags} in transit · ${stats.receivedBags} received`}
         />
         <StatTile
           icon={Sprout}
-          label="Fields planted"
-          value={String(stats.fieldCount)}
-          caption={`${stats.fieldAcres} acres`}
+          label="Fields registered"
+          value={`${stats.fieldAcres} acres`}
+          caption={`${stats.fieldCount} fields`}
         />
       </div>
     </PageCardContent>

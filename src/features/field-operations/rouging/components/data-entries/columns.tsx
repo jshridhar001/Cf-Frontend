@@ -2,6 +2,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { formatRougingDate } from '@/features/field-operations/rouging/lib/format-rouging';
 import type { Rouging } from '@/features/field-operations/rouging/types';
 import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 const columnHelper = createColumnHelper<MasterTableFeatures, Rouging>();
 
@@ -10,7 +11,11 @@ function emptyValue() {
 }
 
 function countCell(value: string | null) {
-  return value ? <span className="tabular-nums">{value}</span> : emptyValue();
+  return value ? (
+    <span className="tabular-nums">{formatUpTo2Decimals(value)}</span>
+  ) : (
+    emptyValue()
+  );
 }
 
 export const columns = columnHelper.columns([

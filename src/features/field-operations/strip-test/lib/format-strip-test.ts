@@ -5,6 +5,7 @@ import type {
   StripTestTuberRecord,
   StripTestType,
 } from '@/features/field-operations/strip-test/types';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 export function formatStripTestDate(value: string | null) {
   if (!value) return null;
@@ -16,7 +17,10 @@ export function formatStripTestDate(value: string | null) {
 export function formatTuberRecords(records: StripTestTuberRecord[]) {
   if (records.length === 0) return null;
   return records
-    .map((record) => `${record.quantity} ${record.tuberSize.name} · ${record.weightKg} kg`)
+    .map(
+      (record) =>
+        `${formatUpTo2Decimals(record.quantity)} ${record.tuberSize.name} · ${formatUpTo2Decimals(record.weightKg)} kg`,
+    )
     .join(', ');
 }
 
@@ -46,5 +50,5 @@ export function totalTuberWeight(rows: StripTestTableRow[]) {
     return next;
   }, 0);
 
-  return (millis / 1000).toFixed(3);
+  return (millis / 1000).toFixed(2);
 }

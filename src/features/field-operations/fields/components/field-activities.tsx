@@ -9,6 +9,7 @@ import type {
   FieldMasterTuberRecord,
 } from '@/features/field-operations/fields/types';
 import { SeedContractStatusBadge } from '@/features/seed-contract/components/data-entries/contract-cells';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 function ActivityGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -28,20 +29,27 @@ function ActivityCard({ children }: { children: ReactNode }) {
 function formatTuberRecords(records: FieldMasterTuberRecord[]) {
   if (records.length === 0) return null;
   return records
-    .map((record) => `${record.quantity} ${record.tuberSize.name} · ${record.weightKg} kg`)
+    .map(
+      (record) =>
+        `${formatUpTo2Decimals(record.quantity)} ${record.tuberSize.name} · ${formatUpTo2Decimals(record.weightKg)} kg`,
+    )
     .join(', ');
 }
 
 function StripTestLine({ strip }: { strip: FieldMasterStripTest }) {
   const dates = formatFieldDateRange(strip.startDate, strip.endDate);
   const tubers = formatTuberRecords(strip.tuberRecords);
-  const stems = strip.stemsPerPlant == null ? null : `${strip.stemsPerPlant} stems per plant`;
+  const stems =
+    strip.stemsPerPlant == null
+      ? null
+      : `${formatUpTo2Decimals(strip.stemsPerPlant)} stems per plant`;
 
   return (
     <div className="flex flex-col gap-0.5 border-t pt-2 first:border-0 first:pt-0">
       <span className="font-medium">{dates ?? '—'}</span>
       <span className="text-muted-foreground">
-        {strip.stripLength} × {strip.stripWidth} · {strip.numberOfPlants} plants
+        {formatUpTo2Decimals(strip.stripLength)} × {formatUpTo2Decimals(strip.stripWidth)} ·{' '}
+        {strip.numberOfPlants} plants
         {stems ? ` · ${stems}` : ''}
       </span>
       {tubers ? <span className="text-muted-foreground">{tubers}</span> : null}
@@ -104,7 +112,7 @@ export function FieldActivities({ field }: { field: FieldMaster }) {
                   ) : null}
                 </div>
                 <span className="text-muted-foreground">
-                  {plantation.bagCount} bags · {plantation.acresPlanted} acres
+                  {plantation.bagCount} bags · {formatUpTo2Decimals(plantation.acresPlanted)} acres
                   {dates ? ` · ${dates}` : ''}
                 </span>
                 {plantation.remarks ? <span>{plantation.remarks}</span> : null}
@@ -149,10 +157,10 @@ export function FieldActivities({ field }: { field: FieldMaster }) {
             const dates = formatFieldDateRange(rouging.startDate, rouging.endDate);
             const removed = [
               rouging.virusInfectedPlantsRemoved
-                ? `${rouging.virusInfectedPlantsRemoved} virus-infected plants`
+                ? `${formatUpTo2Decimals(rouging.virusInfectedPlantsRemoved)} virus-infected plants`
                 : null,
               rouging.offVarietyTypeRemoval
-                ? `${rouging.offVarietyTypeRemoval} off-variety plants`
+                ? `${formatUpTo2Decimals(rouging.offVarietyTypeRemoval)} off-variety plants`
                 : null,
             ]
               .filter(Boolean)

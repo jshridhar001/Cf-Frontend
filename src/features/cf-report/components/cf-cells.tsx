@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { formatEnumLabel } from '@/features/cf-report/lib/format-cf-report';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
 export function EmptyValue() {
@@ -20,7 +21,7 @@ export function Text({
 
 export function Num({ value }: { value: number | string | null | undefined }) {
   if (value == null || value === '') return <EmptyValue />;
-  return <span className="tabular-nums">{value}</span>;
+  return <span className="tabular-nums">{formatUpTo2Decimals(value)}</span>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {

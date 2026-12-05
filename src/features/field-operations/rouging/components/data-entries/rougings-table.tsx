@@ -37,6 +37,7 @@ import {
   type MasterTableFeatures,
   masterTableFeatures,
 } from '@/features/master/lib/master-table-features';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 interface RougingsTableProps {
   columns: ColumnDef<MasterTableFeatures, Rouging>[];
@@ -185,10 +186,16 @@ export function RougingsTable({ columns, data, onDisplayedRowCountChange }: Roug
                     {endDate ? ` – ${endDate}` : ''}
                   </ItemDescription>
                   <ItemDescription>
-                    Virus infected removed {rouging.virusInfectedPlantsRemoved ?? '—'}
+                    Virus infected removed{' '}
+                    {rouging.virusInfectedPlantsRemoved != null
+                      ? formatUpTo2Decimals(rouging.virusInfectedPlantsRemoved)
+                      : '—'}
                   </ItemDescription>
                   <ItemDescription>
-                    Off-variety removed {rouging.offVarietyTypeRemoval ?? '—'}
+                    Off-variety removed{' '}
+                    {rouging.offVarietyTypeRemoval != null
+                      ? formatUpTo2Decimals(rouging.offVarietyTypeRemoval)
+                      : '—'}
                   </ItemDescription>
                 </ItemContent>
               </Item>

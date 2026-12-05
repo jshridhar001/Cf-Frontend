@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  CalendarClock,
   ClipboardList,
   FileChartColumn,
   FileText,
@@ -18,6 +19,7 @@ export type DashboardModulePath =
   | '/seed_requisition'
   | '/seed_dispatch'
   | '/field_operations'
+  | '/field_officer_attendance'
   | '/task_manager'
   | '/cold_storage'
   | '/cf_report';
@@ -67,6 +69,13 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     to: '/field_operations',
   },
   {
+    id: 'field-officer-attendance',
+    title: 'Field Officer Attendance',
+    description: 'Log daily start and end times, fields visited, and remarks for field officers.',
+    icon: CalendarClock,
+    to: '/field_officer_attendance',
+  },
+  {
     id: 'task-manager',
     title: 'Task Manager',
     description: 'Track scheduled field tasks across plantations and field officers.',
@@ -89,8 +98,13 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
 ];
 
 const FIELD_OPERATIONS_MODULE_ID = 'field-operations';
+const FIELD_OFFICER_ATTENDANCE_MODULE_ID = 'field-officer-attendance';
 const TASK_MANAGER_MODULE_ID = 'task-manager';
-const FIELD_STAFF_MODULE_IDS = new Set([FIELD_OPERATIONS_MODULE_ID, TASK_MANAGER_MODULE_ID]);
+const FIELD_STAFF_MODULE_IDS = new Set([
+  FIELD_OPERATIONS_MODULE_ID,
+  FIELD_OFFICER_ATTENDANCE_MODULE_ID,
+  TASK_MANAGER_MODULE_ID,
+]);
 
 const MY_TASKS_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
   title: 'My Tasks',

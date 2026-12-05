@@ -75,20 +75,31 @@ function sumAcres(fields: FarmerField[]) {
   return (hundredths / 100).toFixed(2);
 }
 
-function bagsReceived(dispatches: SeedDispatch[]) {
-  return dispatches.reduce(
-    (total, dispatch) =>
+function sumStopBags(
+  dispatches: SeedDispatch[],
+  stopStatus: 'PENDING' | 'RECEIVED' | 'ALL',
+) {
+  return dispatches.reduce((total, dispatch) => {
+    if (dispatch.status === 'NULL') return total;
+    return (
       total +
-      dispatch.dispatchRequisitions.reduce(
-        (stopTotal, stop) =>
-          stop.status === 'RECEIVED'
-            ? stopTotal +
-              stop.sizeLines.reduce((lineTotal, line) => lineTotal + line.bagQuantity, 0)
-            : stopTotal,
-        0,
-      ),
-    0,
-  );
+      dispatch.dispatchRequisitions.reduce((stopTotal, stop) => {
+        if (stopStatus !== 'ALL' && stop.status !== stopStatus) return stopTotal;
+        return (
+          stopTotal +
+          stop.sizeLines.reduce((lineTotal, line) => lineTotal + line.bagQuantity, 0)
+        );
+      }, 0)
+    );
+  }, 0);
+}
+
+function formatAcresTotal(values: string[]) {
+  const hundredths = values.reduce((total, value) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? total + Math.round(parsed * 100) : total;
+  }, 0);
+  return (hundredths / 100).toFixed(2);
 }
 
 function contractLabel(contracts: SeedContract[]) {
@@ -127,7 +138,22 @@ export function toFamilyView(profile: ApiFamilyProfile): FamilyView {
     dispatches,
     fields,
     stats: {
-      bagsReceived: bagsReceived(dispatches),
+      contractedAcres: formatAcresTotal(memberViews.map((view) => view.stats.contractedAcres)),
+      contractedExtraBags: memberViews.reduce(
+        (total, view) => total + view.stats.contractedExtraBags,
+        0,
+      ),
+      requisitionedAcres: formatAcresTotal(
+        memberViews.map((view) => view.stats.requisitionedAcres),
+      ),
+      requisitionedExtraBags: memberViews.reduce(
+        (total, view) => total + view.stats.requisitionedExtraBags,
+        0,
+      ),
+      dispatchedBags: sumStopBags(dispatches, 'ALL'),
+      inTransitBags: sumStopBags(dispatches, 'PENDING'),
+      receivedBags: sumStopBags(dispatches, 'RECEIVED'),
+      bagsReceived: sumStopBags(dispatches, 'RECEIVED'),
       requisitionCount: memberViews.reduce((total, view) => total + view.stats.requisitionCount, 0),
       approvedRequisitionCount: memberViews.reduce(
         (total, view) => total + view.stats.approvedRequisitionCount,

@@ -34,7 +34,7 @@ import {
   type MasterTableFeatures,
   masterTableFeatures,
 } from '@/features/master/lib/master-table-features';
-import { SeedContractStatusBadge } from '@/features/seed-contract/components/data-entries/contract-cells';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 interface PlantationsTableProps {
   columns: ColumnDef<MasterTableFeatures, Plantation>[];
@@ -191,16 +191,14 @@ export function PlantationsTable({
                         .join(' · ')}
                     </ItemDescription>
                   </ItemContent>
-                  {plantation.contract ? (
-                    <SeedContractStatusBadge status={plantation.contract.status} />
-                  ) : null}
                 </ItemHeader>
                 <ItemContent>
                   <ItemDescription>
                     {plantation.variety.name} · {plantation.size.name}
                   </ItemDescription>
                   <ItemDescription>
-                    {plantation.bagCount} bags · {plantation.acresPlanted} acres
+                    {plantation.bagCount} bags · {formatUpTo2Decimals(plantation.acresPlanted)}{' '}
+                    acres
                   </ItemDescription>
                   <ItemDescription>{dates ?? '—'}</ItemDescription>
                 </ItemContent>

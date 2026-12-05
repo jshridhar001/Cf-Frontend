@@ -140,6 +140,13 @@ describe('toFarmerProfileView', () => {
     expect(view.dispatches).toEqual([]);
     expect(view.fields).toEqual([]);
     expect(view.stats).toEqual({
+      contractedAcres: '0.00',
+      contractedExtraBags: 0,
+      requisitionedAcres: '0.00',
+      requisitionedExtraBags: 0,
+      dispatchedBags: 0,
+      inTransitBags: 0,
+      receivedBags: 0,
       bagsReceived: 0,
       requisitionCount: 0,
       approvedRequisitionCount: 0,
@@ -184,6 +191,8 @@ describe('toFarmerProfileView', () => {
     expect(second?.requisitions.map((item) => item.id)).toEqual(['r3']);
     expect(view.stats.requisitionCount).toBe(3);
     expect(view.stats.approvedRequisitionCount).toBe(2);
+    expect(view.stats.contractedExtraBags).toBe(80);
+    expect(view.stats.requisitionedExtraBags).toBe(60);
     expect(view.stats.contractLabel).toBe('Kufri Jyoti · Lady Rosetta');
   });
 
@@ -223,8 +232,50 @@ describe('toFarmerProfileView', () => {
 
     expect(view.dispatches[0]?.dispatchRequisitions).toHaveLength(2);
     expect(view.stats.bagsReceived).toBe(20);
+    expect(view.stats.receivedBags).toBe(20);
+    expect(view.stats.inTransitBags).toBe(15);
+    expect(view.stats.dispatchedBags).toBe(35);
     expect(view.stats.dispatchCount).toBe(1);
     expect(view.stats.deliveredDispatchCount).toBe(0);
+  });
+
+  it('splits contracted and requisitioned acres from extra bags and skips rejected rows', () => {
+    const acreContract = {
+      ...contract('c-acre', 'Kufri Chipsona'),
+      requestedBags: null,
+      requestedAcres: '5.50',
+    };
+    const rejectedContract = {
+      ...contract('c-rejected', 'Rejected Variety'),
+      status: 'REJECTED' as const,
+      requestedBags: 100,
+    };
+    const rejectedRequisition = {
+      ...requisition('r-rejected', 'c1', 'APPROVED'),
+      status: 'REJECTED' as const,
+      bags: 50,
+    };
+    const acreRequisition = {
+      ...requisition('r-acre', 'c-acre', 'APPROVED'),
+      bags: null,
+      acres: '2.25',
+    };
+
+    const view = toFarmerProfileView(
+      profile({
+        seedContracts: [contract('c1', 'Kufri Jyoti'), acreContract, rejectedContract],
+        requisitions: [
+          requisition('r1', 'c1', 'APPROVED'),
+          rejectedRequisition,
+          acreRequisition,
+        ],
+      }),
+    );
+
+    expect(view.stats.contractedAcres).toBe('5.50');
+    expect(view.stats.contractedExtraBags).toBe(40);
+    expect(view.stats.requisitionedAcres).toBe('2.25');
+    expect(view.stats.requisitionedExtraBags).toBe(20);
   });
 
   it('sums field acres to two decimals', () => {

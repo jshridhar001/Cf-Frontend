@@ -10,6 +10,7 @@ export const ACTIVITY_BAR_CLASS: Record<FieldTaskActivityType, string> = {
   STRIP_TEST_PRE_DEHAULMING: 'bg-blue-600',
   DEHAULMING: 'bg-emerald-600',
   STRIP_TEST_POST_DEHAULMING: 'bg-orange-500',
+  HARVESTING_ADVISORY: 'bg-violet-600',
 };
 
 export type ScheduleActivity = {

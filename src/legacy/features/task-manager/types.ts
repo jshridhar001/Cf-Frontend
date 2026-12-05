@@ -5,6 +5,7 @@ export const FIELD_TASK_ACTIVITIES = [
   'STRIP_TEST_PRE_DEHAULMING',
   'DEHAULMING',
   'STRIP_TEST_POST_DEHAULMING',
+  'HARVESTING_ADVISORY',
 ] as const;
 
 export type FieldTaskStatus = (typeof FIELD_TASK_STATUSES)[number];

@@ -40,6 +40,7 @@ import {
   ariaSortValue,
   MasterTableSortHeader,
 } from '@/features/master/components/master-table-sort-header';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 import {
   type MasterTableFeatures,
   masterTableFeatures,
@@ -197,8 +198,12 @@ export function StripTestsTable({
                     {endDate ? ` – ${endDate}` : ''}
                   </ItemDescription>
                   <ItemDescription>
-                    {strip.stripLength} × {strip.stripWidth} · {strip.numberOfPlants} plants ·{' '}
-                    {strip.stemsPerPlant ?? '—'} stems
+                    {formatUpTo2Decimals(strip.stripLength)} ×{' '}
+                    {formatUpTo2Decimals(strip.stripWidth)} · {strip.numberOfPlants} plants ·{' '}
+                    {strip.stemsPerPlant != null
+                      ? formatUpTo2Decimals(strip.stemsPerPlant)
+                      : '—'}{' '}
+                    stems
                   </ItemDescription>
                   <ItemDescription>{tubers ?? '—'}</ItemDescription>
                 </ItemContent>

@@ -5,6 +5,7 @@ import {
 } from '@/features/field-operations/strip-test/lib/format-strip-test';
 import type { StripTestTableRow } from '@/features/field-operations/strip-test/types';
 import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 const columnHelper = createColumnHelper<MasterTableFeatures, StripTestTableRow>();
 
@@ -64,13 +65,17 @@ export const columns = columnHelper.columns([
     id: 'length',
     header: 'Length',
     sortFn: 'alphanumeric',
-    cell: ({ row }) => <span className="tabular-nums">{row.original.strip.stripLength}</span>,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatUpTo2Decimals(row.original.strip.stripLength)}</span>
+    ),
   }),
   columnHelper.accessor((row) => row.strip.stripWidth, {
     id: 'width',
     header: 'Width',
     sortFn: 'alphanumeric',
-    cell: ({ row }) => <span className="tabular-nums">{row.original.strip.stripWidth}</span>,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatUpTo2Decimals(row.original.strip.stripWidth)}</span>
+    ),
   }),
   columnHelper.accessor((row) => row.strip.numberOfPlants, {
     id: 'plants',
@@ -84,7 +89,11 @@ export const columns = columnHelper.columns([
     sortFn: 'alphanumeric',
     cell: ({ row }) => {
       const stems = row.original.strip.stemsPerPlant;
-      return stems == null ? emptyValue() : <span className="tabular-nums">{stems}</span>;
+      return stems == null ? (
+        emptyValue()
+      ) : (
+        <span className="tabular-nums">{formatUpTo2Decimals(stems)}</span>
+      );
     },
   }),
   columnHelper.accessor((row) => formatTuberRecords(row.strip.tuberRecords) ?? '', {

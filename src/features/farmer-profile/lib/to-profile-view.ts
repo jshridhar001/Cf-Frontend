@@ -32,6 +32,14 @@ export type FarmerProfileSummary = {
 };
 
 export type FarmerProfileStats = {
+  contractedAcres: string;
+  contractedExtraBags: number;
+  requisitionedAcres: string;
+  requisitionedExtraBags: number;
+  dispatchedBags: number;
+  inTransitBags: number;
+  receivedBags: number;
+  /** @deprecated Prefer `receivedBags`; kept for family profile cards. */
   bagsReceived: number;
   requisitionCount: number;
   approvedRequisitionCount: number;
@@ -136,6 +144,16 @@ function toSeedDispatch(
   };
 }
 
+function toNumber(value: string | number | null | undefined): number {
+  if (value == null || value === '') return 0;
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatAcres(total: number) {
+  return (Math.round(total * 100) / 100).toFixed(2);
+}
+
 function sumFieldAcres(fields: FarmerField[]) {
   const hundredths = fields.reduce((total, field) => {
     const value = Number(field.acres);
@@ -149,20 +167,77 @@ function contractLabel(contracts: SeedContract[]) {
   return names.length > 0 ? names.join(' · ') : '—';
 }
 
-function bagsReceived(dispatches: SeedDispatch[]) {
-  return dispatches.reduce(
-    (total, dispatch) =>
+function sumStopBags(
+  dispatches: SeedDispatch[],
+  stopStatus: 'PENDING' | 'RECEIVED' | 'ALL',
+) {
+  return dispatches.reduce((total, dispatch) => {
+    if (dispatch.status === 'NULL') return total;
+    return (
       total +
-      dispatch.dispatchRequisitions.reduce(
-        (stopTotal, stop) =>
-          stop.status === 'RECEIVED'
-            ? stopTotal +
-              stop.sizeLines.reduce((lineTotal, line) => lineTotal + line.bagQuantity, 0)
-            : stopTotal,
-        0,
-      ),
+      dispatch.dispatchRequisitions.reduce((stopTotal, stop) => {
+        if (stopStatus !== 'ALL' && stop.status !== stopStatus) return stopTotal;
+        return (
+          stopTotal +
+          stop.sizeLines.reduce((lineTotal, line) => lineTotal + line.bagQuantity, 0)
+        );
+      }, 0)
+    );
+  }, 0);
+}
+
+function buildFunnelStats(
+  contracts: SeedContract[],
+  requisitions: ProfileRequisition[],
+  dispatches: SeedDispatch[],
+  fields: FarmerField[],
+): Omit<FarmerProfileStats, 'contractLabel'> {
+  const activeContracts = contracts.filter((contract) => contract.status !== 'REJECTED');
+  const liveRequisitions = requisitions.filter((requisition) => requisition.status !== 'REJECTED');
+
+  const contractedExtraBags = activeContracts.reduce(
+    (total, contract) => total + toNumber(contract.requestedBags),
     0,
   );
+  const contractedAcres = activeContracts.reduce(
+    (total, contract) =>
+      contract.requestedBags != null ? total : total + toNumber(contract.requestedAcres),
+    0,
+  );
+
+  const requisitionedExtraBags = liveRequisitions.reduce(
+    (total, requisition) => total + toNumber(requisition.bags),
+    0,
+  );
+  const requisitionedAcres = liveRequisitions.reduce(
+    (total, requisition) =>
+      requisition.bags != null ? total : total + toNumber(requisition.acres),
+    0,
+  );
+
+  const inTransitBags = sumStopBags(dispatches, 'PENDING');
+  const receivedBags = sumStopBags(dispatches, 'RECEIVED');
+  const dispatchedBags = sumStopBags(dispatches, 'ALL');
+
+  return {
+    contractedAcres: formatAcres(contractedAcres),
+    contractedExtraBags,
+    requisitionedAcres: formatAcres(requisitionedAcres),
+    requisitionedExtraBags,
+    dispatchedBags,
+    inTransitBags,
+    receivedBags,
+    bagsReceived: receivedBags,
+    requisitionCount: requisitions.length,
+    approvedRequisitionCount: requisitions.filter(
+      (requisition) => requisition.status === 'APPROVED',
+    ).length,
+    dispatchCount: dispatches.length,
+    deliveredDispatchCount: dispatches.filter((dispatch) => dispatch.status === 'DELIVERED')
+      .length,
+    fieldCount: fields.length,
+    fieldAcres: sumFieldAcres(fields),
+  };
 }
 
 export function toFarmerProfileView(profile: ApiFarmerProfile): FarmerProfileView {
@@ -222,16 +297,7 @@ export function toFarmerProfileView(profile: ApiFarmerProfile): FarmerProfileVie
     dispatches,
     fields,
     stats: {
-      bagsReceived: bagsReceived(dispatches),
-      requisitionCount: profile.requisitions.length,
-      approvedRequisitionCount: profile.requisitions.filter(
-        (requisition) => requisition.status === 'APPROVED',
-      ).length,
-      dispatchCount: dispatches.length,
-      deliveredDispatchCount: dispatches.filter((dispatch) => dispatch.status === 'DELIVERED')
-        .length,
-      fieldCount: fields.length,
-      fieldAcres: sumFieldAcres(fields),
+      ...buildFunnelStats(contracts, profile.requisitions, dispatches, fields),
       contractLabel: contractLabel(contracts),
     },
   };

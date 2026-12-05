@@ -20,6 +20,7 @@ import {
   formatReportDateTime,
 } from '@/features/cf-report/lib/format-cf-report';
 import type { CfFarmerEntry, CfField } from '@/features/cf-report/types';
+import { formatUpTo2Decimals } from '@/lib/format-number';
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -59,7 +60,7 @@ function FieldDetails({ field }: { field: CfField }) {
       <div className="flex flex-col gap-0.5">
         <span className="font-medium">{field.name}</span>
         <span className="text-muted-foreground">
-          {field.acres} acres · {field.assignedOfficer.name}
+          {formatUpTo2Decimals(field.acres)} acres · {field.assignedOfficer.name}
         </span>
       </div>
       {field.plantations.map((plantation) => (
@@ -68,7 +69,7 @@ function FieldDetails({ field }: { field: CfField }) {
             Plantation · {plantation.variety} · {plantation.size}
           </span>
           <span className="text-muted-foreground">
-            {plantation.bagCount} bags · {plantation.acresPlanted} acres ·{' '}
+            {plantation.bagCount} bags · {formatUpTo2Decimals(plantation.acresPlanted)} acres ·{' '}
             {dateRange(plantation.startDate, plantation.endDate)}
           </span>
           {plantation.remarks ? <span>{plantation.remarks}</span> : null}
@@ -91,10 +92,10 @@ function FieldDetails({ field }: { field: CfField }) {
         <span key={rouging.rougingId}>
           Rouging · {dateRange(rouging.startDate, rouging.endDate)}
           {rouging.virusInfectedPlantsRemoved
-            ? ` · ${rouging.virusInfectedPlantsRemoved} virus plants removed`
+            ? ` · ${formatUpTo2Decimals(rouging.virusInfectedPlantsRemoved)} virus plants removed`
             : ''}
           {rouging.offVarietyTypeRemoval
-            ? ` · ${rouging.offVarietyTypeRemoval} off-variety removed`
+            ? ` · ${formatUpTo2Decimals(rouging.offVarietyTypeRemoval)} off-variety removed`
             : ''}
           {rouging.remarks ? ` · ${rouging.remarks}` : ''}
         </span>
@@ -112,12 +113,16 @@ function FieldDetails({ field }: { field: CfField }) {
             {dateRange(stripTest.startDate, stripTest.endDate)}
           </span>
           <span className="text-muted-foreground">
-            {stripTest.stripLength} × {stripTest.stripWidth} · {stripTest.numberOfPlants} plants
-            {stripTest.stemsPerPlant != null ? ` · ${stripTest.stemsPerPlant} stems/plant` : ''}
+            {formatUpTo2Decimals(stripTest.stripLength)} ×{' '}
+            {formatUpTo2Decimals(stripTest.stripWidth)} · {stripTest.numberOfPlants} plants
+            {stripTest.stemsPerPlant != null
+              ? ` · ${formatUpTo2Decimals(stripTest.stemsPerPlant)} stems/plant`
+              : ''}
           </span>
           {stripTest.tubers.map((tuber) => (
             <span key={tuber.tuberSize} className="pl-3">
-              {tuber.tuberSize} · {tuber.quantity} · {tuber.weightKg} kg
+              {tuber.tuberSize} · {formatUpTo2Decimals(tuber.quantity)} ·{' '}
+              {formatUpTo2Decimals(tuber.weightKg)} kg
             </span>
           ))}
         </div>
