@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SeedContract, SeedContractRequisition } from '@/features/seed-contract/types';
 import {
+  ALL_GENERATIONS,
   dispatchOverviewTotals,
   overviewGenerations,
+  sizesForGeneration,
 } from '@/features/seed-dispatch/lib/overview-totals';
 import type { SeedDispatch, SeedDispatchStop } from '@/features/seed-dispatch/types';
 
@@ -291,6 +293,14 @@ describe('dispatchOverviewTotals', () => {
       '35-45:G1': 9,
       '35-45:G2': 4,
     });
+    expect(sizesForGeneration(rows.sizeColumns, ALL_GENERATIONS)).toEqual([
+      { id: '28-35', name: '28-35', columnIds: ['28-35:G1'] },
+      { id: '35-45', name: '35-45', columnIds: ['35-45:G1', '35-45:G2'] },
+    ]);
+    expect(sizesForGeneration(rows.sizeColumns, 'G1')).toEqual([
+      { id: '28-35', name: '28-35', columnIds: ['28-35:G1'] },
+      { id: '35-45', name: '35-45', columnIds: ['35-45:G1'] },
+    ]);
   });
 
   it('merges seed sizes and generations that share a name', () => {

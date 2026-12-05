@@ -8,7 +8,9 @@ import { useSeedContracts } from '@/features/seed-contract/api/use-seed-contract
 import { useSeedDispatches } from '@/features/seed-dispatch/api/use-seed-dispatches';
 import { DispatchOverviewTable } from '@/features/seed-dispatch/components/overview/dispatch-overview-tables';
 import {
+  ALL_GENERATIONS,
   dispatchOverviewTotals,
+  type GenerationFilter,
   overviewGenerations,
 } from '@/features/seed-dispatch/lib/overview-totals';
 import { getApiErrorMessage } from '@/lib/api-client';
@@ -32,7 +34,7 @@ export function OverviewTabContent() {
     isError: seedSizesError,
     error: seedSizesLoadError,
   } = useSeedSizes();
-  const [generationId, setGenerationId] = useState<string | null>(null);
+  const [generationId, setGenerationId] = useState<GenerationFilter>(ALL_GENERATIONS);
   const [includeInTransit, setIncludeInTransit] = useState(false);
 
   const totals = useMemo(
@@ -46,9 +48,11 @@ export function OverviewTabContent() {
     () => (totals ? overviewGenerations(totals.sizeColumns) : []),
     [totals],
   );
-  const selectedGenerationId = generations.some((generation) => generation.id === generationId)
-    ? generationId
-    : (generations[0]?.id ?? null);
+  const selectedGenerationId =
+    generationId === ALL_GENERATIONS ||
+    generations.some((generation) => generation.id === generationId)
+      ? generationId
+      : ALL_GENERATIONS;
 
   const loading =
     (contractsPending && contracts === undefined) ||
@@ -87,11 +91,14 @@ export function OverviewTabContent() {
       {totals ? (
         <>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {generations.length > 0 && selectedGenerationId ? (
+            {generations.length > 0 ? (
               <Tabs value={selectedGenerationId} onValueChange={setGenerationId}>
-                <TabsList className="w-full sm:w-fit">
+                <TabsList className="w-full justify-start overflow-x-auto sm:w-fit">
+                  <TabsTrigger value={ALL_GENERATIONS} className="shrink-0">
+                    All
+                  </TabsTrigger>
                   {generations.map((generation) => (
-                    <TabsTrigger key={generation.id} value={generation.id}>
+                    <TabsTrigger key={generation.id} value={generation.id} className="shrink-0">
                       {generation.name}
                     </TabsTrigger>
                   ))}

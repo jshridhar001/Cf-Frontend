@@ -1,6 +1,10 @@
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
 
+export const ALL_GENERATIONS = 'all';
+
+export type GenerationFilter = typeof ALL_GENERATIONS | string;
+
 export type SeedSizeGenerationColumn = {
   id: string;
   generationId: string;
@@ -10,6 +14,12 @@ export type SeedSizeGenerationColumn = {
 export type OverviewGeneration = {
   id: string;
   name: string;
+};
+
+export type VisibleSizeColumn = {
+  id: string;
+  name: string;
+  columnIds: string[];
 };
 
 export type SeedSizeColumnGroup = {
@@ -259,6 +269,27 @@ export function overviewGenerations(sizeColumns: SeedSizeColumnGroup[]): Overvie
   return [...generations.entries()]
     .map(([id, name]) => ({ id, name }))
     .sort((left, right) => compareNames(left.name, right.name));
+}
+
+export function sizesForGeneration(
+  sizeColumns: SeedSizeColumnGroup[],
+  generationId: GenerationFilter | null,
+): VisibleSizeColumn[] {
+  if (!generationId) return [];
+
+  if (generationId === ALL_GENERATIONS) {
+    return sizeColumns.map((size) => ({
+      id: size.id,
+      name: size.name,
+      columnIds: size.generations.map((generation) => generation.id),
+    }));
+  }
+
+  return sizeColumns.flatMap((size) => {
+    const generation = size.generations.find((item) => item.generationId === generationId);
+    if (!generation) return [];
+    return [{ id: size.id, name: size.name, columnIds: [generation.id] }];
+  });
 }
 
 function farmerDetail(contract: SeedContract) {

@@ -22,16 +22,13 @@ import {
   ariaSortValue,
   MasterTableSortHeader,
 } from '@/features/master/components/master-table-sort-header';
-import type {
-  DispatchOverviewRow,
-  SeedSizeColumnGroup,
+import {
+  type DispatchOverviewRow,
+  type GenerationFilter,
+  type SeedSizeColumnGroup,
+  sizesForGeneration,
+  type VisibleSizeColumn,
 } from '@/features/seed-dispatch/lib/overview-totals';
-
-type VisibleSizeColumn = {
-  id: string;
-  name: string;
-  columnId: string;
-};
 
 type SortState = {
   id: string;
@@ -122,36 +119,36 @@ function rowTotals(rows: DispatchOverviewRow[]) {
   };
 }
 
+function bagsForSize(row: DispatchOverviewRow, size: VisibleSizeColumn) {
+  return sumNumbers(size.columnIds.map((columnId) => row.dispatchedByColumn[columnId] ?? null));
+}
+
+function acresForSize(row: DispatchOverviewRow, size: VisibleSizeColumn) {
+  return sumAcres(
+    size.columnIds.map((columnId) => row.dispatchedAcresByColumn[columnId] ?? null),
+  );
+}
+
 function dispatchedBagsForGeneration(row: DispatchOverviewRow, sizes: VisibleSizeColumn[]) {
-  return sizes.reduce((total, size) => total + (row.dispatchedByColumn[size.columnId] ?? 0), 0);
+  return sizes.reduce((total, size) => total + (bagsForSize(row, size) ?? 0), 0);
 }
 
 function dispatchedAcresForGeneration(row: DispatchOverviewRow, sizes: VisibleSizeColumn[]) {
   if (dispatchedBagsForGeneration(row, sizes) === 0) return '0.00';
-  const acres = sizes.map((size) => row.dispatchedAcresByColumn[size.columnId] ?? null);
+  const acres = sizes.map((size) => acresForSize(row, size));
   if (acres.every((value) => value == null)) return null;
   return sumAcres(acres);
 }
 
-function columnTotal(rows: DispatchOverviewRow[], columnId: string) {
-  return sumNumbers(rows.map((row) => row.dispatchedByColumn[columnId] ?? null));
-}
-
-function sizesForGeneration(sizeColumns: SeedSizeColumnGroup[], generationId: string | null) {
-  if (!generationId) return [];
-
-  return sizeColumns.flatMap((size) => {
-    const generation = size.generations.find((item) => item.generationId === generationId);
-    if (!generation) return [];
-    return [{ id: size.id, name: size.name, columnId: generation.id }];
-  });
+function columnTotal(rows: DispatchOverviewRow[], size: VisibleSizeColumn) {
+  return sumNumbers(rows.map((row) => bagsForSize(row, size)));
 }
 
 function dispatchedSizeLines(row: DispatchOverviewRow, sizes: VisibleSizeColumn[]) {
   return sizes.flatMap((size) => {
-    const bags = row.dispatchedByColumn[size.columnId];
+    const bags = bagsForSize(row, size);
     if (bags == null) return [];
-    return [{ id: size.columnId, label: size.name, bags }];
+    return [{ id: size.id, label: size.name, bags }];
   });
 }
 
@@ -169,7 +166,7 @@ export function DispatchOverviewTable({
   nameHeader: string;
   rows: DispatchOverviewRow[];
   sizeColumns: SeedSizeColumnGroup[];
-  generationId: string | null;
+  generationId: GenerationFilter | null;
   pinLastRowId?: string;
 }) {
   const totals = rowTotals(rows);
@@ -186,7 +183,7 @@ export function DispatchOverviewTable({
   const dispatchedAcresTotal = sumAcres(rows.map((row) => dispatchedAcres(row)));
   const [sort, setSort] = useState<SortState>({ id: 'name', direction: 'asc' });
   const activeSort =
-    sort.id.startsWith('size:') && !visibleSizes.some((size) => sort.id === `size:${size.columnId}`)
+    sort.id.startsWith('size:') && !visibleSizes.some((size) => sort.id === `size:${size.id}`)
       ? { id: 'name', direction: 'asc' as const }
       : sort;
 
@@ -211,7 +208,10 @@ export function DispatchOverviewTable({
       return value == null ? null : Number(value);
     }
     if (id === 'dispatchedBags') return dispatchedBags(row);
-    if (id.startsWith('size:')) return row.dispatchedByColumn[id.slice('size:'.length)] ?? null;
+    if (id.startsWith('size:')) {
+      const size = visibleSizes.find((item) => item.id === id.slice('size:'.length));
+      return size ? bagsForSize(row, size) : null;
+    }
     return null;
   }
 
@@ -303,11 +303,9 @@ export function DispatchOverviewTable({
                     {visibleSizes.map((size) => (
                       <SortableHead
                         key={size.id}
-                        id={`size:${size.columnId}`}
+                        id={`size:${size.id}`}
                         align="right"
-                        sorted={
-                          activeSort.id === `size:${size.columnId}` ? activeSort.direction : false
-                        }
+                        sorted={activeSort.id === `size:${size.id}` ? activeSort.direction : false}
                         onToggle={toggleSort}
                       >
                         {size.name}
@@ -346,7 +344,7 @@ export function DispatchOverviewTable({
                       </TableCell>
                       {visibleSizes.map((size) => (
                         <TableCell key={size.id} className="text-right">
-                          <Quantity value={row.dispatchedByColumn[size.columnId] ?? null} />
+                          <Quantity value={bagsForSize(row, size)} />
                         </TableCell>
                       ))}
                     </TableRow>
@@ -375,7 +373,7 @@ export function DispatchOverviewTable({
                     </TableCell>
                     {visibleSizes.map((size) => (
                       <TableCell key={size.id} className="text-right">
-                        <Quantity value={columnTotal(rows, size.columnId)} />
+                        <Quantity value={columnTotal(rows, size)} />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -414,9 +412,9 @@ export function DispatchOverviewTable({
                   <Detail label="Dispatched (in acres)" value={dispatchedAcresTotal} />
                   <Detail label="Dispatched (in bags)" value={dispatchedBagsTotal} />
                   {visibleSizes.map((size) => {
-                    const bags = columnTotal(rows, size.columnId);
+                    const bags = columnTotal(rows, size);
                     if (bags == null) return null;
-                    return <Detail key={size.columnId} label={size.name} value={bags} />;
+                    return <Detail key={size.id} label={size.name} value={bags} />;
                   })}
                 </ItemContent>
               </Item>

@@ -2,7 +2,8 @@ import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const tabs = [
-  { label: 'Overview', value: 'overview', to: '/cf_report/overview' },
+  // Temporarily hidden — restore when overview is ready again:
+  // { label: 'Overview', value: 'overview', to: '/cf_report/overview' },
   { label: 'Report', value: 'report', to: '/cf_report/report' },
 ] as const;
 
@@ -14,7 +15,7 @@ export function CfReportPage() {
 
   const activeTab =
     tabs.find((tab) => pathname === tab.to || pathname.startsWith(`${tab.to}/`))?.value ??
-    'overview';
+    'report';
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
