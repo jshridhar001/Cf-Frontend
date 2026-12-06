@@ -10,7 +10,7 @@ export function useDeletePlantation() {
   return useMutation({
     mutationKey: ['plantations', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
-      const { data } = await apiClient.delete<PlantationMessageResponse>(`/v1/plantations/${id}`);
+      const { data } = await apiClient.delete<PlantationMessageResponse>(`/v1/field-operations/plantations/${id}`);
       return data;
     },
     retry: false,

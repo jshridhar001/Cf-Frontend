@@ -1,12 +1,19 @@
 import { useMe } from '@/features/auth/api/use-me';
-import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
+import { canAccessAdminRoutes, isFieldOfficerRole } from '@/features/auth/lib/authorization';
 import { DashboardModuleCard } from '@/features/dashboard/components/dashboard-module-card';
 import { dashboardModulesForRole, MASTER_REPORT_MODULES } from '@/features/dashboard/lib/modules';
+import { FieldOfficerDashboardPage } from '@/features/field-officer-dashboard/components/field-officer-dashboard-page';
 
 export function DashboardPage() {
   const { data: me } = useMe();
-  const showMasterReports = canAccessAdminRoutes(me?.user.role);
-  const modules = dashboardModulesForRole(me?.user.role);
+  const role = me?.user.role;
+  const isFieldOfficer = isFieldOfficerRole(role);
+  const showMasterReports = canAccessAdminRoutes(role);
+  const modules = dashboardModulesForRole(role);
+
+  if (isFieldOfficer) {
+    return <FieldOfficerDashboardPage />;
+  }
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
+import { HistoryBackButton } from '@/components/history-back-button';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { Button } from '@/components/ui/button';
 import { CardDescription, CardTitle } from '@/components/ui/card';
@@ -20,14 +21,17 @@ function countLabel(count: number, singular: string, plural: string) {
 export function OfficerTimelinePage({ officerId }: { officerId: string }) {
   const { data: me } = useMe();
   const isFieldOfficer = isFieldOfficerRole(me?.user.role);
-  const linkFarmers = canAccessAdminRoutes(me?.user.role);
+  const linkFarmers =
+    canAccessAdminRoutes(me?.user.role) || isFieldOfficerRole(me?.user.role);
   const isMine = Boolean(me?.user.id) && officerId === me?.user.id;
   const tasksQuery = useOfficerTasks(officerId, isMine);
   const schedule = useMemo(() => buildOfficerSchedule(tasksQuery.data ?? []), [tasksQuery.data]);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {isFieldOfficer ? null : (
+      {isFieldOfficer ? (
+        <HistoryBackButton fallbackTo="/dashboard" />
+      ) : (
         <Button
           variant="ghost"
           size="sm"

@@ -10,7 +10,7 @@ export function useUpdateRouging() {
   return useMutation({
     mutationKey: ['rougings', 'update'],
     mutationFn: async ({ id, ...body }: UpdateRougingInput) => {
-      const { data } = await apiClient.put<RougingResponse>(`/v1/rougings/${id}`, body);
+      const { data } = await apiClient.put<RougingResponse>(`/v1/field-operations/rougings/${id}`, body);
       return data.data;
     },
     retry: false,

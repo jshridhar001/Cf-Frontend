@@ -19,6 +19,7 @@ export type StripTestField = {
   name: string;
   acres: string;
   farmer: StripTestFarmer;
+  assignedOfficer: StripTestNamedRef;
 };
 
 export type StripTestCreator = {

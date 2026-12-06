@@ -15,6 +15,7 @@ export type DehaulmingField = {
   name: string;
   acres: string;
   farmer: DehaulmingFarmer;
+  assignedOfficer: DehaulmingNamedRef;
 };
 
 export type DehaulmingCreator = {

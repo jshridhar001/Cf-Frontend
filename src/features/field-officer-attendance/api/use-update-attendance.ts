@@ -19,7 +19,7 @@ export function useUpdateAttendance() {
     mutationKey: ['field-officer-attendance', 'update'],
     mutationFn: async ({ id, input }: UpdateAttendanceVariables) => {
       const { data } = await apiClient.put<AttendanceResponse>(
-        `/v1/field-officer-attendance/${id}`,
+        `/v1/field-officer/attendance/${id}`,
         input,
       );
       return data.data;

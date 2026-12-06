@@ -7,7 +7,7 @@ export function useFieldRougings(fieldId: string) {
   return useQuery({
     queryKey: rougingKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<RougingsResponse>('/v1/rougings', {
+      const { data } = await apiClient.get<RougingsResponse>('/v1/field-operations/rougings', {
         params: { fieldId },
       });
       return data.data;

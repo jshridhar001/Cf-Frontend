@@ -10,7 +10,7 @@ export function useDeleteIrrigation() {
   return useMutation({
     mutationKey: ['irrigations', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
-      const { data } = await apiClient.delete<IrrigationMessageResponse>(`/v1/irrigations/${id}`);
+      const { data } = await apiClient.delete<IrrigationMessageResponse>(`/v1/field-operations/irrigations/${id}`);
       return data;
     },
     retry: false,

@@ -7,7 +7,7 @@ export function useFieldStripTestGroups(fieldId: string) {
   return useQuery({
     queryKey: stripTestGroupKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<StripTestGroupsResponse>('/v1/strip-test-groups', {
+      const { data } = await apiClient.get<StripTestGroupsResponse>('/v1/field-operations/strip-test-groups', {
         params: { fieldId },
       });
       return data.data;

@@ -13,7 +13,7 @@ export function useUpdatePlantation() {
   return useMutation({
     mutationKey: ['plantations', 'update'],
     mutationFn: async ({ id, ...body }: UpdatePlantationInput) => {
-      const { data } = await apiClient.put<PlantationResponse>(`/v1/plantations/${id}`, body);
+      const { data } = await apiClient.put<PlantationResponse>(`/v1/field-operations/plantations/${id}`, body);
       return data.data;
     },
     retry: false,

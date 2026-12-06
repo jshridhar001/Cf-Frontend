@@ -1,7 +1,6 @@
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, UserX } from 'lucide-react';
+import { UserX } from 'lucide-react';
 import { useMemo } from 'react';
-import { Button } from '@/components/ui/button';
+import { HistoryBackButton } from '@/components/history-back-button';
 import {
   Empty,
   EmptyDescription,
@@ -17,22 +16,6 @@ import { toFarmerProfileView } from '@/features/farmer-profile/lib/to-profile-vi
 import { pivotFarmerStock } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
 import { useFarmerStock } from '@/legacy/features/transfer-stock/create/api/use-farmer-stock';
 import { getApiErrorMessage, getHttpStatusFromError } from '@/lib/api-client';
-
-function BackToFarmers() {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-2 w-fit text-muted-foreground hover:text-foreground"
-      asChild
-    >
-      <Link to="/farmers">
-        <ArrowLeft className="size-4" />
-        Back to farmers
-      </Link>
-    </Button>
-  );
-}
 
 function FarmerProfileSkeleton() {
   return (
@@ -72,7 +55,7 @@ export function FarmerProfilePage({ farmerId }: { farmerId: string }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
-      <BackToFarmers />
+      <HistoryBackButton fallbackTo="/farmers" />
 
       {profileQuery.isPending ? <FarmerProfileSkeleton /> : null}
 
@@ -94,7 +77,12 @@ export function FarmerProfilePage({ farmerId }: { farmerId: string }) {
             dispatches={view.dispatches}
             stock={stock}
             fields={view.fields}
-            farmerId={view.farmer.id}
+            farmer={{
+              id: view.farmer.id,
+              name: view.farmer.name,
+              accountNumber: view.farmer.accountNumber,
+              mobileNumber: view.farmer.mobileNumber,
+            }}
           />
         </>
       ) : null}

@@ -7,7 +7,7 @@ export function useFieldVisits(fieldId: string) {
   return useQuery({
     queryKey: fieldVisitKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<FieldVisitsResponse>('/v1/field-visits', {
+      const { data } = await apiClient.get<FieldVisitsResponse>('/v1/field-operations/field-visits', {
         params: { fieldId },
       });
       return data.data;

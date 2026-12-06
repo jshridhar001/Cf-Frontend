@@ -1,9 +1,10 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
+import { canAccessAdminRoutes, isFieldOfficerRole } from '@/features/auth/lib/authorization';
 
 export const Route = createFileRoute('/_authenticated/farmers')({
   beforeLoad: ({ context }) => {
-    if (!canAccessAdminRoutes(context.me?.user.role)) {
+    const role = context.me?.user.role;
+    if (!canAccessAdminRoutes(role) && !isFieldOfficerRole(role)) {
       throw redirect({ to: '/dashboard' });
     }
   },

@@ -7,7 +7,7 @@ export function useFieldPlantations(fieldId: string) {
   return useQuery({
     queryKey: plantationKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<PlantationsResponse>('/v1/plantations', {
+      const { data } = await apiClient.get<PlantationsResponse>('/v1/field-operations/plantations', {
         params: { fieldId },
       });
       return data.data;

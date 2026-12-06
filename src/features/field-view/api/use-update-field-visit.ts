@@ -13,7 +13,7 @@ export function useUpdateFieldVisit() {
   return useMutation({
     mutationKey: ['field-visits', 'update'],
     mutationFn: async ({ id, ...body }: UpdateFieldVisitInput) => {
-      const { data } = await apiClient.put<FieldVisitResponse>(`/v1/field-visits/${id}`, body);
+      const { data } = await apiClient.put<FieldVisitResponse>(`/v1/field-operations/field-visits/${id}`, body);
       return data.data;
     },
     retry: false,

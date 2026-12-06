@@ -4,9 +4,10 @@ import {
   type SortingState,
   useTable,
 } from '@tanstack/react-table';
-import { SearchIcon } from 'lucide-react';
+import { PackageCheck, SearchIcon } from 'lucide-react';
 import * as React from 'react';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Button } from '@/components/ui/button';
 import {
   Item,
   ItemContent,
@@ -63,6 +64,7 @@ import {
   SeedDispatchStatusBadge,
   SeedDispatchStopStatusBadge,
 } from '@/features/seed-dispatch/components/data-entries/dispatch-cells';
+import { canReceiveLot } from '@/features/seed-dispatch/lib/can-receive-lot';
 import { formatDispatchStatus } from '@/features/seed-dispatch/lib/format-seed-dispatch';
 import {
   SEED_DISPATCH_STATUSES,
@@ -70,6 +72,7 @@ import {
   type SeedDispatchSizeLine,
   type SeedDispatchStop,
 } from '@/features/seed-dispatch/types';
+import { cn } from '@/lib/utils';
 
 type DispatchLine = {
   stop: SeedDispatchStop | null;
@@ -146,12 +149,63 @@ interface SeedDispatchesTableProps {
   columns: ColumnDef<MasterTableFeatures, SeedDispatch>[];
   data: SeedDispatch[];
   onDisplayedRowCountChange?: (count: number) => void;
+  enableLotReceive?: boolean;
+  onReceiveLot?: (stop: SeedDispatchStop, dispatch: SeedDispatch) => void;
+}
+
+function ReceiveLotButton({
+  className,
+  onClick,
+}: {
+  className?: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className={cn(
+        'border-primary/20 bg-primary/5 text-primary shadow-none hover:border-primary/30 hover:bg-primary/10 hover:text-primary',
+        className,
+      )}
+      onClick={onClick}
+    >
+      <PackageCheck data-icon="inline-start" />
+      Receive
+    </Button>
+  );
+}
+
+function LotReceiveStatus({
+  stop,
+  dispatch,
+  enableLotReceive,
+  onReceiveLot,
+}: {
+  stop: SeedDispatchStop | null;
+  dispatch: SeedDispatch;
+  enableLotReceive?: boolean;
+  onReceiveLot?: (stop: SeedDispatchStop, dispatch: SeedDispatch) => void;
+}) {
+  if (!stop) return <LotText value={null} />;
+
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <SeedDispatchStopStatusBadge status={stop.status} />
+      {enableLotReceive && canReceiveLot(stop, dispatch.status) && onReceiveLot ? (
+        <ReceiveLotButton onClick={() => onReceiveLot(stop, dispatch)} />
+      ) : null}
+    </div>
+  );
 }
 
 export function SeedDispatchesTable({
   columns,
   data,
   onDisplayedRowCountChange,
+  enableLotReceive = false,
+  onReceiveLot,
 }: SeedDispatchesTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -298,11 +352,12 @@ export function SeedDispatchesTable({
                           {columnId === 'farmer' ? (
                             <LotFarmer stop={entry.stop} />
                           ) : columnId === 'stopStatus' ? (
-                            entry.stop ? (
-                              <SeedDispatchStopStatusBadge status={entry.stop.status} />
-                            ) : (
-                              <LotText value={null} />
-                            )
+                            <LotReceiveStatus
+                              stop={entry.stop}
+                              dispatch={row.original}
+                              enableLotReceive={enableLotReceive}
+                              onReceiveLot={onReceiveLot}
+                            />
                           ) : columnId === 'station' ? (
                             <LotText value={lotStation(entry.stop)} />
                           ) : columnId === 'contractBags' ? (
@@ -410,13 +465,24 @@ export function SeedDispatchesTable({
                         className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
                       >
                         <LotFarmer stop={stop} />
-                        <div className="flex items-center gap-2 text-sm">
-                          <span className="text-muted-foreground">Status</span>
-                          {stop ? (
-                            <SeedDispatchStopStatusBadge status={stop.status} />
-                          ) : (
-                            <LotText value={null} />
-                          )}
+                        <div className="flex flex-col gap-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <span className="text-muted-foreground">Status</span>
+                            {stop ? (
+                              <SeedDispatchStopStatusBadge status={stop.status} />
+                            ) : (
+                              <LotText value={null} />
+                            )}
+                          </div>
+                          {enableLotReceive &&
+                          stop &&
+                          canReceiveLot(stop, dispatch.status) &&
+                          onReceiveLot ? (
+                            <ReceiveLotButton
+                              className="min-h-11 w-fit"
+                              onClick={() => onReceiveLot(stop, dispatch)}
+                            />
+                          ) : null}
                         </div>
                         <div className="text-sm">
                           <span className="text-muted-foreground">Station: </span>

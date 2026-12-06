@@ -7,7 +7,7 @@ export function useFieldDehaulmings(fieldId: string) {
   return useQuery({
     queryKey: dehaulmingKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<DehaulmingsResponse>('/v1/dehaulmings', {
+      const { data } = await apiClient.get<DehaulmingsResponse>('/v1/field-operations/dehaulmings', {
         params: { fieldId },
       });
       return data.data;

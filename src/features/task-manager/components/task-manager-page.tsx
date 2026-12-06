@@ -25,7 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useMe } from '@/features/auth/api/use-me';
-import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
+import { canAccessAdminRoutes, isFieldOfficerRole } from '@/features/auth/lib/authorization';
 import type { FieldTask } from '@/features/field-operations/field-task/types';
 import { useAllFieldTasks } from '@/features/task-manager/api/use-field-tasks';
 import { type TasksTable, useTasksTable } from '@/features/task-manager/components/use-tasks-table';
@@ -347,7 +347,8 @@ export function TaskList({
   searchPlaceholder?: string;
 }) {
   const { data: me } = useMe();
-  const linkFarmers = canAccessAdminRoutes(me?.user.role);
+  const linkFarmers =
+    canAccessAdminRoutes(me?.user.role) || isFieldOfficerRole(me?.user.role);
   const items = useMemo(() => (tasks ?? []).map((task) => toTaskListItem(task)), [tasks]);
   const table = useTasksTable({ data: items, showOfficer, linkFarmers });
   const [isExporting, setIsExporting] = useState(false);

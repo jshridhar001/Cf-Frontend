@@ -10,7 +10,7 @@ export function useDeleteFieldVisit() {
   return useMutation({
     mutationKey: ['field-visits', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
-      const { data } = await apiClient.delete<FieldVisitMessageResponse>(`/v1/field-visits/${id}`);
+      const { data } = await apiClient.delete<FieldVisitMessageResponse>(`/v1/field-operations/field-visits/${id}`);
       return data;
     },
     retry: false,

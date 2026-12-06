@@ -28,6 +28,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLogout } from '@/features/auth/api/use-logout';
 import { useMe } from '@/features/auth/api/use-me';
+import { isFieldOfficerRole } from '@/features/auth/lib/authorization';
 import { buildBreadcrumbs } from '@/lib/breadcrumbs';
 import { env } from '@/lib/env';
 import { cn } from '@/lib/utils';
@@ -125,43 +126,48 @@ export function AppTopbar() {
   const { data: me } = useMe();
   const user = me?.user;
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
+  const hideBreadcrumbs = isFieldOfficerRole(user?.role);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const breadcrumbs = buildBreadcrumbs(pathname);
+  const breadcrumbs = hideBreadcrumbs ? [] : buildBreadcrumbs(pathname);
 
   return (
     <header className={cn('flex h-14 shrink-0 items-center border-b bg-background px-4')}>
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <SidebarTrigger className="-ml-1 min-h-11 min-w-11 md:min-h-8 md:min-w-8" />
-        <div
-          aria-hidden="true"
-          className="mx-2 h-6 w-px shrink-0 rounded-full bg-muted-foreground/25"
-        />
-        <Breadcrumb className="min-w-0">
-          <BreadcrumbList className="flex-nowrap overflow-hidden font-heading tracking-tight">
-            {breadcrumbs.map((crumb, index) => (
-              <Fragment key={crumb.href}>
-                {index > 0 ? <BreadcrumbSeparator className="shrink-0" /> : null}
-                <BreadcrumbItem className="min-w-0">
-                  {crumb.isCurrent ? (
-                    <BreadcrumbPage
-                      className="truncate font-semibold text-foreground"
-                      title={crumb.label}
-                    >
-                      {crumb.label}
-                    </BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink asChild className="truncate">
-                      <Link to={crumb.href as never} title={crumb.label}>
-                        {crumb.label}
-                      </Link>
-                    </BreadcrumbLink>
-                  )}
-                </BreadcrumbItem>
-              </Fragment>
-            ))}
-          </BreadcrumbList>
-        </Breadcrumb>
+        {!hideBreadcrumbs ? (
+          <>
+            <div
+              aria-hidden="true"
+              className="mx-2 h-6 w-px shrink-0 rounded-full bg-muted-foreground/25"
+            />
+            <Breadcrumb className="min-w-0">
+              <BreadcrumbList className="flex-nowrap overflow-hidden font-heading tracking-tight">
+                {breadcrumbs.map((crumb, index) => (
+                  <Fragment key={crumb.href}>
+                    {index > 0 ? <BreadcrumbSeparator className="shrink-0" /> : null}
+                    <BreadcrumbItem className="min-w-0">
+                      {crumb.isCurrent ? (
+                        <BreadcrumbPage
+                          className="truncate font-semibold text-foreground"
+                          title={crumb.label}
+                        >
+                          {crumb.label}
+                        </BreadcrumbPage>
+                      ) : (
+                        <BreadcrumbLink asChild className="truncate">
+                          <Link to={crumb.href as never} title={crumb.label}>
+                            {crumb.label}
+                          </Link>
+                        </BreadcrumbLink>
+                      )}
+                    </BreadcrumbItem>
+                  </Fragment>
+                ))}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </>
+        ) : null}
         {env.isDevelopment ? (
           <Badge className="ml-2 shrink-0 border-transparent bg-amber-500 font-medium text-white dark:bg-amber-400 dark:text-amber-950">
             Development

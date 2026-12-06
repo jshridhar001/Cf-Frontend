@@ -15,6 +15,7 @@ export type RougingField = {
   name: string;
   acres: string;
   farmer: RougingFarmer;
+  assignedOfficer: RougingNamedRef;
 };
 
 export type RougingCreator = {

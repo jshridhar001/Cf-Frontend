@@ -10,7 +10,7 @@ export function useDeleteRouging() {
   return useMutation({
     mutationKey: ['rougings', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
-      const { data } = await apiClient.delete<RougingMessageResponse>(`/v1/rougings/${id}`);
+      const { data } = await apiClient.delete<RougingMessageResponse>(`/v1/field-operations/rougings/${id}`);
       return data;
     },
     retry: false,

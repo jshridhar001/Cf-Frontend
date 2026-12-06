@@ -13,7 +13,7 @@ export function useUpdateIrrigation() {
   return useMutation({
     mutationKey: ['irrigations', 'update'],
     mutationFn: async ({ id, ...body }: UpdateIrrigationInput) => {
-      const { data } = await apiClient.put<IrrigationResponse>(`/v1/irrigations/${id}`, body);
+      const { data } = await apiClient.put<IrrigationResponse>(`/v1/field-operations/irrigations/${id}`, body);
       return data.data;
     },
     retry: false,

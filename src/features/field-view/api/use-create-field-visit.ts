@@ -13,7 +13,7 @@ export function useCreateFieldVisit() {
   return useMutation({
     mutationKey: ['field-visits', 'create'],
     mutationFn: async (body: CreateFieldVisitInput) => {
-      const { data } = await apiClient.post<FieldVisitResponse>('/v1/field-visits', body);
+      const { data } = await apiClient.post<FieldVisitResponse>('/v1/field-operations/field-visits', body);
       return data.data;
     },
     retry: false,

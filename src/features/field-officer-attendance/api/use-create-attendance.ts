@@ -14,7 +14,7 @@ export function useCreateAttendance() {
     mutationKey: ['field-officer-attendance', 'create'],
     mutationFn: async (input: CreateAttendanceInput) => {
       const { data } = await apiClient.post<AttendanceResponse>(
-        '/v1/field-officer-attendance',
+        '/v1/field-officer/attendance',
         input,
       );
       return data.data;

@@ -40,6 +40,8 @@ export type CfContract = {
   dispatchedAcres: string | null;
   remainingBags: number | null;
   remainingAcres: string | null;
+  remainingToRequestBags: number | null;
+  remainingToRequestAcres: string | null;
   dispatchedSizes: CfDispatchedSize[];
   remarks: string | null;
 };
@@ -82,7 +84,6 @@ export type CfSummary = {
   contracts: number;
   contractedBags: number | null;
   contractedAcres: string | null;
-  contractsMissingConversion: number;
   requisitionedBags: number;
   requisitionedAcres: string;
   rejectedRequisitions: number;
@@ -90,6 +91,8 @@ export type CfSummary = {
   dispatchedAcres: string | null;
   remainingBags: number | null;
   remainingAcres: string | null;
+  remainingToRequestBags: number | null;
+  remainingToRequestAcres: string | null;
   totalFields: number;
   totalAcres: string;
   totalAcresPlanted: string;

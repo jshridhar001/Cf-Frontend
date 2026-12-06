@@ -70,7 +70,7 @@ export function OverviewTabContent() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         <StatCard
           label="Contracted"
           value={`${formatTotal(totals.contractedBags)} bags`}
@@ -91,9 +91,14 @@ export function OverviewTabContent() {
           hint={`${formatTotal(totals.dispatchedAcres)} acres`}
         />
         <StatCard
-          label="Remaining"
+          label="Remaining to dispatch"
           value={`${formatTotal(totals.remainingBags)} bags`}
           hint={`${formatTotal(totals.remainingAcres)} acres`}
+        />
+        <StatCard
+          label="Remaining to request"
+          value={`${formatTotal(totals.remainingToRequestBags)} bags`}
+          hint={`${formatTotal(totals.remainingToRequestAcres)} acres`}
         />
         <StatCard
           label="Field acres"

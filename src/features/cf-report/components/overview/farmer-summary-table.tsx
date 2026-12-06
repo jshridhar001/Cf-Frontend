@@ -43,6 +43,8 @@ const RIGHT_ALIGNED = new Set([
   'dispatchedBags',
   'remainingBags',
   'remainingAcres',
+  'remainingToRequestBags',
+  'remainingToRequestAcres',
   'totalFields',
   'totalAcres',
   'totalAcresPlanted',
@@ -111,15 +113,27 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor((row) => numeric(row.summary.remainingBags), {
     id: 'remainingBags',
-    header: 'Remaining bags',
+    header: 'Remaining to dispatch bags',
     sortFn: 'alphanumeric',
     cell: ({ row }) => <Num value={row.original.summary.remainingBags} />,
   }),
   columnHelper.accessor((row) => numeric(row.summary.remainingAcres), {
     id: 'remainingAcres',
-    header: 'Remaining acres',
+    header: 'Remaining to dispatch acres',
     sortFn: 'alphanumeric',
     cell: ({ row }) => <Num value={row.original.summary.remainingAcres} />,
+  }),
+  columnHelper.accessor((row) => numeric(row.summary.remainingToRequestBags), {
+    id: 'remainingToRequestBags',
+    header: 'Remaining to request bags',
+    sortFn: 'alphanumeric',
+    cell: ({ row }) => <Num value={row.original.summary.remainingToRequestBags} />,
+  }),
+  columnHelper.accessor((row) => numeric(row.summary.remainingToRequestAcres), {
+    id: 'remainingToRequestAcres',
+    header: 'Remaining to request acres',
+    sortFn: 'alphanumeric',
+    cell: ({ row }) => <Num value={row.original.summary.remainingToRequestAcres} />,
   }),
   columnHelper.accessor((row) => row.summary.totalFields, {
     id: 'totalFields',
@@ -174,7 +188,7 @@ export function FarmerSummaryTable({ farmers }: { farmers: CfFarmerEntry[] }) {
       <PageCardHeader>
         <CardTitle>Farmer summary</CardTitle>
         <CardDescription className="hidden sm:block">
-          Contracted, requisitioned, dispatched, and planted totals for each farmer.
+          Contracted, requisitioned, dispatched, remaining, and planted totals for each farmer.
         </CardDescription>
       </PageCardHeader>
       <PageCardContent className="flex flex-col gap-3 sm:gap-4">
@@ -256,6 +270,8 @@ export function FarmerSummaryTable({ farmers }: { farmers: CfFarmerEntry[] }) {
                       dispatchedBags: formatTotal(totals.dispatchedBags),
                       remainingBags: formatTotal(totals.remainingBags),
                       remainingAcres: formatTotal(totals.remainingAcres),
+                      remainingToRequestBags: formatTotal(totals.remainingToRequestBags),
+                      remainingToRequestAcres: formatTotal(totals.remainingToRequestAcres),
                       totalFields: formatTotal(data.reduce((n, e) => n + e.summary.totalFields, 0)),
                       totalAcres: formatTotal(totals.totalAcres),
                       totalAcresPlanted: formatTotal(totals.totalAcresPlanted),
@@ -290,8 +306,10 @@ export function FarmerSummaryTable({ farmers }: { farmers: CfFarmerEntry[] }) {
                 ['Contracted acres', summary.contractedAcres],
                 ['Requisitioned bags', summary.requisitionedBags],
                 ['Dispatched bags', summary.dispatchedBags],
-                ['Remaining bags', summary.remainingBags],
-                ['Remaining acres', summary.remainingAcres],
+                ['Remaining to dispatch bags', summary.remainingBags],
+                ['Remaining to dispatch acres', summary.remainingAcres],
+                ['Remaining to request bags', summary.remainingToRequestBags],
+                ['Remaining to request acres', summary.remainingToRequestAcres],
                 ['Fields', summary.totalFields],
                 ['Field acres', summary.totalAcres],
                 ['Acres planted', summary.totalAcresPlanted],

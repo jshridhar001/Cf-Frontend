@@ -10,7 +10,7 @@ export function useCreateRouging() {
   return useMutation({
     mutationKey: ['rougings', 'create'],
     mutationFn: async (body: CreateRougingInput) => {
-      const { data } = await apiClient.post<RougingResponse>('/v1/rougings', body);
+      const { data } = await apiClient.post<RougingResponse>('/v1/field-operations/rougings', body);
       return data.data;
     },
     retry: false,

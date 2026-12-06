@@ -13,7 +13,7 @@ export function useCreateDehaulming() {
   return useMutation({
     mutationKey: ['dehaulmings', 'create'],
     mutationFn: async (body: CreateDehaulmingInput) => {
-      const { data } = await apiClient.post<DehaulmingResponse>('/v1/dehaulmings', body);
+      const { data } = await apiClient.post<DehaulmingResponse>('/v1/field-operations/dehaulmings', body);
       return data.data;
     },
     retry: false,

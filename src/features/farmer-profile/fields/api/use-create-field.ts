@@ -10,7 +10,7 @@ export function useCreateField() {
   return useMutation({
     mutationKey: ['farmer-fields', 'create'],
     mutationFn: async (body: CreateFieldInput) => {
-      const { data } = await apiClient.post<FieldResponse>('/v1/fields', body);
+      const { data } = await apiClient.post<FieldResponse>('/v1/field-operations/fields', body);
       return data.data;
     },
     retry: false,

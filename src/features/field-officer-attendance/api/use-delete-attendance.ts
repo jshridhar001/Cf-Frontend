@@ -9,7 +9,7 @@ export function useDeleteAttendance() {
   return useMutation({
     mutationKey: ['field-officer-attendance', 'delete'],
     mutationFn: async (id: string) => {
-      await apiClient.delete(`/v1/field-officer-attendance/${id}`);
+      await apiClient.delete(`/v1/field-officer/attendance/${id}`);
       return id;
     },
     retry: false,

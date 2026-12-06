@@ -2,12 +2,14 @@
 
 import { useForm } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
-import { ClockIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { ClockIcon, MicIcon, MicOffIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import * as z from 'zod';
 
 import { SearchableOptionCombobox } from '@/components/searchable-option-combobox';
 import { Button } from '@/components/ui/button';
+import { VoiceWaveform } from '@/components/voice-waveform';
 import {
   DatePickerInput,
   formatDateOnlyString,
@@ -29,6 +31,11 @@ import {
 } from '@/features/field-officer-attendance/lib/format-attendance';
 import type { FieldOfficerAttendance } from '@/features/field-officer-attendance/types';
 import { useFieldMaster } from '@/features/field-operations/fields/api/use-field-master';
+import { useSpeechToText } from '@/hooks/use-speech-to-text';
+import { translateToEnglish } from '@/lib/translate-to-english';
+import { cn } from '@/lib/utils';
+
+const REMARKS_MAX_LENGTH = 2000;
 
 const formSchema = z
   .object({
@@ -36,8 +43,10 @@ const formSchema = z
     attendanceDate: z.string().min(1, 'Date is required.'),
     startTime: z.string().min(1, 'Start time is required.'),
     endTime: z.string().min(1, 'End time is required.'),
-    remarks: z.string().max(2000, 'Remarks must be at most 2000 characters.'),
-    fieldIds: z.array(z.string()).min(1, 'Select at least one field.'),
+    remarks: z
+      .string()
+      .max(REMARKS_MAX_LENGTH, `Remarks must be at most ${REMARKS_MAX_LENGTH} characters.`),
+    fieldIds: z.array(z.string()),
   })
   .superRefine((value, ctx) => {
     if (value.startTime && value.endTime && value.endTime < value.startTime) {
@@ -82,6 +91,125 @@ function defaultValues(attendance?: FieldOfficerAttendance | null): AttendanceFo
     remarks: '',
     fieldIds: [],
   };
+}
+
+interface RemarksFieldProps {
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  isInvalid: boolean;
+  errors: Array<{ message?: string } | undefined>;
+  disabled?: boolean;
+}
+
+function appendRemarks(current: string, transcript: string): string {
+  const joined = current.trim() ? `${current.trim()} ${transcript}` : transcript;
+  return joined.replace(/\s+/g, ' ').trim().slice(0, REMARKS_MAX_LENGTH);
+}
+
+function RemarksField({
+  name,
+  value,
+  onChange,
+  onBlur,
+  isInvalid,
+  errors,
+  disabled,
+}: RemarksFieldProps) {
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const translateQueueRef = useRef(Promise.resolve());
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  const { isSupported, isListening, start, stop } = useSpeechToText({
+    lang: 'hi-IN',
+    onResult: (transcript) => {
+      translateQueueRef.current = translateQueueRef.current
+        .then(async () => {
+          setIsTranslating(true);
+          try {
+            const english = await translateToEnglish(transcript);
+            const next = appendRemarks(valueRef.current, english);
+            valueRef.current = next;
+            onChange(next);
+          } catch {
+            toast.error('Could not translate remarks to English. Please type them instead.');
+          } finally {
+            setIsTranslating(false);
+          }
+        })
+        .catch(() => {
+          setIsTranslating(false);
+        });
+    },
+    onError: (message) => {
+      toast.error(message);
+    },
+  });
+
+  useEffect(() => {
+    if (disabled && isListening) {
+      stop();
+    }
+  }, [disabled, isListening, stop]);
+
+  return (
+    <Field data-invalid={isInvalid}>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor={name}>Remarks</FieldLabel>
+        {isSupported ? (
+          <Button
+            type="button"
+            variant={isListening ? 'destructive' : 'outline'}
+            size="sm"
+            className={cn('min-h-8 gap-1.5', isListening && 'animate-pulse')}
+            disabled={disabled}
+            aria-pressed={isListening}
+            aria-label={isListening ? 'Stop voice input' : 'Start voice input for remarks'}
+            onClick={() => {
+              if (isListening) {
+                stop();
+                return;
+              }
+              start();
+            }}
+          >
+            {isListening ? <MicOffIcon /> : <MicIcon />}
+            {isListening ? 'Stop' : 'Speak'}
+          </Button>
+        ) : null}
+      </div>
+      <VoiceWaveform active={isListening} className="mb-1" />
+      <Textarea
+        id={name}
+        name={name}
+        value={value}
+        onBlur={onBlur}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={isInvalid}
+        disabled={disabled}
+        placeholder={
+          isListening
+            ? 'Listening… speak in Hindi; remarks will appear in English'
+            : 'Optional notes about the day… or tap Speak'
+        }
+        rows={3}
+        className={cn(
+          'min-h-24 resize-none',
+          (isListening || isTranslating) && 'ring-2 ring-destructive/40',
+        )}
+      />
+      {isListening || isTranslating ? (
+        <p className="text-muted-foreground text-xs">
+          {isTranslating
+            ? 'Translating to English…'
+            : 'Speak in Hindi — remarks are saved in English.'}
+        </p>
+      ) : null}
+      {isInvalid && <FieldError errors={errors} />}
+    </Field>
+  );
 }
 
 export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: AttendanceFormProps) {
@@ -277,7 +405,7 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
 
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel>Fields visited</FieldLabel>
+                    <FieldLabel>Fields visited (optional)</FieldLabel>
                     <FieldMultiSelect
                       options={options}
                       value={field.state.value}
@@ -298,22 +426,15 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
           {(field) => {
             const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
             return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Remarks</FieldLabel>
-                <Textarea
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={isInvalid}
-                  disabled={isPending}
-                  placeholder="Optional notes about the day…"
-                  rows={3}
-                  className="min-h-24 resize-none"
-                />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
-              </Field>
+              <RemarksField
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+                isInvalid={isInvalid}
+                errors={field.state.meta.errors}
+                disabled={isPending}
+              />
             );
           }}
         </form.Field>

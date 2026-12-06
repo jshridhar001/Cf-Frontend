@@ -11,7 +11,7 @@ export function useDeleteStripTestGroup() {
     mutationKey: ['strip-test-groups', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
       const { data } = await apiClient.delete<StripTestGroupMessageResponse>(
-        `/v1/strip-test-groups/${id}`,
+        `/v1/field-operations/strip-test-groups/${id}`,
       );
       return data;
     },

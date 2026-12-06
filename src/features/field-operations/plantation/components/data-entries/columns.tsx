@@ -33,6 +33,11 @@ export const columns = columnHelper.columns([
     header: 'Field',
     sortFn: 'text',
   }),
+  columnHelper.accessor((row) => row.field.assignedOfficer.name, {
+    id: 'officer',
+    header: 'Assigned officer',
+    sortFn: 'text',
+  }),
   columnHelper.accessor((row) => row.variety.name, {
     id: 'variety',
     header: 'Variety',

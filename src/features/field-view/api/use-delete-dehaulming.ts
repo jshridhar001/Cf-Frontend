@@ -10,7 +10,7 @@ export function useDeleteDehaulming() {
   return useMutation({
     mutationKey: ['dehaulmings', 'delete'],
     mutationFn: async ({ id }: { id: string; fieldId: string }) => {
-      const { data } = await apiClient.delete<DehaulmingMessageResponse>(`/v1/dehaulmings/${id}`);
+      const { data } = await apiClient.delete<DehaulmingMessageResponse>(`/v1/field-operations/dehaulmings/${id}`);
       return data;
     },
     retry: false,

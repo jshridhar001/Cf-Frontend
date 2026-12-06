@@ -14,7 +14,7 @@ export function useUpdateStripTestGroup() {
     mutationKey: ['strip-test-groups', 'update'],
     mutationFn: async ({ id, ...body }: UpdateStripTestGroupInput) => {
       const { data } = await apiClient.put<StripTestGroupResponse>(
-        `/v1/strip-test-groups/${id}`,
+        `/v1/field-operations/strip-test-groups/${id}`,
         body,
       );
       return data.data;

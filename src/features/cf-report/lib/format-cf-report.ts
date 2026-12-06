@@ -42,10 +42,11 @@ export type SummaryTotals = {
   dispatchedAcres: number;
   remainingBags: number;
   remainingAcres: number;
+  remainingToRequestBags: number;
+  remainingToRequestAcres: number;
   totalAcres: number;
   totalAcresPlanted: number;
   rejectedRequisitions: number;
-  contractsMissingConversion: number;
 };
 
 /** Adds up every farmer's `summary`. Quantities a farmer has no figure for count as zero. */
@@ -59,10 +60,11 @@ export function sumSummaries(farmers: CfFarmerEntry[]): SummaryTotals {
     dispatchedAcres: 0,
     remainingBags: 0,
     remainingAcres: 0,
+    remainingToRequestBags: 0,
+    remainingToRequestAcres: 0,
     totalAcres: 0,
     totalAcresPlanted: 0,
     rejectedRequisitions: 0,
-    contractsMissingConversion: 0,
   };
 
   for (const { summary } of farmers) {
@@ -74,10 +76,11 @@ export function sumSummaries(farmers: CfFarmerEntry[]): SummaryTotals {
     totals.dispatchedAcres += parseAmount(summary.dispatchedAcres);
     totals.remainingBags += parseAmount(summary.remainingBags);
     totals.remainingAcres += parseAmount(summary.remainingAcres);
+    totals.remainingToRequestBags += parseAmount(summary.remainingToRequestBags);
+    totals.remainingToRequestAcres += parseAmount(summary.remainingToRequestAcres);
     totals.totalAcres += parseAmount(summary.totalAcres);
     totals.totalAcresPlanted += parseAmount(summary.totalAcresPlanted);
     totals.rejectedRequisitions += summary.rejectedRequisitions;
-    totals.contractsMissingConversion += summary.contractsMissingConversion;
   }
 
   return totals;

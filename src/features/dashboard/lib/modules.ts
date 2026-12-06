@@ -97,14 +97,19 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
   },
 ];
 
-const FIELD_OPERATIONS_MODULE_ID = 'field-operations';
+const FARMERS_MODULE_ID = 'farmers';
 const FIELD_OFFICER_ATTENDANCE_MODULE_ID = 'field-officer-attendance';
 const TASK_MANAGER_MODULE_ID = 'task-manager';
 const FIELD_STAFF_MODULE_IDS = new Set([
-  FIELD_OPERATIONS_MODULE_ID,
+  FARMERS_MODULE_ID,
   FIELD_OFFICER_ATTENDANCE_MODULE_ID,
   TASK_MANAGER_MODULE_ID,
 ]);
+
+const ALL_FARMERS_LIST_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
+  title: 'All Farmers List',
+  description: 'Browse growers with seed contracts and open their profiles.',
+};
 
 const MY_TASKS_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
   title: 'My Tasks',
@@ -117,9 +122,11 @@ export function dashboardModulesForRole(role?: string | null): readonly Dashboar
     : DASHBOARD_MODULES.filter((module) => FIELD_STAFF_MODULE_IDS.has(module.id));
 
   if (!isFieldOfficerRole(role)) return modules;
-  return modules.map((module) =>
-    module.id === TASK_MANAGER_MODULE_ID ? { ...module, ...MY_TASKS_MODULE } : module,
-  );
+  return modules.map((module) => {
+    if (module.id === FARMERS_MODULE_ID) return { ...module, ...ALL_FARMERS_LIST_MODULE };
+    if (module.id === TASK_MANAGER_MODULE_ID) return { ...module, ...MY_TASKS_MODULE };
+    return module;
+  });
 }
 
 export const MASTER_REPORT_MODULES: readonly DashboardModule[] = [

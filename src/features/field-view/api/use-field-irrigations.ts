@@ -7,7 +7,7 @@ export function useFieldIrrigations(fieldId: string) {
   return useQuery({
     queryKey: irrigationKeys.list(fieldId),
     queryFn: async () => {
-      const { data } = await apiClient.get<IrrigationsResponse>('/v1/irrigations', {
+      const { data } = await apiClient.get<IrrigationsResponse>('/v1/field-operations/irrigations', {
         params: { fieldId },
       });
       return data.data;

@@ -15,7 +15,7 @@ export function CreateAttendanceDrawer({ open, onOpenChange }: CreateAttendanceD
       open={open}
       onOpenChange={onOpenChange}
       title="Log attendance"
-      description="Record start and end times, fields visited, and optional remarks for the day."
+      description="Record start and end times, optional fields visited, and remarks for the day."
       isMutating={isCreating}
     >
       <AttendanceForm

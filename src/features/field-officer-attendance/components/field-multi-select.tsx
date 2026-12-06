@@ -72,7 +72,7 @@ export function FieldMultiSelect({
         </InputGroup>
         <p className="mt-2 text-xs text-muted-foreground">
           {selectedCount === 0
-            ? 'Select the fields visited today'
+            ? 'Optional — leave empty if no fields were visited'
             : `${selectedCount} field${selectedCount === 1 ? '' : 's'} selected`}
         </p>
       </div>

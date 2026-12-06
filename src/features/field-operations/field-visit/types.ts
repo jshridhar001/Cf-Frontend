@@ -15,6 +15,7 @@ export type FieldVisitField = {
   name: string;
   acres: string;
   farmer: FieldVisitFarmer;
+  assignedOfficer: FieldVisitNamedRef;
 };
 
 export type FieldVisitCreator = {

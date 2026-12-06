@@ -1,4 +1,5 @@
 import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { HistoryBackButton } from '@/components/history-back-button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const tabs = [
@@ -23,6 +24,7 @@ export function FieldTaskPage() {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
+      <HistoryBackButton />
       <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight sm:text-3xl">
         Field tasks
       </h1>

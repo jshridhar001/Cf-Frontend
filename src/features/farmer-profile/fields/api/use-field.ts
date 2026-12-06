@@ -7,7 +7,7 @@ export function useField(id: string | null) {
   return useQuery({
     queryKey: farmerFieldKeys.detail(id ?? ''),
     queryFn: async () => {
-      const { data } = await apiClient.get<FieldResponse>(`/v1/fields/${id}`);
+      const { data } = await apiClient.get<FieldResponse>(`/v1/field-operations/fields/${id}`);
       return data.data;
     },
     enabled: Boolean(id),

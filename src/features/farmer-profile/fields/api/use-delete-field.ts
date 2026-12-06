@@ -10,7 +10,7 @@ export function useDeleteField() {
   return useMutation({
     mutationKey: ['farmer-fields', 'delete'],
     mutationFn: async (id: string) => {
-      const { data } = await apiClient.delete<FieldMessageResponse>(`/v1/fields/${id}`);
+      const { data } = await apiClient.delete<FieldMessageResponse>(`/v1/field-operations/fields/${id}`);
       return data;
     },
     retry: false,

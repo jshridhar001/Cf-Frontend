@@ -17,6 +17,7 @@ export type PlantationField = {
   name: string;
   acres: string;
   farmer: PlantationFarmer;
+  assignedOfficer: PlantationNamedRef;
 };
 
 export type PlantationContract = {

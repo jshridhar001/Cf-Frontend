@@ -21,7 +21,7 @@ export function EditAttendanceDrawer({
       open={open}
       onOpenChange={onOpenChange}
       title="Edit attendance"
-      description="Update times, visited fields, or remarks for this day."
+      description="Update times, optional visited fields, or remarks for this day."
       isMutating={isUpdating}
     >
       {attendance ? (

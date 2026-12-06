@@ -145,8 +145,10 @@ function FarmerItem({ entry }: { entry: CfFarmerEntry }) {
     ['Contracted acres', summary.contractedAcres],
     ['Requisitioned bags', summary.requisitionedBags],
     ['Dispatched bags', summary.dispatchedBags],
-    ['Remaining bags', summary.remainingBags],
-    ['Remaining acres', summary.remainingAcres],
+    ['Remaining to dispatch bags', summary.remainingBags],
+    ['Remaining to dispatch acres', summary.remainingAcres],
+    ['Remaining to request bags', summary.remainingToRequestBags],
+    ['Remaining to request acres', summary.remainingToRequestAcres],
     ['Fields', summary.totalFields],
     ['Field acres', summary.totalAcres],
     ['Acres planted', summary.totalAcresPlanted],
@@ -188,18 +190,22 @@ function FarmerItem({ entry }: { entry: CfFarmerEntry }) {
                     <Fact label="Contract date">
                       <Text value={formatReportDate(contract.contractDate)} />
                     </Fact>
-                    <Fact label="Requested">
+                    <Fact label="Contracted">
                       {contract.requestedBags ?? '—'} bags / {contract.requestedAcres ?? '—'} acres
                     </Fact>
-                    <Fact label="Fulfilled">
+                    <Fact label="Fulfilled (DB)">
                       {contract.fulfilledBags} bags / {contract.fulfilledAcres} acres
                     </Fact>
                     <Fact label="Dispatched">
                       {contract.dispatchedBags ?? '—'} bags / {contract.dispatchedAcres ?? '—'}{' '}
                       acres
                     </Fact>
-                    <Fact label="Remaining">
+                    <Fact label="Remaining to dispatch">
                       {contract.remainingBags ?? '—'} bags / {contract.remainingAcres ?? '—'} acres
+                    </Fact>
+                    <Fact label="Remaining to request">
+                      {contract.remainingToRequestBags ?? '—'} bags /{' '}
+                      {contract.remainingToRequestAcres ?? '—'} acres
                     </Fact>
                   </FactGrid>
                   {contract.dispatchedSizes.length > 0 ? (

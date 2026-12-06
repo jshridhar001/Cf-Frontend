@@ -15,6 +15,7 @@ export type IrrigationField = {
   name: string;
   acres: string;
   farmer: IrrigationFarmer;
+  assignedOfficer: IrrigationNamedRef;
 };
 
 export type IrrigationCreator = {

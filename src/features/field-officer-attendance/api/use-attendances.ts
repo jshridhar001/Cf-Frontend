@@ -8,7 +8,7 @@ import type {
 import apiClient from '@/lib/api-client';
 
 async function fetchAttendances(params?: ListAttendanceParams): Promise<FieldOfficerAttendance[]> {
-  const { data } = await apiClient.get<AttendanceListResponse>('/v1/field-officer-attendance', {
+  const { data } = await apiClient.get<AttendanceListResponse>('/v1/field-officer/attendance', {
     params,
   });
   return data.data;

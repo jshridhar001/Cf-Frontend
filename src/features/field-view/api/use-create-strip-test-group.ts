@@ -13,7 +13,7 @@ export function useCreateStripTestGroup() {
   return useMutation({
     mutationKey: ['strip-test-groups', 'create'],
     mutationFn: async (body: CreateStripTestGroupInput) => {
-      const { data } = await apiClient.post<StripTestGroupResponse>('/v1/strip-test-groups', body);
+      const { data } = await apiClient.post<StripTestGroupResponse>('/v1/field-operations/strip-test-groups', body);
       return data.data;
     },
     retry: false,
