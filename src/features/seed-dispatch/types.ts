@@ -1,4 +1,4 @@
-import type { SeedContractStatus } from '@/features/seed-contract/types';
+import type { SeedContractCreator, SeedContractStatus } from '@/features/seed-contract/types';
 
 export const SEED_DISPATCH_STATUSES = ['IN_TRANSIT', 'DELIVERED', 'NULL'] as const;
 
@@ -32,12 +32,12 @@ export type SeedDispatchContract = {
   engContractUrl: string | null;
   hindiContractUrl: string | null;
   remarks: string | null;
-  createdById: string;
   createdAt: string;
   updatedAt: string;
   farmer: SeedDispatchFarmer;
   variety: SeedDispatchNamedRef;
   expectedSize: SeedDispatchNamedRef | null;
+  createdBy: SeedContractCreator;
 };
 
 export type SeedDispatchRequisition = {

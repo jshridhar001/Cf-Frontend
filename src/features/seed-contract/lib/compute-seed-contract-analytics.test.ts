@@ -55,7 +55,7 @@ function contract(
     engContractUrl: null,
     hindiContractUrl: null,
     remarks: null,
-    createdById: 'u',
+    createdBy: { id: 'u', name: 'User', email: 'u@example.com' },
     createdAt: '2026-01-01',
     updatedAt: '2026-01-01',
     farmer: {

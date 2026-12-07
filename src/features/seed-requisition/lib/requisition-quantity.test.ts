@@ -32,7 +32,7 @@ function requisition(overrides: Partial<SeedRequisition> & { id: string }): Seed
       engContractUrl: null,
       hindiContractUrl: null,
       remarks: null,
-      createdById: 'user-1',
+      createdBy: { id: 'user-1', name: 'User One', email: 'user@example.com' },
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
       farmer: {
@@ -93,7 +93,7 @@ function seedContract(overrides: Partial<SeedContract> & { id: string }): SeedCo
     engContractUrl: null,
     hindiContractUrl: null,
     remarks: null,
-    createdById: 'user-1',
+    createdBy: { id: 'user-1', name: 'User One', email: 'user@example.com' },
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     farmer: {
@@ -110,7 +110,7 @@ function seedContract(overrides: Partial<SeedContract> & { id: string }): SeedCo
 }
 
 describe('contractRemainders', () => {
-  it('subtracts every requisition on a contract from the contracted quantity', () => {
+  it('subtracts non-rejected requisitions on a contract from the contracted quantity', () => {
     const remainders = contractRemainders([
       seedContract({
         id: 'contract-bags',
@@ -118,6 +118,7 @@ describe('contractRemainders', () => {
         requisitions: [
           contractRequisition({ id: '1', bags: 15 }),
           contractRequisition({ id: '2', bags: 10 }),
+          contractRequisition({ id: 'rejected', bags: 5, status: 'REJECTED' }),
         ],
       }),
       seedContract({

@@ -124,9 +124,7 @@ function bagsForSize(row: DispatchOverviewRow, size: VisibleSizeColumn) {
 }
 
 function acresForSize(row: DispatchOverviewRow, size: VisibleSizeColumn) {
-  return sumAcres(
-    size.columnIds.map((columnId) => row.dispatchedAcresByColumn[columnId] ?? null),
-  );
+  return sumAcres(size.columnIds.map((columnId) => row.dispatchedAcresByColumn[columnId] ?? null));
 }
 
 function dispatchedBagsForGeneration(row: DispatchOverviewRow, sizes: VisibleSizeColumn[]) {

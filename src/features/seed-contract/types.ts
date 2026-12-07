@@ -7,6 +7,12 @@ export type SeedContractNamedRef = {
   name: string;
 };
 
+export type SeedContractCreator = {
+  id: string;
+  name: string;
+  email: string;
+};
+
 export type SeedContractFarmer = {
   id: string;
   name: string;
@@ -41,12 +47,12 @@ export type SeedContract = {
   engContractUrl: string | null;
   hindiContractUrl: string | null;
   remarks: string | null;
-  createdById: string;
   createdAt: string;
   updatedAt: string;
   farmer: SeedContractFarmer;
   variety: SeedContractNamedRef;
   expectedSize: SeedContractNamedRef | null;
+  createdBy: SeedContractCreator;
   requisitions: SeedContractRequisition[];
 };
 
@@ -54,3 +60,50 @@ export type SeedContractsResponse = {
   success: boolean;
   data: SeedContract[];
 };
+
+export type SeedContractResponse = {
+  success: boolean;
+  data: SeedContract;
+};
+
+export type SeedContractMessageResponse = {
+  success: boolean;
+  message: string;
+};
+
+export type CreateSeedContractBody = {
+  farmerId: string;
+  varietyId: string;
+  expectedSizeId?: string | null;
+  contractDate: string;
+  requestedBags?: number;
+  requestedAcres?: number;
+  requisitionDate?: string;
+  remarks?: string;
+  engContractUrl?: string | null;
+  hindiContractUrl?: string | null;
+};
+
+export type UpdateSeedContractBody = CreateSeedContractBody;
+
+export function parseRequestedAcres(value: string) {
+  const acres = Number(value);
+  if (!Number.isFinite(acres)) return Number.NaN;
+  return Number(acres.toFixed(2));
+}
+
+export function toDateInputValue(value: string | null | undefined) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `${date.getUTCFullYear()}-${month}-${day}`;
+}
+
+export function toContractDateParam(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return `${value}T00:00:00.000Z`;
+  }
+  return value;
+}

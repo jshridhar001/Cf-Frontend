@@ -4,8 +4,9 @@ import {
   type SortingState,
   useTable,
 } from '@tanstack/react-table';
-import { SearchIcon } from 'lucide-react';
+import { CheckIcon, PlusIcon, SearchIcon, SquarePenIcon, Trash2Icon, XIcon } from 'lucide-react';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import {
   Item,
@@ -44,6 +45,7 @@ import {
   formatSeedContractStatus,
 } from '@/features/seed-contract/lib/format-seed-contract';
 import { SEED_CONTRACT_STATUSES } from '@/features/seed-contract/types';
+import type { SeedRequisitionsTableMeta } from '@/features/seed-requisition/components/data-entries/columns';
 import {
   RequestStatusBadge,
   RequisitionRemarks,
@@ -63,6 +65,11 @@ interface SeedRequisitionsTableProps {
   data: ContractRequestRow[];
   remainders: Map<string, ContractRemainder>;
   onDisplayedRowCountChange?: (count: number) => void;
+  onAddDelivery?: (row: ContractRequestRow) => void;
+  onEditDelivery?: (row: ContractRequestRow) => void;
+  onDeleteDelivery?: (row: ContractRequestRow) => void;
+  onApproveDelivery?: (row: ContractRequestRow) => void;
+  onRejectDelivery?: (row: ContractRequestRow) => void;
 }
 
 export function SeedRequisitionsTable({
@@ -70,6 +77,11 @@ export function SeedRequisitionsTable({
   data,
   remainders,
   onDisplayedRowCountChange,
+  onAddDelivery,
+  onEditDelivery,
+  onDeleteDelivery,
+  onApproveDelivery,
+  onRejectDelivery,
 }: SeedRequisitionsTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -80,6 +92,13 @@ export function SeedRequisitionsTable({
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    meta: {
+      onAddDelivery,
+      onEditDelivery,
+      onDeleteDelivery,
+      onApproveDelivery,
+      onRejectDelivery,
+    } satisfies SeedRequisitionsTableMeta,
     state: {
       sorting,
       columnFilters,
@@ -93,6 +112,9 @@ export function SeedRequisitionsTable({
   const acresTotal = sumRequestRowAcres(visibleRows);
   const displayedRowCount = visibleRows.length;
   const totalsHeaders = table.getHeaderGroups()[0]?.headers ?? [];
+  const showRowActions = Boolean(
+    onAddDelivery || onEditDelivery || onDeleteDelivery || onApproveDelivery || onRejectDelivery,
+  );
 
   React.useEffect(() => {
     onDisplayedRowCountChange?.(displayedRowCount);
@@ -215,6 +237,7 @@ export function SeedRequisitionsTable({
             const { contract, requisition } = requestRow;
             const { farmer, variety } = contract;
             const remainder = remainders.get(contract.id);
+            const isPending = requisition?.status === 'PENDING';
             const details = [
               ['Contract bags', contract.requestedBags],
               ['Contract acres qty', contract.requestedAcres],
@@ -238,7 +261,73 @@ export function SeedRequisitionsTable({
                         .join(' · ')}
                     </ItemDescription>
                   </ItemContent>
-                  <RequestStatusBadge status={requestRowStatus(requestRow)} />
+                  <div className="flex shrink-0 items-center gap-1">
+                    <RequestStatusBadge status={requestRowStatus(requestRow)} />
+                    {showRowActions ? (
+                      <>
+                        {onAddDelivery ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11"
+                            aria-label={`Schedule delivery for ${farmer.name}`}
+                            onClick={() => onAddDelivery(requestRow)}
+                          >
+                            <PlusIcon />
+                          </Button>
+                        ) : null}
+                        {onEditDelivery && requisition ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11"
+                            aria-label="Edit delivery"
+                            onClick={() => onEditDelivery(requestRow)}
+                          >
+                            <SquarePenIcon />
+                          </Button>
+                        ) : null}
+                        {onApproveDelivery && isPending ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11"
+                            aria-label="Approve delivery"
+                            onClick={() => onApproveDelivery(requestRow)}
+                          >
+                            <CheckIcon />
+                          </Button>
+                        ) : null}
+                        {onRejectDelivery && isPending ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            aria-label="Reject delivery"
+                            onClick={() => onRejectDelivery(requestRow)}
+                          >
+                            <XIcon />
+                          </Button>
+                        ) : null}
+                        {onDeleteDelivery && requisition ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            aria-label="Delete delivery"
+                            onClick={() => onDeleteDelivery(requestRow)}
+                          >
+                            <Trash2Icon />
+                          </Button>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </div>
                 </ItemHeader>
                 <ItemContent>
                   {details.map(([label, value]) =>

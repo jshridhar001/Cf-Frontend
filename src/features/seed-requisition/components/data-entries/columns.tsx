@@ -1,4 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { CheckIcon, PlusIcon, SquarePenIcon, Trash2Icon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
 import { formatContractDate } from '@/features/seed-contract/lib/format-seed-contract';
 import {
@@ -14,6 +16,14 @@ import type { ContractRemainder } from '@/features/seed-requisition/lib/requisit
 
 const columnHelper = createColumnHelper<MasterTableFeatures, ContractRequestRow>();
 
+export type SeedRequisitionsTableMeta = {
+  onAddDelivery?: (row: ContractRequestRow) => void;
+  onEditDelivery?: (row: ContractRequestRow) => void;
+  onDeleteDelivery?: (row: ContractRequestRow) => void;
+  onApproveDelivery?: (row: ContractRequestRow) => void;
+  onRejectDelivery?: (row: ContractRequestRow) => void;
+};
+
 function emptyValue() {
   return <span className="text-muted-foreground">—</span>;
 }
@@ -27,7 +37,10 @@ function dateCell(value: string | null | undefined) {
   );
 }
 
-export function createSeedRequisitionColumns(remainders: Map<string, ContractRemainder>) {
+export function createSeedRequisitionColumns(
+  remainders: Map<string, ContractRemainder>,
+  options?: { withActions?: boolean },
+) {
   return columnHelper.columns([
     columnHelper.accessor((row) => row.contract.farmer.family?.name ?? '', {
       id: 'family',
@@ -148,5 +161,85 @@ export function createSeedRequisitionColumns(remainders: Map<string, ContractRem
         />
       ),
     }),
+    ...(options?.withActions
+      ? [
+          columnHelper.display({
+            id: 'actions',
+            header: () => <div className="text-right">Actions</div>,
+            enableSorting: false,
+            cell: ({ row, table }) => {
+              const meta = table.options.meta as SeedRequisitionsTableMeta | undefined;
+              const requestRow = row.original;
+              const status = requestRow.requisition?.status;
+              const isPending = status === 'PENDING';
+
+              return (
+                <div className="flex items-center justify-end gap-1">
+                  {meta?.onAddDelivery ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-8 min-h-11 min-w-11 md:min-h-8 md:min-w-8"
+                      aria-label={`Schedule delivery for ${requestRow.contract.farmer.name}`}
+                      onClick={() => meta.onAddDelivery?.(requestRow)}
+                    >
+                      <PlusIcon />
+                    </Button>
+                  ) : null}
+                  {meta?.onEditDelivery && requestRow.requisition ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-8 min-h-11 min-w-11 md:min-h-8 md:min-w-8"
+                      aria-label="Edit delivery"
+                      onClick={() => meta.onEditDelivery?.(requestRow)}
+                    >
+                      <SquarePenIcon />
+                    </Button>
+                  ) : null}
+                  {meta?.onApproveDelivery && isPending ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-8 min-h-11 min-w-11 md:min-h-8 md:min-w-8"
+                      aria-label="Approve delivery"
+                      onClick={() => meta.onApproveDelivery?.(requestRow)}
+                    >
+                      <CheckIcon />
+                    </Button>
+                  ) : null}
+                  {meta?.onRejectDelivery && isPending ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive md:min-h-8 md:min-w-8"
+                      aria-label="Reject delivery"
+                      onClick={() => meta.onRejectDelivery?.(requestRow)}
+                    >
+                      <XIcon />
+                    </Button>
+                  ) : null}
+                  {meta?.onDeleteDelivery && requestRow.requisition ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive md:min-h-8 md:min-w-8"
+                      aria-label="Delete delivery"
+                      onClick={() => meta.onDeleteDelivery?.(requestRow)}
+                    >
+                      <Trash2Icon />
+                    </Button>
+                  ) : null}
+                </div>
+              );
+            },
+          }),
+        ]
+      : []),
   ]);
 }

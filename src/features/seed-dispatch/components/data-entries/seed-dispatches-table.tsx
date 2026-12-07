@@ -4,10 +4,10 @@ import {
   type SortingState,
   useTable,
 } from '@tanstack/react-table';
-import { PackageCheck, SearchIcon } from 'lucide-react';
+import { BanIcon, PackageCheck, SearchIcon } from 'lucide-react';
 import * as React from 'react';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Button } from '@/components/ui/button';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import {
   Item,
   ItemContent,
@@ -45,6 +45,7 @@ import {
   LINE_COLUMN_IDS,
   lotColumnAlign,
   QUANTITY_COLUMN_IDS,
+  type SeedDispatchesTableMeta,
   STOP_COLUMN_IDS,
 } from '@/features/seed-dispatch/components/data-entries/columns';
 import {
@@ -151,15 +152,10 @@ interface SeedDispatchesTableProps {
   onDisplayedRowCountChange?: (count: number) => void;
   enableLotReceive?: boolean;
   onReceiveLot?: (stop: SeedDispatchStop, dispatch: SeedDispatch) => void;
+  onNullify?: (dispatch: SeedDispatch) => void;
 }
 
-function ReceiveLotButton({
-  className,
-  onClick,
-}: {
-  className?: string;
-  onClick: () => void;
-}) {
+function ReceiveLotButton({ className, onClick }: { className?: string; onClick: () => void }) {
   return (
     <Button
       type="button"
@@ -206,6 +202,7 @@ export function SeedDispatchesTable({
   onDisplayedRowCountChange,
   enableLotReceive = false,
   onReceiveLot,
+  onNullify,
 }: SeedDispatchesTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -216,6 +213,9 @@ export function SeedDispatchesTable({
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    meta: {
+      onNullify,
+    } satisfies SeedDispatchesTableMeta,
     state: {
       sorting,
       columnFilters,
@@ -449,7 +449,21 @@ export function SeedDispatchesTable({
                         {formatContractDate(dispatch.dispatchDate) ?? '—'}
                       </ItemDescription>
                     </ItemContent>
-                    <SeedDispatchStatusBadge status={dispatch.status} />
+                    <div className="flex shrink-0 items-center gap-1">
+                      <SeedDispatchStatusBadge status={dispatch.status} />
+                      {onNullify && dispatch.status !== 'NULL' ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Mark dispatch ${dispatch.truckNumber} as null`}
+                          onClick={() => onNullify(dispatch)}
+                        >
+                          <BanIcon />
+                        </Button>
+                      ) : null}
+                    </div>
                   </ItemHeader>
                   <ItemContent>
                     {details.map(([label, value]) =>
@@ -550,12 +564,8 @@ export function SeedDispatchesTable({
               <ItemTitle>Total</ItemTitle>
             </ItemHeader>
             <ItemContent>
-              <ItemDescription>
-                Contract bags: {totals.contractedBags ?? '—'}
-              </ItemDescription>
-              <ItemDescription>
-                Contract acres qty: {totals.contractedAcres ?? '—'}
-              </ItemDescription>
+              <ItemDescription>Contract bags: {totals.contractedBags ?? '—'}</ItemDescription>
+              <ItemDescription>Contract acres qty: {totals.contractedAcres ?? '—'}</ItemDescription>
               <ItemDescription>Requested bags: {totals.requestedBags ?? '—'}</ItemDescription>
               <ItemDescription>Requested acres: {totals.requestedAcres ?? '—'}</ItemDescription>
               <ItemDescription>

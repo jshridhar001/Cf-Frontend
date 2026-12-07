@@ -4,8 +4,9 @@ import {
   type SortingState,
   useTable,
 } from '@tanstack/react-table';
-import { SearchIcon } from 'lucide-react';
+import { PlusIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react';
 import * as React from 'react';
+import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import {
   Item,
@@ -32,6 +33,7 @@ import {
   type MasterTableFeatures,
   masterTableFeatures,
 } from '@/features/master/lib/master-table-features';
+import type { SeedContractsTableMeta } from '@/features/seed-contract/components/data-entries/columns';
 import {
   ContractLinks,
   RequisitionDetails,
@@ -39,12 +41,17 @@ import {
   SeedContractStatusBadge,
 } from '@/features/seed-contract/components/data-entries/contract-cells';
 import { formatContractDate } from '@/features/seed-contract/lib/format-seed-contract';
-import type { SeedContract } from '@/features/seed-contract/types';
+import type { SeedContract, SeedContractRequisition } from '@/features/seed-contract/types';
 
 interface SeedContractsTableProps {
   columns: ColumnDef<MasterTableFeatures, SeedContract>[];
   data: SeedContract[];
   onDisplayedRowCountChange?: (count: number) => void;
+  onEdit?: (contract: SeedContract) => void;
+  onDelete?: (contract: SeedContract) => void;
+  onAddDelivery?: (contract: SeedContract) => void;
+  onEditDelivery?: (contract: SeedContract, requisition: SeedContractRequisition) => void;
+  onDeleteDelivery?: (contract: SeedContract, requisition: SeedContractRequisition) => void;
 }
 
 function totalRequestedBags(contracts: SeedContract[]) {
@@ -66,6 +73,11 @@ export function SeedContractsTable({
   columns,
   data,
   onDisplayedRowCountChange,
+  onEdit,
+  onDelete,
+  onAddDelivery,
+  onEditDelivery,
+  onDeleteDelivery,
 }: SeedContractsTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -76,6 +88,13 @@ export function SeedContractsTable({
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    meta: {
+      onEdit,
+      onDelete,
+      onAddDelivery,
+      onEditDelivery,
+      onDeleteDelivery,
+    } satisfies SeedContractsTableMeta,
     state: {
       sorting,
       columnFilters,
@@ -91,6 +110,7 @@ export function SeedContractsTable({
     0,
   );
   const totalsHeaders = table.getHeaderGroups()[0]?.headers ?? [];
+  const showRowActions = Boolean(onEdit || onDelete || onAddDelivery);
 
   React.useEffect(() => {
     onDisplayedRowCountChange?.(displayedRowCount);
@@ -142,8 +162,9 @@ export function SeedContractsTable({
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => {
+                const contract = row.original;
                 const requisitions =
-                  row.original.requisitions.length > 0 ? row.original.requisitions : [null];
+                  contract.requisitions.length > 0 ? contract.requisitions : [null];
 
                 return requisitions.map((requisition, index) => (
                   <TableRow key={requisition?.id ?? row.id}>
@@ -162,7 +183,19 @@ export function SeedContractsTable({
                           className={isRequisition ? 'whitespace-normal' : undefined}
                         >
                           {isRequisition ? (
-                            <RequisitionLine requisition={requisition} />
+                            <RequisitionLine
+                              requisition={requisition}
+                              onEdit={
+                                onEditDelivery && requisition
+                                  ? (line) => onEditDelivery(contract, line)
+                                  : undefined
+                              }
+                              onDelete={
+                                onDeleteDelivery && requisition
+                                  ? (line) => onDeleteDelivery(contract, line)
+                                  : undefined
+                              }
+                            />
                           ) : (
                             <table.FlexRender cell={cell} />
                           )}
@@ -229,12 +262,60 @@ export function SeedContractsTable({
                         .join(' · ')}
                     </ItemDescription>
                   </ItemContent>
-                  <SeedContractStatusBadge status={contract.status} />
+                  <div className="flex shrink-0 items-center gap-1">
+                    <SeedContractStatusBadge status={contract.status} />
+                    {showRowActions ? (
+                      <>
+                        {onAddDelivery ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11"
+                            aria-label={`Schedule delivery for ${contract.farmer.name}`}
+                            onClick={() => onAddDelivery(contract)}
+                          >
+                            <PlusIcon />
+                          </Button>
+                        ) : null}
+                        {onEdit ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11"
+                            aria-label={`Edit contract for ${contract.farmer.name}`}
+                            onClick={() => onEdit(contract)}
+                          >
+                            <SquarePenIcon />
+                          </Button>
+                        ) : null}
+                        {onDelete ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            aria-label={`Delete contract for ${contract.farmer.name}`}
+                            onClick={() => onDelete(contract)}
+                          >
+                            <Trash2Icon />
+                          </Button>
+                        ) : null}
+                      </>
+                    ) : null}
+                  </div>
                 </ItemHeader>
                 <ItemContent>
                   <ItemDescription>{quantity ?? '—'}</ItemDescription>
                   <ItemDescription>{contractDate ?? '—'}</ItemDescription>
-                  <RequisitionDetails requisitions={contract.requisitions} />
+                  <RequisitionDetails
+                    requisitions={contract.requisitions}
+                    onEdit={onEditDelivery ? (line) => onEditDelivery(contract, line) : undefined}
+                    onDelete={
+                      onDeleteDelivery ? (line) => onDeleteDelivery(contract, line) : undefined
+                    }
+                  />
                   {contract.engContractUrl || contract.hindiContractUrl ? (
                     <ContractLinks contract={contract} />
                   ) : null}

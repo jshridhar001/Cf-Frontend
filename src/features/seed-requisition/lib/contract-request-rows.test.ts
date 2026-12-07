@@ -37,7 +37,7 @@ function contract(overrides: Partial<SeedContract> & { id: string }): SeedContra
     engContractUrl: null,
     hindiContractUrl: null,
     remarks: null,
-    createdById: 'user-1',
+    createdBy: { id: 'user-1', name: 'User One', email: 'user@example.com' },
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     farmer: {

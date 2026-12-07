@@ -1,13 +1,11 @@
 'use client';
 
 import { useForm } from '@tanstack/react-form';
-import { useQuery } from '@tanstack/react-query';
 import { ClockIcon, MicIcon, MicOffIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
-import { SearchableOptionCombobox } from '@/components/searchable-option-combobox';
 import { Button } from '@/components/ui/button';
 import { VoiceWaveform } from '@/components/voice-waveform';
 import {
@@ -18,9 +16,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Textarea } from '@/components/ui/textarea';
-import { usersQueryOptions } from '@/features/access-control/api/use-users';
 import { useMe } from '@/features/auth/api/use-me';
-import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
 import { useCreateAttendance } from '@/features/field-officer-attendance/api/use-create-attendance';
 import { useUpdateAttendance } from '@/features/field-officer-attendance/api/use-update-attendance';
 import { FieldMultiSelect } from '@/features/field-officer-attendance/components/field-multi-select';
@@ -39,7 +35,6 @@ const REMARKS_MAX_LENGTH = 2000;
 
 const formSchema = z
   .object({
-    officerId: z.string().optional(),
     attendanceDate: z.string().min(1, 'Date is required.'),
     startTime: z.string().min(1, 'Start time is required.'),
     endTime: z.string().min(1, 'End time is required.'),
@@ -70,7 +65,6 @@ interface AttendanceFormProps {
 function defaultValues(attendance?: FieldOfficerAttendance | null): AttendanceFormValues {
   if (attendance) {
     return {
-      officerId: attendance.officer.id,
       attendanceDate: attendance.attendanceDate,
       startTime: toTimeInputValue(attendance.startTime),
       endTime: toTimeInputValue(attendance.endTime),
@@ -84,7 +78,6 @@ function defaultValues(attendance?: FieldOfficerAttendance | null): AttendanceFo
   end.setHours(end.getHours() + 8);
 
   return {
-    officerId: '',
     attendanceDate: toDateInputValue(now),
     startTime: toTimeInputValue(now),
     endTime: toTimeInputValue(end),
@@ -214,25 +207,12 @@ function RemarksField({
 
 export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: AttendanceFormProps) {
   const { data: me } = useMe();
-  const isAdmin = canAccessAdminRoutes(me?.user.role);
   const currentUserId = me?.user.id ?? '';
   const { mutateAsync: createAttendance, isPending: isCreating } = useCreateAttendance();
   const { mutateAsync: updateAttendance, isPending: isUpdating } = useUpdateAttendance();
   const isPending = isCreating || isUpdating;
 
-  const { data: users } = useQuery({
-    ...usersQueryOptions(),
-    enabled: isAdmin && mode === 'create',
-  });
   const { data: fields } = useFieldMaster();
-
-  const officerOptions = useMemo(
-    () =>
-      (users ?? [])
-        .filter((user) => user.role === 'FIELD_OFFICER')
-        .map((user) => ({ id: user.id, label: user.name || user.email })),
-    [users],
-  );
 
   const form = useForm({
     defaultValues: defaultValues(attendance),
@@ -249,10 +229,7 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
       };
 
       if (mode === 'create') {
-        await createAttendance({
-          ...payload,
-          ...(isAdmin ? { officerId: value.officerId || currentUserId || undefined } : {}),
-        });
+        await createAttendance(payload);
       } else if (attendance) {
         await updateAttendance({ id: attendance.id, input: payload });
       }
@@ -273,32 +250,6 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
       className="flex flex-col gap-1"
     >
       <FieldGroup>
-        {isAdmin && mode === 'create' ? (
-          <form.Field name="officerId">
-            {(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={field.name}>Field officer</FieldLabel>
-                  <SearchableOptionCombobox
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value || currentUserId}
-                    onValueChange={(next) => field.handleChange(next)}
-                    onBlur={field.handleBlur}
-                    isInvalid={isInvalid}
-                    placeholder="Select officer"
-                    emptyMessage="No field officers found."
-                    options={officerOptions}
-                    disabled={isPending}
-                  />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-        ) : null}
-
         <form.Field name="attendanceDate">
           {(field) => {
             const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -380,47 +331,40 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
           </form.Field>
         </div>
 
-        <form.Subscribe selector={(state) => state.values.officerId}>
-          {(selectedOfficerId) => (
-            <form.Field name="fieldIds">
-              {(field) => {
-                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                const officerScope =
-                  isAdmin && mode === 'create'
-                    ? selectedOfficerId || currentUserId
-                    : attendance?.officer.id || currentUserId;
+        <form.Field name="fieldIds">
+          {(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            const officerScope = attendance?.officer.id || currentUserId;
 
-                const options = (fields ?? [])
-                  .filter(
-                    (item) =>
-                      !officerScope ||
-                      item.assignedOfficer.id === officerScope ||
-                      field.state.value.includes(item.id),
-                  )
-                  .map((item) => ({
-                    id: item.id,
-                    label: item.name,
-                    description: `${item.farmer.name} · ${item.acres} acres`,
-                  }));
+            const options = (fields ?? [])
+              .filter(
+                (item) =>
+                  !officerScope ||
+                  item.assignedOfficer.id === officerScope ||
+                  field.state.value.includes(item.id),
+              )
+              .map((item) => ({
+                id: item.id,
+                label: item.name,
+                description: `${item.farmer.name} · ${item.acres} acres`,
+              }));
 
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel>Fields visited (optional)</FieldLabel>
-                    <FieldMultiSelect
-                      options={options}
-                      value={field.state.value}
-                      onChange={(next) => field.handleChange(next)}
-                      disabled={isPending}
-                      isInvalid={isInvalid}
-                      emptyMessage="No fields found for this officer."
-                    />
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                );
-              }}
-            </form.Field>
-          )}
-        </form.Subscribe>
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel>Fields visited (optional)</FieldLabel>
+                <FieldMultiSelect
+                  options={options}
+                  value={field.state.value}
+                  onChange={(next) => field.handleChange(next)}
+                  disabled={isPending}
+                  isInvalid={isInvalid}
+                  emptyMessage="No fields found for this officer."
+                />
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </Field>
+            );
+          }}
+        </form.Field>
 
         <form.Field name="remarks">
           {(field) => {

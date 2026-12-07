@@ -65,6 +65,7 @@ import { Route as AuthenticatedSeed_contractOverviewRouteImport } from './routes
 import { Route as AuthenticatedSeed_contractReportRouteImport } from './routes/_authenticated/seed_contract.report'
 import { Route as AuthenticatedSeed_contractReportsRouteImport } from './routes/_authenticated/seed_contract.reports'
 import { Route as AuthenticatedSeed_dispatchIndexRouteImport } from './routes/_authenticated/seed_dispatch.index'
+import { Route as AuthenticatedSeed_dispatchAwaitingDispatchRouteImport } from './routes/_authenticated/seed_dispatch.awaiting-dispatch'
 import { Route as AuthenticatedSeed_dispatchCreateRouteImport } from './routes/_authenticated/seed_dispatch.create'
 import { Route as AuthenticatedSeed_dispatchDataEntriesRouteImport } from './routes/_authenticated/seed_dispatch.data-entries'
 import { Route as AuthenticatedSeed_dispatchOverviewRouteImport } from './routes/_authenticated/seed_dispatch.overview'
@@ -431,6 +432,12 @@ const AuthenticatedSeed_dispatchIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedSeed_dispatchRoute,
   } as any)
+const AuthenticatedSeed_dispatchAwaitingDispatchRoute =
+  AuthenticatedSeed_dispatchAwaitingDispatchRouteImport.update({
+    id: '/awaiting-dispatch',
+    path: '/awaiting-dispatch',
+    getParentRoute: () => AuthenticatedSeed_dispatchRoute,
+  } as any)
 const AuthenticatedSeed_dispatchCreateRoute =
   AuthenticatedSeed_dispatchCreateRouteImport.update({
     id: '/create',
@@ -749,6 +756,7 @@ export interface FileRoutesByFullPath {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/awaiting-dispatch': typeof AuthenticatedSeed_dispatchAwaitingDispatchRoute
   '/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
@@ -841,6 +849,7 @@ export interface FileRoutesByTo {
   '/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/seed_dispatch/awaiting-dispatch': typeof AuthenticatedSeed_dispatchAwaitingDispatchRoute
   '/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
@@ -942,6 +951,7 @@ export interface FileRoutesById {
   '/_authenticated/seed_contract/overview': typeof AuthenticatedSeed_contractOverviewRoute
   '/_authenticated/seed_contract/report': typeof AuthenticatedSeed_contractReportRoute
   '/_authenticated/seed_contract/reports': typeof AuthenticatedSeed_contractReportsRoute
+  '/_authenticated/seed_dispatch/awaiting-dispatch': typeof AuthenticatedSeed_dispatchAwaitingDispatchRoute
   '/_authenticated/seed_dispatch/create': typeof AuthenticatedSeed_dispatchCreateRoute
   '/_authenticated/seed_dispatch/data-entries': typeof AuthenticatedSeed_dispatchDataEntriesRoute
   '/_authenticated/seed_dispatch/overview': typeof AuthenticatedSeed_dispatchOverviewRoute
@@ -1043,6 +1053,7 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/awaiting-dispatch'
     | '/seed_dispatch/create'
     | '/seed_dispatch/data-entries'
     | '/seed_dispatch/overview'
@@ -1135,6 +1146,7 @@ export interface FileRouteTypes {
     | '/seed_contract/overview'
     | '/seed_contract/report'
     | '/seed_contract/reports'
+    | '/seed_dispatch/awaiting-dispatch'
     | '/seed_dispatch/create'
     | '/seed_dispatch/data-entries'
     | '/seed_dispatch/overview'
@@ -1235,6 +1247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_contract/overview'
     | '/_authenticated/seed_contract/report'
     | '/_authenticated/seed_contract/reports'
+    | '/_authenticated/seed_dispatch/awaiting-dispatch'
     | '/_authenticated/seed_dispatch/create'
     | '/_authenticated/seed_dispatch/data-entries'
     | '/_authenticated/seed_dispatch/overview'
@@ -1684,6 +1697,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/seed_dispatch/'
       preLoaderRoute: typeof AuthenticatedSeed_dispatchIndexRouteImport
+      parentRoute: typeof AuthenticatedSeed_dispatchRoute
+    }
+    '/_authenticated/seed_dispatch/awaiting-dispatch': {
+      id: '/_authenticated/seed_dispatch/awaiting-dispatch'
+      path: '/awaiting-dispatch'
+      fullPath: '/seed_dispatch/awaiting-dispatch'
+      preLoaderRoute: typeof AuthenticatedSeed_dispatchAwaitingDispatchRouteImport
       parentRoute: typeof AuthenticatedSeed_dispatchRoute
     }
     '/_authenticated/seed_dispatch/create': {
@@ -2408,6 +2428,7 @@ const AuthenticatedSeed_contractRouteWithChildren =
   )
 
 interface AuthenticatedSeed_dispatchRouteChildren {
+  AuthenticatedSeed_dispatchAwaitingDispatchRoute: typeof AuthenticatedSeed_dispatchAwaitingDispatchRoute
   AuthenticatedSeed_dispatchCreateRoute: typeof AuthenticatedSeed_dispatchCreateRoute
   AuthenticatedSeed_dispatchDataEntriesRoute: typeof AuthenticatedSeed_dispatchDataEntriesRoute
   AuthenticatedSeed_dispatchOverviewRoute: typeof AuthenticatedSeed_dispatchOverviewRoute
@@ -2417,6 +2438,8 @@ interface AuthenticatedSeed_dispatchRouteChildren {
 
 const AuthenticatedSeed_dispatchRouteChildren: AuthenticatedSeed_dispatchRouteChildren =
   {
+    AuthenticatedSeed_dispatchAwaitingDispatchRoute:
+      AuthenticatedSeed_dispatchAwaitingDispatchRoute,
     AuthenticatedSeed_dispatchCreateRoute:
       AuthenticatedSeed_dispatchCreateRoute,
     AuthenticatedSeed_dispatchDataEntriesRoute:

@@ -81,7 +81,7 @@ const contract = (id: string, farmerId: string, varietyName: string) => ({
   engContractUrl: null,
   hindiContractUrl: null,
   remarks: null,
-  createdById: 'user-1',
+  createdBy: { id: 'user-1', name: 'User One', email: 'user@example.com' },
   createdAt: '2026-11-15T06:00:00.000Z',
   updatedAt: '2026-11-15T06:00:00.000Z',
   variety: { id: `variety-${varietyName}`, name: varietyName },

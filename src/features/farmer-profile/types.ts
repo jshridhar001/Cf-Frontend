@@ -44,11 +44,15 @@ export type ProfileSeedContract = {
   engContractUrl: string | null;
   hindiContractUrl: string | null;
   remarks: string | null;
-  createdById: string;
   createdAt: string;
   updatedAt: string;
   variety: ProfileNamedRef;
   expectedSize: ProfileSizeRef | null;
+  createdBy: {
+    id: string;
+    name: string;
+    email: string;
+  };
 };
 
 export type ProfileRequisition = {

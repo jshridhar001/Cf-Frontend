@@ -121,19 +121,34 @@ const ALL_FARMERS_LIST_MODULE: Pick<DashboardModule, 'title' | 'description'> = 
   description: 'Browse growers with seed contracts and open their profiles.',
 };
 
+const MY_ATTENDANCE_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
+  title: 'My Attendance',
+  description: 'Log your daily start and end times, fields visited, and remarks.',
+};
+
 const MY_TASKS_MODULE: Pick<DashboardModule, 'title' | 'description'> = {
   title: 'My Tasks',
   description: 'See the field tasks and season schedule assigned to you.',
 };
 
 export function dashboardModulesForRole(role?: string | null): readonly DashboardModule[] {
-  const modules = canAccessAdminRoutes(role)
-    ? DASHBOARD_MODULES
-    : DASHBOARD_MODULES.filter((module) => FIELD_STAFF_MODULE_IDS.has(module.id));
+  const isFieldOfficer = isFieldOfficerRole(role);
 
-  if (!isFieldOfficerRole(role)) return modules;
+  // Attendance is not a head-office module — only field officers get it.
+  const modules = canAccessAdminRoutes(role)
+    ? DASHBOARD_MODULES.filter((module) => module.id !== FIELD_OFFICER_ATTENDANCE_MODULE_ID)
+    : DASHBOARD_MODULES.filter((module) => {
+        if (!FIELD_STAFF_MODULE_IDS.has(module.id)) return false;
+        if (module.id === FIELD_OFFICER_ATTENDANCE_MODULE_ID) return isFieldOfficer;
+        return true;
+      });
+
+  if (!isFieldOfficer) return modules;
   return modules.map((module) => {
     if (module.id === FARMERS_MODULE_ID) return { ...module, ...ALL_FARMERS_LIST_MODULE };
+    if (module.id === FIELD_OFFICER_ATTENDANCE_MODULE_ID) {
+      return { ...module, ...MY_ATTENDANCE_MODULE };
+    }
     if (module.id === TASK_MANAGER_MODULE_ID) return { ...module, ...MY_TASKS_MODULE };
     return module;
   });

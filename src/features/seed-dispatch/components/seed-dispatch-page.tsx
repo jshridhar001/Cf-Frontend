@@ -3,6 +3,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const tabs = [
   { label: 'Overview', value: 'overview', to: '/seed_dispatch/overview' },
+  {
+    label: 'Awaiting Dispatch',
+    value: 'awaiting-dispatch',
+    to: '/seed_dispatch/awaiting-dispatch',
+  },
   { label: 'Data entries', value: 'data-entries', to: '/seed_dispatch/data-entries' },
   { label: 'Report', value: 'report', to: '/seed_dispatch/report' },
 ] as const;

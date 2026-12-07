@@ -259,7 +259,6 @@ export function toFarmerProfileView(profile: ApiFarmerProfile): FarmerProfileVie
     engContractUrl: contract.engContractUrl,
     hindiContractUrl: contract.hindiContractUrl,
     remarks: contract.remarks,
-    createdById: contract.createdById,
     createdAt: contract.createdAt,
     updatedAt: contract.updatedAt,
     farmer,
@@ -267,6 +266,7 @@ export function toFarmerProfileView(profile: ApiFarmerProfile): FarmerProfileVie
     expectedSize: contract.expectedSize
       ? { id: contract.expectedSize.id, name: contract.expectedSize.name }
       : null,
+    createdBy: contract.createdBy,
     requisitions: requisitionsByContract.get(contract.id) ?? [],
   }));
 
