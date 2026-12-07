@@ -1,5 +1,4 @@
 import {
-  CalendarDays,
   ClipboardList,
   Droplet,
   LandPlot,
@@ -21,7 +20,6 @@ export type FieldOperationCardPath =
   | '/field_operations/strip-test-post-dehaulming'
   | '/field_operations/dehaulming'
   | '/field_operations/field-visit'
-  | '/field_operations/field-officer-daily-report'
   | '/field_operations/field-tasks';
 
 export type FieldOperationCardGroup = 'fields' | 'plantation' | 'field-officer';
@@ -55,7 +53,7 @@ export const FIELD_OPERATION_SECTIONS: readonly FieldOperationSection[] = [
   {
     id: 'field-officer',
     heading: 'Field officers',
-    description: 'Review field visits, daily activity, and tasks assigned to officers.',
+    description: 'Record field visits and manage field tasks assigned to officers.',
   },
 ];
 
@@ -130,14 +128,6 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
     icon: ClipboardList,
     group: 'field-officer',
     to: '/field_operations/field-visit',
-  },
-  {
-    id: 'field-officer-daily-report',
-    title: 'Field officer daily report',
-    description: 'See the daily activity submitted by field officers.',
-    icon: CalendarDays,
-    group: 'field-officer',
-    to: '/field_operations/field-officer-daily-report',
   },
   {
     id: 'field-officer-tasks-report',

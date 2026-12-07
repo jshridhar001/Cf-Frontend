@@ -19,15 +19,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { DailyReportEntries } from '@/features/field-operations/field-officer-daily-report/components/daily-report-entries';
+import { DailyReportEntries } from '@/features/field-officer-monitor/daily-report/components/daily-report-entries';
 import {
   COUNT_COLUMNS,
   formatReportDate,
-} from '@/features/field-operations/field-officer-daily-report/lib/format-daily-report';
+} from '@/features/field-officer-monitor/daily-report/lib/format-daily-report';
 import type {
   DailyReportCounts,
   DailyReportRow,
-} from '@/features/field-operations/field-officer-daily-report/types';
+} from '@/features/field-officer-monitor/daily-report/types';
 import { cn } from '@/lib/utils';
 
 const reportTableFeatures = tableFeatures({});
@@ -81,15 +81,26 @@ interface DailyReportTableProps {
   rows: DailyReportRow[];
   totals: DailyReportCounts;
   timezone: string;
+  hideOfficerColumn?: boolean;
 }
 
-export function DailyReportTable({ rows, totals, timezone }: DailyReportTableProps) {
+export function DailyReportTable({
+  rows,
+  totals,
+  timezone,
+  hideOfficerColumn = false,
+}: DailyReportTableProps) {
   const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(() => new Set());
+
+  const visibleColumns = React.useMemo(
+    () => (hideOfficerColumn ? columns.filter((column) => column.id !== 'officer') : columns),
+    [hideOfficerColumn],
+  );
 
   const table = useTable({
     features: reportTableFeatures,
     data: rows,
-    columns,
+    columns: visibleColumns,
     getRowId: (row) => row.rowId,
   });
 
@@ -218,7 +229,9 @@ export function DailyReportTable({ rows, totals, timezone }: DailyReportTablePro
                 <ItemHeader className="gap-3">
                   <ItemContent className="min-w-0">
                     <ItemTitle>{formatReportDate(row.date) ?? row.date}</ItemTitle>
-                    <ItemDescription>{row.officer.name}</ItemDescription>
+                    {hideOfficerColumn ? null : (
+                      <ItemDescription>{row.officer.name}</ItemDescription>
+                    )}
                   </ItemContent>
                   <span className="text-sm font-semibold tabular-nums">
                     {row.counts.total} {row.counts.total === 1 ? 'entry' : 'entries'}

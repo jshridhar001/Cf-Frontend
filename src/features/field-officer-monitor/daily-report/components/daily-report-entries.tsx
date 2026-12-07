@@ -4,8 +4,8 @@ import {
   formatEntryDetails,
   formatRecordedAt,
   formatReportDate,
-} from '@/features/field-operations/field-officer-daily-report/lib/format-daily-report';
-import type { DailyReportEntry } from '@/features/field-operations/field-officer-daily-report/types';
+} from '@/features/field-officer-monitor/daily-report/lib/format-daily-report';
+import type { DailyReportEntry } from '@/features/field-officer-monitor/daily-report/types';
 
 interface DailyReportEntriesProps {
   entries: DailyReportEntry[];

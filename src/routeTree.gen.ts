@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedFamiliesRouteImport } from './routes/_authenticated/families'
 import { Route as AuthenticatedFarmersRouteImport } from './routes/_authenticated/farmers'
 import { Route as AuthenticatedField_officer_attendanceRouteImport } from './routes/_authenticated/field_officer_attendance'
+import { Route as AuthenticatedField_officer_monitorRouteImport } from './routes/_authenticated/field_officer_monitor'
 import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedSeed_contractRouteImport } from './routes/_authenticated/seed_contract'
@@ -38,6 +39,8 @@ import { Route as AuthenticatedCold_storageReportRouteImport } from './routes/_a
 import { Route as AuthenticatedFamiliesIdRouteImport } from './routes/_authenticated/families.$id'
 import { Route as AuthenticatedFarmersIndexRouteImport } from './routes/_authenticated/farmers.index'
 import { Route as AuthenticatedFarmersIdRouteImport } from './routes/_authenticated/farmers.$id'
+import { Route as AuthenticatedField_officer_monitorIndexRouteImport } from './routes/_authenticated/field_officer_monitor.index'
+import { Route as AuthenticatedField_officer_monitorOfficerIdRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId'
 import { Route as AuthenticatedField_operationsIndexRouteImport } from './routes/_authenticated/field_operations.index'
 import { Route as AuthenticatedField_operationsDehaulmingRouteImport } from './routes/_authenticated/field_operations.dehaulming'
 import { Route as AuthenticatedField_operationsFieldOfficerDailyReportRouteImport } from './routes/_authenticated/field_operations.field-officer-daily-report'
@@ -71,6 +74,12 @@ import { Route as AuthenticatedSeed_requisitionDataEntriesRouteImport } from './
 import { Route as AuthenticatedSeed_requisitionOverviewRouteImport } from './routes/_authenticated/seed_requisition.overview'
 import { Route as AuthenticatedSeed_requisitionReportRouteImport } from './routes/_authenticated/seed_requisition.report'
 import { Route as AuthenticatedFarmersIdFieldsRouteImport } from './routes/_authenticated/farmers.$id.fields'
+import { Route as AuthenticatedField_officer_monitorOfficerIdIndexRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.index'
+import { Route as AuthenticatedField_officer_monitorOfficerIdActivityRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.activity'
+import { Route as AuthenticatedField_officer_monitorOfficerIdAttendanceRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.attendance'
+import { Route as AuthenticatedField_officer_monitorOfficerIdFarmersRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.farmers'
+import { Route as AuthenticatedField_officer_monitorOfficerIdOverviewRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.overview'
+import { Route as AuthenticatedField_officer_monitorOfficerIdTasksRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.tasks'
 import { Route as AuthenticatedField_operationsDehaulmingDataEntriesRouteImport } from './routes/_authenticated/field_operations.dehaulming.data-entries'
 import { Route as AuthenticatedField_operationsDehaulmingOverviewRouteImport } from './routes/_authenticated/field_operations.dehaulming.overview'
 import { Route as AuthenticatedField_operationsDehaulmingReportRouteImport } from './routes/_authenticated/field_operations.dehaulming.report'
@@ -159,6 +168,12 @@ const AuthenticatedField_officer_attendanceRoute =
   AuthenticatedField_officer_attendanceRouteImport.update({
     id: '/field_officer_attendance',
     path: '/field_officer_attendance',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedField_officer_monitorRoute =
+  AuthenticatedField_officer_monitorRouteImport.update({
+    id: '/field_officer_monitor',
+    path: '/field_officer_monitor',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedField_operationsRoute =
@@ -260,6 +275,18 @@ const AuthenticatedFarmersIdRoute = AuthenticatedFarmersIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AuthenticatedFarmersRoute,
 } as any)
+const AuthenticatedField_officer_monitorIndexRoute =
+  AuthenticatedField_officer_monitorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedField_officer_monitorRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdRoute =
+  AuthenticatedField_officer_monitorOfficerIdRouteImport.update({
+    id: '/$officerId',
+    path: '/$officerId',
+    getParentRoute: () => AuthenticatedField_officer_monitorRoute,
+  } as any)
 const AuthenticatedField_operationsIndexRoute =
   AuthenticatedField_operationsIndexRouteImport.update({
     id: '/',
@@ -458,6 +485,42 @@ const AuthenticatedFarmersIdFieldsRoute =
     path: '/fields',
     getParentRoute: () => AuthenticatedFarmersIdRoute,
   } as any)
+const AuthenticatedField_officer_monitorOfficerIdIndexRoute =
+  AuthenticatedField_officer_monitorOfficerIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdActivityRoute =
+  AuthenticatedField_officer_monitorOfficerIdActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdAttendanceRoute =
+  AuthenticatedField_officer_monitorOfficerIdAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdFarmersRoute =
+  AuthenticatedField_officer_monitorOfficerIdFarmersRouteImport.update({
+    id: '/farmers',
+    path: '/farmers',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdOverviewRoute =
+  AuthenticatedField_officer_monitorOfficerIdOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
+const AuthenticatedField_officer_monitorOfficerIdTasksRoute =
+  AuthenticatedField_officer_monitorOfficerIdTasksRouteImport.update({
+    id: '/tasks',
+    path: '/tasks',
+    getParentRoute: () => AuthenticatedField_officer_monitorOfficerIdRoute,
+  } as any)
 const AuthenticatedField_operationsDehaulmingDataEntriesRoute =
   AuthenticatedField_operationsDehaulmingDataEntriesRouteImport.update({
     id: '/data-entries',
@@ -647,6 +710,7 @@ export interface FileRoutesByFullPath {
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/farmers': typeof AuthenticatedFarmersRouteWithChildren
   '/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
+  '/field_officer_monitor': typeof AuthenticatedField_officer_monitorRouteWithChildren
   '/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
@@ -663,6 +727,7 @@ export interface FileRoutesByFullPath {
   '/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
   '/families/$id': typeof AuthenticatedFamiliesIdRoute
   '/farmers/$id': typeof AuthenticatedFarmersIdRouteWithChildren
+  '/field_officer_monitor/$officerId': typeof AuthenticatedField_officer_monitorOfficerIdRouteWithChildren
   '/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
   '/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
@@ -692,11 +757,17 @@ export interface FileRoutesByFullPath {
   '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/farmers/': typeof AuthenticatedFarmersIndexRoute
+  '/field_officer_monitor/': typeof AuthenticatedField_officer_monitorIndexRoute
   '/field_operations/': typeof AuthenticatedField_operationsIndexRoute
   '/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
   '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
+  '/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
+  '/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
+  '/field_officer_monitor/$officerId/farmers': typeof AuthenticatedField_officer_monitorOfficerIdFarmersRoute
+  '/field_officer_monitor/$officerId/overview': typeof AuthenticatedField_officer_monitorOfficerIdOverviewRoute
+  '/field_officer_monitor/$officerId/tasks': typeof AuthenticatedField_officer_monitorOfficerIdTasksRoute
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -723,6 +794,7 @@ export interface FileRoutesByFullPath {
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
   '/task_manager/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
+  '/field_officer_monitor/$officerId/': typeof AuthenticatedField_officer_monitorOfficerIdIndexRoute
   '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesByTo {
@@ -777,11 +849,17 @@ export interface FileRoutesByTo {
   '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/farmers': typeof AuthenticatedFarmersIndexRoute
+  '/field_officer_monitor': typeof AuthenticatedField_officer_monitorIndexRoute
   '/field_operations': typeof AuthenticatedField_operationsIndexRoute
   '/seed_contract': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition': typeof AuthenticatedSeed_requisitionIndexRoute
   '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
+  '/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
+  '/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
+  '/field_officer_monitor/$officerId/farmers': typeof AuthenticatedField_officer_monitorOfficerIdFarmersRoute
+  '/field_officer_monitor/$officerId/overview': typeof AuthenticatedField_officer_monitorOfficerIdOverviewRoute
+  '/field_officer_monitor/$officerId/tasks': typeof AuthenticatedField_officer_monitorOfficerIdTasksRoute
   '/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -808,6 +886,7 @@ export interface FileRoutesByTo {
   '/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/master/facilities/$id': typeof AuthenticatedMasterFacilitiesIdRoute
   '/task_manager/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
+  '/field_officer_monitor/$officerId': typeof AuthenticatedField_officer_monitorOfficerIdIndexRoute
   '/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRoutesById {
@@ -824,6 +903,7 @@ export interface FileRoutesById {
   '/_authenticated/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/_authenticated/farmers': typeof AuthenticatedFarmersRouteWithChildren
   '/_authenticated/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
+  '/_authenticated/field_officer_monitor': typeof AuthenticatedField_officer_monitorRouteWithChildren
   '/_authenticated/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
   '/_authenticated/master': typeof AuthenticatedMasterRouteWithChildren
   '/_authenticated/seed_contract': typeof AuthenticatedSeed_contractRouteWithChildren
@@ -840,6 +920,7 @@ export interface FileRoutesById {
   '/_authenticated/cold_storage/report': typeof AuthenticatedCold_storageReportRoute
   '/_authenticated/families/$id': typeof AuthenticatedFamiliesIdRoute
   '/_authenticated/farmers/$id': typeof AuthenticatedFarmersIdRouteWithChildren
+  '/_authenticated/field_officer_monitor/$officerId': typeof AuthenticatedField_officer_monitorOfficerIdRouteWithChildren
   '/_authenticated/field_operations/dehaulming': typeof AuthenticatedField_operationsDehaulmingRouteWithChildren
   '/_authenticated/field_operations/field-officer-daily-report': typeof AuthenticatedField_operationsFieldOfficerDailyReportRoute
   '/_authenticated/field_operations/field-tasks': typeof AuthenticatedField_operationsFieldTasksRouteWithChildren
@@ -869,11 +950,17 @@ export interface FileRoutesById {
   '/_authenticated/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/_authenticated/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
   '/_authenticated/farmers/': typeof AuthenticatedFarmersIndexRoute
+  '/_authenticated/field_officer_monitor/': typeof AuthenticatedField_officer_monitorIndexRoute
   '/_authenticated/field_operations/': typeof AuthenticatedField_operationsIndexRoute
   '/_authenticated/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/_authenticated/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/_authenticated/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
   '/_authenticated/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
+  '/_authenticated/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
+  '/_authenticated/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
+  '/_authenticated/field_officer_monitor/$officerId/farmers': typeof AuthenticatedField_officer_monitorOfficerIdFarmersRoute
+  '/_authenticated/field_officer_monitor/$officerId/overview': typeof AuthenticatedField_officer_monitorOfficerIdOverviewRoute
+  '/_authenticated/field_officer_monitor/$officerId/tasks': typeof AuthenticatedField_officer_monitorOfficerIdTasksRoute
   '/_authenticated/field_operations/dehaulming/data-entries': typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
   '/_authenticated/field_operations/dehaulming/overview': typeof AuthenticatedField_operationsDehaulmingOverviewRoute
   '/_authenticated/field_operations/dehaulming/report': typeof AuthenticatedField_operationsDehaulmingReportRoute
@@ -900,6 +987,7 @@ export interface FileRoutesById {
   '/_authenticated/field_operations/strip-test-pre-dehaulming/report': typeof AuthenticatedField_operationsStripTestPreDehaulmingReportRoute
   '/_authenticated/master/facilities_/$id': typeof AuthenticatedMasterFacilitiesIdRoute
   '/_authenticated/task_manager_/officers/$officerId': typeof AuthenticatedTask_managerOfficersOfficerIdRoute
+  '/_authenticated/field_officer_monitor/$officerId/': typeof AuthenticatedField_officer_monitorOfficerIdIndexRoute
   '/_authenticated/farmers/$id/fields/$fieldId': typeof AuthenticatedFarmersIdFieldsFieldIdRoute
 }
 export interface FileRouteTypes {
@@ -916,6 +1004,7 @@ export interface FileRouteTypes {
     | '/families'
     | '/farmers'
     | '/field_officer_attendance'
+    | '/field_officer_monitor'
     | '/field_operations'
     | '/master'
     | '/seed_contract'
@@ -932,6 +1021,7 @@ export interface FileRouteTypes {
     | '/cold_storage/report'
     | '/families/$id'
     | '/farmers/$id'
+    | '/field_officer_monitor/$officerId'
     | '/field_operations/dehaulming'
     | '/field_operations/field-officer-daily-report'
     | '/field_operations/field-tasks'
@@ -961,11 +1051,17 @@ export interface FileRouteTypes {
     | '/seed_requisition/overview'
     | '/seed_requisition/report'
     | '/farmers/'
+    | '/field_officer_monitor/'
     | '/field_operations/'
     | '/seed_contract/'
     | '/seed_dispatch/'
     | '/seed_requisition/'
     | '/farmers/$id/fields'
+    | '/field_officer_monitor/$officerId/activity'
+    | '/field_officer_monitor/$officerId/attendance'
+    | '/field_officer_monitor/$officerId/farmers'
+    | '/field_officer_monitor/$officerId/overview'
+    | '/field_officer_monitor/$officerId/tasks'
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
@@ -992,6 +1088,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
     | '/task_manager/officers/$officerId'
+    | '/field_officer_monitor/$officerId/'
     | '/farmers/$id/fields/$fieldId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1046,11 +1143,17 @@ export interface FileRouteTypes {
     | '/seed_requisition/overview'
     | '/seed_requisition/report'
     | '/farmers'
+    | '/field_officer_monitor'
     | '/field_operations'
     | '/seed_contract'
     | '/seed_dispatch'
     | '/seed_requisition'
     | '/farmers/$id/fields'
+    | '/field_officer_monitor/$officerId/activity'
+    | '/field_officer_monitor/$officerId/attendance'
+    | '/field_officer_monitor/$officerId/farmers'
+    | '/field_officer_monitor/$officerId/overview'
+    | '/field_officer_monitor/$officerId/tasks'
     | '/field_operations/dehaulming/data-entries'
     | '/field_operations/dehaulming/overview'
     | '/field_operations/dehaulming/report'
@@ -1077,6 +1180,7 @@ export interface FileRouteTypes {
     | '/field_operations/strip-test-pre-dehaulming/report'
     | '/master/facilities/$id'
     | '/task_manager/officers/$officerId'
+    | '/field_officer_monitor/$officerId'
     | '/farmers/$id/fields/$fieldId'
   id:
     | '__root__'
@@ -1092,6 +1196,7 @@ export interface FileRouteTypes {
     | '/_authenticated/families'
     | '/_authenticated/farmers'
     | '/_authenticated/field_officer_attendance'
+    | '/_authenticated/field_officer_monitor'
     | '/_authenticated/field_operations'
     | '/_authenticated/master'
     | '/_authenticated/seed_contract'
@@ -1108,6 +1213,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cold_storage/report'
     | '/_authenticated/families/$id'
     | '/_authenticated/farmers/$id'
+    | '/_authenticated/field_officer_monitor/$officerId'
     | '/_authenticated/field_operations/dehaulming'
     | '/_authenticated/field_operations/field-officer-daily-report'
     | '/_authenticated/field_operations/field-tasks'
@@ -1137,11 +1243,17 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_requisition/overview'
     | '/_authenticated/seed_requisition/report'
     | '/_authenticated/farmers/'
+    | '/_authenticated/field_officer_monitor/'
     | '/_authenticated/field_operations/'
     | '/_authenticated/seed_contract/'
     | '/_authenticated/seed_dispatch/'
     | '/_authenticated/seed_requisition/'
     | '/_authenticated/farmers/$id/fields'
+    | '/_authenticated/field_officer_monitor/$officerId/activity'
+    | '/_authenticated/field_officer_monitor/$officerId/attendance'
+    | '/_authenticated/field_officer_monitor/$officerId/farmers'
+    | '/_authenticated/field_officer_monitor/$officerId/overview'
+    | '/_authenticated/field_officer_monitor/$officerId/tasks'
     | '/_authenticated/field_operations/dehaulming/data-entries'
     | '/_authenticated/field_operations/dehaulming/overview'
     | '/_authenticated/field_operations/dehaulming/report'
@@ -1168,6 +1280,7 @@ export interface FileRouteTypes {
     | '/_authenticated/field_operations/strip-test-pre-dehaulming/report'
     | '/_authenticated/master/facilities_/$id'
     | '/_authenticated/task_manager_/officers/$officerId'
+    | '/_authenticated/field_officer_monitor/$officerId/'
     | '/_authenticated/farmers/$id/fields/$fieldId'
   fileRoutesById: FileRoutesById
 }
@@ -1263,6 +1376,13 @@ declare module '@tanstack/react-router' {
       path: '/field_officer_attendance'
       fullPath: '/field_officer_attendance'
       preLoaderRoute: typeof AuthenticatedField_officer_attendanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/field_officer_monitor': {
+      id: '/_authenticated/field_officer_monitor'
+      path: '/field_officer_monitor'
+      fullPath: '/field_officer_monitor'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/field_operations': {
@@ -1383,6 +1503,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/farmers/$id'
       preLoaderRoute: typeof AuthenticatedFarmersIdRouteImport
       parentRoute: typeof AuthenticatedFarmersRoute
+    }
+    '/_authenticated/field_officer_monitor/': {
+      id: '/_authenticated/field_officer_monitor/'
+      path: '/'
+      fullPath: '/field_officer_monitor/'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorIndexRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId': {
+      id: '/_authenticated/field_officer_monitor/$officerId'
+      path: '/$officerId'
+      fullPath: '/field_officer_monitor/$officerId'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorRoute
     }
     '/_authenticated/field_operations/': {
       id: '/_authenticated/field_operations/'
@@ -1614,6 +1748,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/farmers/$id/fields'
       preLoaderRoute: typeof AuthenticatedFarmersIdFieldsRouteImport
       parentRoute: typeof AuthenticatedFarmersIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/': {
+      id: '/_authenticated/field_officer_monitor/$officerId/'
+      path: '/'
+      fullPath: '/field_officer_monitor/$officerId/'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdIndexRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/activity': {
+      id: '/_authenticated/field_officer_monitor/$officerId/activity'
+      path: '/activity'
+      fullPath: '/field_officer_monitor/$officerId/activity'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdActivityRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/attendance': {
+      id: '/_authenticated/field_officer_monitor/$officerId/attendance'
+      path: '/attendance'
+      fullPath: '/field_officer_monitor/$officerId/attendance'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/farmers': {
+      id: '/_authenticated/field_officer_monitor/$officerId/farmers'
+      path: '/farmers'
+      fullPath: '/field_officer_monitor/$officerId/farmers'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdFarmersRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/overview': {
+      id: '/_authenticated/field_officer_monitor/$officerId/overview'
+      path: '/overview'
+      fullPath: '/field_officer_monitor/$officerId/overview'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdOverviewRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
+    }
+    '/_authenticated/field_officer_monitor/$officerId/tasks': {
+      id: '/_authenticated/field_officer_monitor/$officerId/tasks'
+      path: '/tasks'
+      fullPath: '/field_officer_monitor/$officerId/tasks'
+      preLoaderRoute: typeof AuthenticatedField_officer_monitorOfficerIdTasksRouteImport
+      parentRoute: typeof AuthenticatedField_officer_monitorOfficerIdRoute
     }
     '/_authenticated/field_operations/dehaulming/data-entries': {
       id: '/_authenticated/field_operations/dehaulming/data-entries'
@@ -1918,6 +2094,54 @@ const AuthenticatedFarmersRouteChildren: AuthenticatedFarmersRouteChildren = {
 
 const AuthenticatedFarmersRouteWithChildren =
   AuthenticatedFarmersRoute._addFileChildren(AuthenticatedFarmersRouteChildren)
+
+interface AuthenticatedField_officer_monitorOfficerIdRouteChildren {
+  AuthenticatedField_officer_monitorOfficerIdActivityRoute: typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
+  AuthenticatedField_officer_monitorOfficerIdAttendanceRoute: typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
+  AuthenticatedField_officer_monitorOfficerIdFarmersRoute: typeof AuthenticatedField_officer_monitorOfficerIdFarmersRoute
+  AuthenticatedField_officer_monitorOfficerIdOverviewRoute: typeof AuthenticatedField_officer_monitorOfficerIdOverviewRoute
+  AuthenticatedField_officer_monitorOfficerIdTasksRoute: typeof AuthenticatedField_officer_monitorOfficerIdTasksRoute
+  AuthenticatedField_officer_monitorOfficerIdIndexRoute: typeof AuthenticatedField_officer_monitorOfficerIdIndexRoute
+}
+
+const AuthenticatedField_officer_monitorOfficerIdRouteChildren: AuthenticatedField_officer_monitorOfficerIdRouteChildren =
+  {
+    AuthenticatedField_officer_monitorOfficerIdActivityRoute:
+      AuthenticatedField_officer_monitorOfficerIdActivityRoute,
+    AuthenticatedField_officer_monitorOfficerIdAttendanceRoute:
+      AuthenticatedField_officer_monitorOfficerIdAttendanceRoute,
+    AuthenticatedField_officer_monitorOfficerIdFarmersRoute:
+      AuthenticatedField_officer_monitorOfficerIdFarmersRoute,
+    AuthenticatedField_officer_monitorOfficerIdOverviewRoute:
+      AuthenticatedField_officer_monitorOfficerIdOverviewRoute,
+    AuthenticatedField_officer_monitorOfficerIdTasksRoute:
+      AuthenticatedField_officer_monitorOfficerIdTasksRoute,
+    AuthenticatedField_officer_monitorOfficerIdIndexRoute:
+      AuthenticatedField_officer_monitorOfficerIdIndexRoute,
+  }
+
+const AuthenticatedField_officer_monitorOfficerIdRouteWithChildren =
+  AuthenticatedField_officer_monitorOfficerIdRoute._addFileChildren(
+    AuthenticatedField_officer_monitorOfficerIdRouteChildren,
+  )
+
+interface AuthenticatedField_officer_monitorRouteChildren {
+  AuthenticatedField_officer_monitorOfficerIdRoute: typeof AuthenticatedField_officer_monitorOfficerIdRouteWithChildren
+  AuthenticatedField_officer_monitorIndexRoute: typeof AuthenticatedField_officer_monitorIndexRoute
+}
+
+const AuthenticatedField_officer_monitorRouteChildren: AuthenticatedField_officer_monitorRouteChildren =
+  {
+    AuthenticatedField_officer_monitorOfficerIdRoute:
+      AuthenticatedField_officer_monitorOfficerIdRouteWithChildren,
+    AuthenticatedField_officer_monitorIndexRoute:
+      AuthenticatedField_officer_monitorIndexRoute,
+  }
+
+const AuthenticatedField_officer_monitorRouteWithChildren =
+  AuthenticatedField_officer_monitorRoute._addFileChildren(
+    AuthenticatedField_officer_monitorRouteChildren,
+  )
 
 interface AuthenticatedField_operationsDehaulmingRouteChildren {
   AuthenticatedField_operationsDehaulmingDataEntriesRoute: typeof AuthenticatedField_operationsDehaulmingDataEntriesRoute
@@ -2241,6 +2465,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedFamiliesRoute: typeof AuthenticatedFamiliesRouteWithChildren
   AuthenticatedFarmersRoute: typeof AuthenticatedFarmersRouteWithChildren
   AuthenticatedField_officer_attendanceRoute: typeof AuthenticatedField_officer_attendanceRoute
+  AuthenticatedField_officer_monitorRoute: typeof AuthenticatedField_officer_monitorRouteWithChildren
   AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRouteWithChildren
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRouteWithChildren
   AuthenticatedSeed_contractRoute: typeof AuthenticatedSeed_contractRouteWithChildren
@@ -2259,6 +2484,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedFarmersRoute: AuthenticatedFarmersRouteWithChildren,
   AuthenticatedField_officer_attendanceRoute:
     AuthenticatedField_officer_attendanceRoute,
+  AuthenticatedField_officer_monitorRoute:
+    AuthenticatedField_officer_monitorRouteWithChildren,
   AuthenticatedField_operationsRoute:
     AuthenticatedField_operationsRouteWithChildren,
   AuthenticatedMasterRoute: AuthenticatedMasterRouteWithChildren,

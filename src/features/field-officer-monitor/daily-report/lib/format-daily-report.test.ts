@@ -7,7 +7,7 @@ import {
   resolveFilters,
   toApiParams,
   toSearch,
-} from '@/features/field-operations/field-officer-daily-report/lib/format-daily-report';
+} from '@/features/field-officer-monitor/daily-report/lib/format-daily-report';
 
 describe('formatEntryDetails', () => {
   it('summarises plantation details', () => {

@@ -45,7 +45,7 @@ function OfficerLink({ item }: { item: TaskListItem }) {
   if (!officerId) return <span className="font-medium">{item.officerName}</span>;
   return (
     <Link
-      to="/task_manager/officers/$officerId"
+      to="/field_officer_monitor/$officerId/tasks"
       params={{ officerId }}
       className="font-medium text-primary hover:underline"
     >

@@ -6,6 +6,7 @@ import {
   FileText,
   ListTodo,
   type LucideIcon,
+  Radar,
   Sprout,
   Truck,
   Users,
@@ -20,6 +21,7 @@ export type DashboardModulePath =
   | '/seed_dispatch'
   | '/field_operations'
   | '/field_officer_attendance'
+  | '/field_officer_monitor'
   | '/task_manager'
   | '/cold_storage'
   | '/cf_report';
@@ -74,6 +76,14 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     description: 'Log daily start and end times, fields visited, and remarks for field officers.',
     icon: CalendarClock,
     to: '/field_officer_attendance',
+  },
+  {
+    id: 'field-officer-monitor',
+    title: 'Field Officer Monitor',
+    description:
+      'Review attendance, assigned farmers, field entries, and tasks for every field officer.',
+    icon: Radar,
+    to: '/field_officer_monitor',
   },
   {
     id: 'task-manager',

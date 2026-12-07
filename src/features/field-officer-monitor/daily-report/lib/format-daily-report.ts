@@ -5,7 +5,7 @@ import type {
   DailyReportDateBasis,
   DailyReportEntry,
   DailyReportParams,
-} from '@/features/field-operations/field-officer-daily-report/types';
+} from '@/features/field-officer-monitor/daily-report/types';
 
 export const DEFAULT_TIMEZONE = 'Asia/Kolkata';
 

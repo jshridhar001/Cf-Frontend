@@ -3,7 +3,7 @@ import type {
   DailyReport,
   DailyReportParams,
   DailyReportResponse,
-} from '@/features/field-operations/field-officer-daily-report/types';
+} from '@/features/field-officer-monitor/daily-report/types';
 import apiClient from '@/lib/api-client';
 import { dailyReportKeys } from './query-keys';
 

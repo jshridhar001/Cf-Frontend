@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { CardDescription, CardTitle } from '@/components/ui/card';
 import { useMe } from '@/features/auth/api/use-me';
 import { canAccessAdminRoutes } from '@/features/auth/lib/authorization';
-import { useDailyReport } from '@/features/field-operations/field-officer-daily-report/api/use-daily-report';
-import { DailyReportFilters } from '@/features/field-operations/field-officer-daily-report/components/daily-report-filters';
-import { DailyReportTable } from '@/features/field-operations/field-officer-daily-report/components/daily-report-table';
+import { useDailyReport } from '@/features/field-officer-monitor/daily-report/api/use-daily-report';
+import { DailyReportFilters } from '@/features/field-officer-monitor/daily-report/components/daily-report-filters';
+import { DailyReportTable } from '@/features/field-officer-monitor/daily-report/components/daily-report-table';
 import {
   type DailyReportSearch,
   DEFAULT_TIMEZONE,
@@ -15,7 +15,7 @@ import {
   resolveFilters,
   toApiParams,
   toSearch,
-} from '@/features/field-operations/field-officer-daily-report/lib/format-daily-report';
+} from '@/features/field-officer-monitor/daily-report/lib/format-daily-report';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { getHttpStatusFromError } from '@/lib/http-error';
 

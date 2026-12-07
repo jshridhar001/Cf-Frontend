@@ -13,9 +13,14 @@ import type { OfficerFarmer } from '@/features/field-officer-dashboard/types';
 type FarmerPortfolioListProps = {
   farmers: OfficerFarmer[];
   searchQuery: string;
+  emptyDescription?: string;
 };
 
-export function FarmerPortfolioList({ farmers, searchQuery }: FarmerPortfolioListProps) {
+export function FarmerPortfolioList({
+  farmers,
+  searchQuery,
+  emptyDescription = 'Fields assigned to you will show their farmers here.',
+}: FarmerPortfolioListProps) {
   if (farmers.length === 0) {
     const hasSearch = searchQuery.trim().length > 0;
 
@@ -27,9 +32,7 @@ export function FarmerPortfolioList({ farmers, searchQuery }: FarmerPortfolioLis
           </EmptyMedia>
           <EmptyTitle>{hasSearch ? 'No matching farmers' : 'No farmers assigned'}</EmptyTitle>
           <EmptyDescription>
-            {hasSearch
-              ? 'Try a different name, account number, or family.'
-              : 'Fields assigned to you will show their farmers here.'}
+            {hasSearch ? 'Try a different name, account number, or family.' : emptyDescription}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

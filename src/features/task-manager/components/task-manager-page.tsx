@@ -230,7 +230,7 @@ function MobileDetail({
     if (!officerId) return <span className="font-medium">{item.officerName}</span>;
     return (
       <Link
-        to="/task_manager/officers/$officerId"
+        to="/field_officer_monitor/$officerId/tasks"
         params={{ officerId }}
         className="font-medium text-primary hover:underline"
       >
@@ -347,8 +347,7 @@ export function TaskList({
   searchPlaceholder?: string;
 }) {
   const { data: me } = useMe();
-  const linkFarmers =
-    canAccessAdminRoutes(me?.user.role) || isFieldOfficerRole(me?.user.role);
+  const linkFarmers = canAccessAdminRoutes(me?.user.role) || isFieldOfficerRole(me?.user.role);
   const items = useMemo(() => (tasks ?? []).map((task) => toTaskListItem(task)), [tasks]);
   const table = useTasksTable({ data: items, showOfficer, linkFarmers });
   const [isExporting, setIsExporting] = useState(false);

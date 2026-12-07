@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBreadcrumbs } from './breadcrumbs';
+import { buildBreadcrumbs, fieldOfficerMonitorOfficerId } from './breadcrumbs';
 
 describe('buildBreadcrumbs', () => {
   it('returns Dashboard for root or /dashboard', () => {
@@ -67,5 +67,29 @@ describe('buildBreadcrumbs ids', () => {
         (crumb) => crumb.label,
       ),
     ).toEqual(['Dashboard', 'Task Manager', 'Details']);
+  });
+
+  it('labels field officer monitor ids as Officer, or the provided name', () => {
+    const officerId = 'OjVmKeC9BWLnxpWIPcSAm6Qy9YFRZ5Tw';
+    expect(
+      buildBreadcrumbs(`/field_officer_monitor/${officerId}/overview`).map((crumb) => crumb.label),
+    ).toEqual(['Dashboard', 'Field Officer Monitor', 'Officer', 'Overview']);
+
+    expect(
+      buildBreadcrumbs(`/field_officer_monitor/${officerId}/overview`, {
+        segmentLabels: { [officerId]: 'Rahul Sharma' },
+      }).map((crumb) => crumb.label),
+    ).toEqual(['Dashboard', 'Field Officer Monitor', 'Rahul Sharma', 'Overview']);
+  });
+});
+
+describe('fieldOfficerMonitorOfficerId', () => {
+  it('returns the officer id from monitor detail paths', () => {
+    expect(fieldOfficerMonitorOfficerId('/field_officer_monitor')).toBeNull();
+    expect(
+      fieldOfficerMonitorOfficerId(
+        '/field_officer_monitor/OjVmKeC9BWLnxpWIPcSAm6Qy9YFRZ5Tw/overview',
+      ),
+    ).toBe('OjVmKeC9BWLnxpWIPcSAm6Qy9YFRZ5Tw');
   });
 });

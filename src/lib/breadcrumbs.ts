@@ -31,6 +31,14 @@ const SEGMENT_LABELS: Record<string, string> = {
   cf_report: 'CF Report',
   'task-manager': 'Task Manager',
   task_manager: 'Task Manager',
+  'field-officer-monitor': 'Field Officer Monitor',
+  field_officer_monitor: 'Field Officer Monitor',
+  'field-officer-attendance': 'Field Officer Attendance',
+  field_officer_attendance: 'Field Officer Attendance',
+  overview: 'Overview',
+  attendance: 'Attendance',
+  activity: 'Activity',
+  tasks: 'Tasks',
   'seed-and-fields': 'Seed & Fields',
   families: 'Families',
   'transfer-stock': 'Transfer Stock',
@@ -41,10 +49,31 @@ const NON_NAVIGABLE_SEGMENTS = new Set(['officers']);
 
 const ID_SEGMENT = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)$/i;
 
-function formatSegmentLabel(segment: string, previous?: string): string {
+const FIELD_OFFICER_MONITOR_SEGMENTS = new Set(['field_officer_monitor', 'field-officer-monitor']);
+
+export type BreadcrumbOptions = {
+  /** Map path segment values (e.g. officer ids) to display labels. */
+  segmentLabels?: Record<string, string>;
+};
+
+function formatSegmentLabel(
+  segment: string,
+  previous: string | undefined,
+  options?: BreadcrumbOptions,
+): string {
   const decoded = decodeURIComponent(segment);
+
+  if (previous && FIELD_OFFICER_MONITOR_SEGMENTS.has(previous)) {
+    return options?.segmentLabels?.[decoded] ?? 'Officer';
+  }
+
+  if (options?.segmentLabels?.[decoded]) {
+    return options.segmentLabels[decoded];
+  }
+
   if (ID_SEGMENT.test(decoded)) {
-    return previous === 'farmers' || previous === 'families' ? 'Profile' : 'Details';
+    if (previous === 'farmers' || previous === 'families') return 'Profile';
+    return 'Details';
   }
   const key = decoded.toLowerCase();
   if (key in SEGMENT_LABELS) {
@@ -64,7 +93,10 @@ const DASHBOARD_CRUMB: BreadcrumbSegment = {
   isCurrent: false,
 };
 
-export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
+export function buildBreadcrumbs(
+  pathname: string,
+  options?: BreadcrumbOptions,
+): BreadcrumbSegment[] {
   const segments = pathname.split('/').filter(Boolean);
 
   if (segments.length === 0 || (segments.length === 1 && segments[0] === 'dashboard')) {
@@ -73,7 +105,7 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
 
   const crumbs = segments
     .map((segment, index) => ({
-      label: formatSegmentLabel(segment, segments[index - 1]),
+      label: formatSegmentLabel(segment, segments[index - 1], options),
       href: `/${segments.slice(0, index + 1).join('/')}`,
       isCurrent: index === segments.length - 1,
       segment,
@@ -87,4 +119,16 @@ export function buildBreadcrumbs(pathname: string): BreadcrumbSegment[] {
   }
 
   return [DASHBOARD_CRUMB, ...crumbs];
+}
+
+/** Officer id from `/field_officer_monitor/:officerId/...`, or null on the roster. */
+export function fieldOfficerMonitorOfficerId(pathname: string): string | null {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments[0] !== 'field_officer_monitor' && segments[0] !== 'field-officer-monitor') {
+    return null;
+  }
+  const candidate = segments[1];
+  if (!candidate) return null;
+  if (candidate in SEGMENT_LABELS) return null;
+  return decodeURIComponent(candidate);
 }

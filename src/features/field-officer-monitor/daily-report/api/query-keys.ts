@@ -1,4 +1,4 @@
-import type { DailyReportParams } from '@/features/field-operations/field-officer-daily-report/types';
+import type { DailyReportParams } from '@/features/field-officer-monitor/daily-report/types';
 
 export const dailyReportKeys = {
   all: ['field-operations', 'field-officer-daily-report'] as const,

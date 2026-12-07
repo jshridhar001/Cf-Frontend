@@ -29,7 +29,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useLogout } from '@/features/auth/api/use-logout';
 import { useMe } from '@/features/auth/api/use-me';
 import { isFieldOfficerRole } from '@/features/auth/lib/authorization';
-import { buildBreadcrumbs } from '@/lib/breadcrumbs';
+import { useMonitorOfficer } from '@/features/field-officer-monitor/api/use-monitor-officer';
+import { buildBreadcrumbs, fieldOfficerMonitorOfficerId } from '@/lib/breadcrumbs';
 import { env } from '@/lib/env';
 import { cn } from '@/lib/utils';
 
@@ -129,7 +130,19 @@ export function AppTopbar() {
   const hideBreadcrumbs = isFieldOfficerRole(user?.role);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const breadcrumbs = hideBreadcrumbs ? [] : buildBreadcrumbs(pathname);
+  const monitorOfficerId = fieldOfficerMonitorOfficerId(pathname);
+  const { data: monitorOfficer } = useMonitorOfficer(
+    monitorOfficerId ?? '',
+    Boolean(monitorOfficerId) && !hideBreadcrumbs,
+  );
+  const breadcrumbs = hideBreadcrumbs
+    ? []
+    : buildBreadcrumbs(
+        pathname,
+        monitorOfficerId && monitorOfficer?.name
+          ? { segmentLabels: { [monitorOfficerId]: monitorOfficer.name } }
+          : undefined,
+      );
 
   return (
     <header className={cn('flex h-14 shrink-0 items-center border-b bg-background px-4')}>
