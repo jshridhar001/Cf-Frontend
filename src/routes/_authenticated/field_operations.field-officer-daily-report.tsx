@@ -37,7 +37,13 @@ export const Route = createFileRoute('/_authenticated/field_operations/field-off
       }
 
       throw redirect({
-        to: '/field_officer_monitor',
+        to: '/field_activity_daily_report',
+        search: {
+          startDate: search.startDate,
+          endDate: search.endDate,
+          allTime: search.allTime,
+          dateBasis: search.dateBasis,
+        },
       });
     },
   },

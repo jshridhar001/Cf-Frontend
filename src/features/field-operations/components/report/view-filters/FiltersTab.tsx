@@ -1,5 +1,6 @@
 import type { ColumnFiltersState } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
+import { ReportDateRangeFilter } from '@/components/report/ReportDateRangeFilter';
 import {
   Accordion,
   AccordionContent,
@@ -18,6 +19,8 @@ import {
 } from '@/features/field-operations/components/report/view-filters/helpers';
 import type { ActivityReportColumnMeta } from '@/features/field-operations/lib/report/report-table-features';
 import { getFilterValueKey } from '@/features/field-operations/lib/report/report-table-features';
+import type { ReportDateRangeFilter as ReportDateRangeFilterValue } from '@/lib/report-date-range';
+import type { ReportDateRangeTableMeta } from '@/lib/report-date-range-meta';
 
 type FacetOption = {
   key: string;
@@ -155,15 +158,34 @@ export function FiltersTab({
   table,
   columnFilters,
   onColumnFiltersChange,
+  dateRangeFilter,
+  onDateRangeFilterChange,
+  dateRangeMeta,
 }: {
   table: AnyActivityReportTable;
   columnFilters: ColumnFiltersState;
   onColumnFiltersChange: (next: ColumnFiltersState) => void;
+  dateRangeFilter: ReportDateRangeFilterValue;
+  onDateRangeFilterChange: (next: ReportDateRangeFilterValue) => void;
+  dateRangeMeta?: ReportDateRangeTableMeta;
 }) {
   const columns = table.getAllLeafColumns().filter((column) => column.getCanFilter());
 
   return (
-    <Accordion className="rounded-2xl" type="single" collapsible>
+    <div className="flex flex-col gap-4">
+      {dateRangeMeta ? (
+        <div className="rounded-2xl border px-4 py-3">
+          <p className="mb-3 text-sm font-medium">Date range</p>
+          <ReportDateRangeFilter
+            value={dateRangeFilter}
+            onChange={onDateRangeFilterChange}
+            basisOptions={dateRangeMeta.dateBasisOptions}
+            showBasisSelect={dateRangeMeta.showBasisSelect}
+            idPrefix="field-operations-report-date"
+          />
+        </div>
+      ) : null}
+      <Accordion className="rounded-2xl" type="single" collapsible>
       {columns.map((column) => {
         const selected = getSelectedFilterKeys(columnFilters, column.id);
         return (
@@ -187,5 +209,6 @@ export function FiltersTab({
         );
       })}
     </Accordion>
+    </div>
   );
 }

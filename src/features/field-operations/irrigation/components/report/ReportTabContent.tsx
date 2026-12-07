@@ -27,8 +27,14 @@ import { formatActivityReportDate } from '@/features/field-operations/lib/report
 import { irrigationReportColumnPreferences } from '@/features/field-operations/irrigation/lib/report-column-preferences';
 import type { Irrigation } from '@/features/field-operations/irrigation/types';
 import { getApiErrorMessage } from '@/lib/api-client';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'irrigation', plural: 'irrigations' } as const;
+
+const IRRIGATION_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Irrigation Report',
@@ -46,15 +52,26 @@ const EXCEL_CONFIG = {
     cycle: 10,
     startDate: 14,
     endDate: 14,
+    createdBy: 20,
+    createdAt: 22,
   },
 };
 
 function ReportReady({ irrigations }: { irrigations: Irrigation[] }) {
   const columns = useMemo(() => createIrrigationReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: Irrigation) => row.createdAt,
+      activityDate: (row: Irrigation) => row.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: irrigations,
     columns,
     preferences: irrigationReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: IRRIGATION_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

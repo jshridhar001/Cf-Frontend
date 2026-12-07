@@ -11,6 +11,7 @@ import {
   numberValue,
 } from '@/features/field-operations/lib/report/report-aggregates';
 import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import type { Rouging } from '@/features/field-operations/rouging/types';
 import { formatUpTo2Decimals } from '@/lib/format-number';
 
@@ -136,6 +137,26 @@ export function createRougingReportColumns() {
       aggregatedCell: ({ getValue }) => (
         <span className="font-semibold tabular-nums">
           {formatAggregatedNumber(getValue(), formatReportDecimal)}
+        </span>
+      ),
+    }),
+    columnHelper.accessor((row) => row.createdBy.name, {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+    }),
+    columnHelper.accessor('createdAt', {
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.createdAt) ?? emptyValue()}
         </span>
       ),
     }),

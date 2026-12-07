@@ -6,6 +6,7 @@ import {
 } from '@/features/field-operations/components/report/report-entity-links';
 import type { FieldVisit } from '@/features/field-operations/field-visit/types';
 import { ActivityReportDateCell } from '@/features/field-operations/components/report/activity-report-date-cell';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
 
 const columnHelper = createColumnHelper<ActivityReportTableFeatures, FieldVisit>();
@@ -107,6 +108,26 @@ export function createFieldVisitReportColumns() {
           title={row.original.observations}
         >
           {row.original.observations || emptyValue()}
+        </span>
+      ),
+    }),
+    columnHelper.accessor((row) => row.createdBy.name, {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+    }),
+    columnHelper.accessor('createdAt', {
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.createdAt) ?? emptyValue()}
         </span>
       ),
     }),

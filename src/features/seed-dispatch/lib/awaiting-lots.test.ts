@@ -22,6 +22,7 @@ function requisition(
     approvedAt: null,
     rejectedAt: null,
     createdAt: '2026-01-15T00:00:00.000Z',
+    createdBy: null,
     ...overrides,
   };
 }
@@ -67,7 +68,7 @@ function dispatch(overrides: Partial<SeedDispatch> & { id: string }): SeedDispat
     tareWeight: null,
     netWeight: null,
     remarks: null,
-    createdById: null,
+    createdBy: null,
     createdAt: '2026-02-01T00:00:00.000Z',
     updatedAt: '2026-02-01T00:00:00.000Z',
     dispatchRequisitions: [],

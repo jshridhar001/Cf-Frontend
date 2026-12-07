@@ -23,6 +23,13 @@ import { ColumnsTab } from '@/features/seed-requisition/components/report/view-f
 import { FiltersTab } from '@/features/seed-requisition/components/report/view-filters/FiltersTab';
 import { OrganizeTab } from '@/features/seed-requisition/components/report/view-filters/OrganizeTab';
 import { getColumnPreferences } from '@/features/seed-requisition/lib/report-column-preferences';
+import {
+  DEFAULT_REPORT_DATE_RANGE,
+  isReportDateRangeActive,
+  isReportDateRangeDefault,
+  type ReportDateRangeFilter,
+} from '@/lib/report-date-range';
+import { getReportDateRangeMeta } from '@/lib/report-date-range-meta';
 
 function isDefaultDraft({
   columnFilters,
@@ -30,24 +37,28 @@ function isDefaultDraft({
   columnOrder,
   grouping,
   sorting,
+  dateRangeFilter,
 }: {
   columnFilters: ColumnFiltersState;
   columnVisibility: ColumnVisibilityState;
   columnOrder: ColumnOrderState;
   grouping: GroupingState;
   sorting: SortingState;
+  dateRangeFilter: ReportDateRangeFilter;
 }) {
   const stored = getColumnPreferences();
   return (
     columnFilters.length === 0 &&
     grouping.length === 0 &&
     sorting.length === 0 &&
+    isReportDateRangeDefault(dateRangeFilter) &&
     JSON.stringify(columnVisibility) === JSON.stringify(stored.columnVisibility) &&
     JSON.stringify(columnOrder) === JSON.stringify(stored.columnOrder)
   );
 }
 
 export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable }) {
+  const dateRangeMeta = getReportDateRangeMeta(table.options.meta);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('filters');
   const [filtersSessionKey, setFiltersSessionKey] = useState(0);
@@ -56,8 +67,12 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
   const [draftColumnOrder, setDraftColumnOrder] = useState<ColumnOrderState>([]);
   const [draftGrouping, setDraftGrouping] = useState<GroupingState>([]);
   const [draftSorting, setDraftSorting] = useState<SortingState>([]);
+  const [draftDateRangeFilter, setDraftDateRangeFilter] =
+    useState<ReportDateRangeFilter>(DEFAULT_REPORT_DATE_RANGE);
 
-  const filterCount = table.state.columnFilters.length;
+  const filterCount =
+    table.state.columnFilters.length +
+    (dateRangeMeta && isReportDateRangeActive(dateRangeMeta.dateRangeFilter) ? 1 : 0);
   const hiddenCount = Object.values(table.state.columnVisibility).filter(
     (visible) => visible === false,
   ).length;
@@ -73,8 +88,16 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
         columnOrder: draftColumnOrder,
         grouping: draftGrouping,
         sorting: draftSorting,
+        dateRangeFilter: draftDateRangeFilter,
       }),
-    [draftColumnFilters, draftColumnVisibility, draftColumnOrder, draftGrouping, draftSorting],
+    [
+      draftColumnFilters,
+      draftColumnVisibility,
+      draftColumnOrder,
+      draftGrouping,
+      draftSorting,
+      draftDateRangeFilter,
+    ],
   );
 
   const copyFromTable = () => {
@@ -84,6 +107,7 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
     setDraftColumnOrder(state.columnOrder);
     setDraftGrouping(state.grouping);
     setDraftSorting(state.sorting);
+    setDraftDateRangeFilter(dateRangeMeta?.dateRangeFilter ?? DEFAULT_REPORT_DATE_RANGE);
     setFiltersSessionKey((key) => key + 1);
   };
 
@@ -93,6 +117,7 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
     columnOrder: ColumnOrderState;
     grouping: GroupingState;
     sorting: SortingState;
+    dateRangeFilter: ReportDateRangeFilter;
   }) => {
     table.setColumnFilters(next.columnFilters);
     table.setColumnVisibility(next.columnVisibility);
@@ -100,6 +125,7 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
     table.setGrouping(next.grouping);
     table.setSorting(next.sorting);
     table.setExpanded(next.grouping.length > 0 ? true : {});
+    dateRangeMeta?.setDateRangeFilter(next.dateRangeFilter);
   };
 
   return (
@@ -170,6 +196,9 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
                 table={table}
                 columnFilters={draftColumnFilters}
                 onColumnFiltersChange={setDraftColumnFilters}
+                dateRangeFilter={draftDateRangeFilter}
+                onDateRangeFilterChange={setDraftDateRangeFilter}
+                dateRangeMeta={dateRangeMeta}
               />
             </TabsContent>
             <TabsContent value="organize">
@@ -207,12 +236,14 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
                 columnOrder: stored.columnOrder,
                 grouping: [] as GroupingState,
                 sorting: [] as SortingState,
+                dateRangeFilter: DEFAULT_REPORT_DATE_RANGE,
               };
               setDraftColumnFilters(next.columnFilters);
               setDraftColumnVisibility(next.columnVisibility);
               setDraftColumnOrder(next.columnOrder);
               setDraftGrouping(next.grouping);
               setDraftSorting(next.sorting);
+              setDraftDateRangeFilter(next.dateRangeFilter);
               setFiltersSessionKey((key) => key + 1);
               applyDraft(next);
             }}
@@ -229,6 +260,7 @@ export function ViewFiltersSheet({ table }: { table: SeedRequisitionReportTable 
                 columnOrder: draftColumnOrder,
                 grouping: draftGrouping,
                 sorting: draftSorting,
+                dateRangeFilter: draftDateRangeFilter,
               });
               setOpen(false);
             }}

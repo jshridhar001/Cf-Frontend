@@ -33,8 +33,14 @@ import { rougingReportColumnPreferences } from '@/features/field-operations/roug
 import type { Rouging } from '@/features/field-operations/rouging/types';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { formatUpTo2Decimals } from '@/lib/format-number';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'rouging', plural: 'rougings' } as const;
+
+const ROUGING_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Rouging Report',
@@ -54,6 +60,8 @@ const EXCEL_CONFIG = {
     endDate: 14,
     virus: 16,
     offVariety: 16,
+    createdBy: 20,
+    createdAt: 22,
   },
   sumValue: (columnId: string, leaves: unknown[]) => {
     const rows = leaves as Rouging[];
@@ -69,10 +77,19 @@ const EXCEL_CONFIG = {
 
 function ReportReady({ rougings }: { rougings: Rouging[] }) {
   const columns = useMemo(() => createRougingReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: Rouging) => row.createdAt,
+      activityDate: (row: Rouging) => row.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: rougings,
     columns,
     preferences: rougingReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: ROUGING_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

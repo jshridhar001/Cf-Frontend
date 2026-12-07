@@ -27,8 +27,14 @@ import { formatActivityReportDate } from '@/features/field-operations/lib/report
 import { fieldVisitReportColumnPreferences } from '@/features/field-operations/field-visit/lib/report-column-preferences';
 import type { FieldVisit } from '@/features/field-operations/field-visit/types';
 import { getApiErrorMessage } from '@/lib/api-client';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'visit', plural: 'visits' } as const;
+
+const FIELD_VISIT_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Field Visit Report',
@@ -46,15 +52,26 @@ const EXCEL_CONFIG = {
     startDate: 14,
     endDate: 14,
     observations: 36,
+    createdBy: 20,
+    createdAt: 22,
   },
 };
 
 function ReportReady({ visits }: { visits: FieldVisit[] }) {
   const columns = useMemo(() => createFieldVisitReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: FieldVisit) => row.createdAt,
+      activityDate: (row: FieldVisit) => row.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: visits,
     columns,
     preferences: fieldVisitReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: FIELD_VISIT_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

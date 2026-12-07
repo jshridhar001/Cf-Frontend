@@ -8,7 +8,6 @@ import { formatAttendanceDate } from '@/features/field-officer-attendance/lib/fo
 import { useMonitorOfficerSummary } from '@/features/field-officer-monitor/api/use-officer-summary';
 import { MonitorKpiStrip } from '@/features/field-officer-monitor/components/monitor-kpi-strip';
 import { useDailyReport } from '@/features/field-officer-monitor/daily-report/api/use-daily-report';
-import { DailyReportEntries } from '@/features/field-officer-monitor/daily-report/components/daily-report-entries';
 import {
   COUNT_COLUMNS,
   DEFAULT_TIMEZONE,
@@ -68,8 +67,6 @@ export function OverviewTab({ officerId }: { officerId: string }) {
   const lastAttendance = [...(attendanceQuery.data ?? [])].sort((a, b) =>
     b.attendanceDate.localeCompare(a.attendanceDate),
   )[0];
-  const recentRows = (activityQuery.data?.rows ?? []).slice(0, 3);
-  const recentEntries = recentRows.flatMap((row) => row.entries).slice(0, 6);
 
   const loading =
     summaryQuery.isPending ||
@@ -82,7 +79,6 @@ export function OverviewTab({ officerId }: { officerId: string }) {
       <div className="flex flex-col gap-4">
         <Skeleton className="h-28 w-full" />
         <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-48 w-full" />
       </div>
     );
   }
@@ -160,27 +156,6 @@ export function OverviewTab({ officerId }: { officerId: string }) {
           </PageCardContent>
         </PageCard>
       </div>
-
-      <PageCard>
-        <PageCardHeader>
-          <CardTitle>Recent activity</CardTitle>
-          <CardDescription>Latest field entries for this officer.</CardDescription>
-        </PageCardHeader>
-        <PageCardContent>
-          {recentEntries.length > 0 ? (
-            <DailyReportEntries entries={recentEntries} timezone={DEFAULT_TIMEZONE} />
-          ) : (
-            <p className="text-sm text-muted-foreground">No recent entries.</p>
-          )}
-          <Link
-            to="/field_officer_monitor/$officerId/activity"
-            params={{ officerId }}
-            className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
-          >
-            Open full activity
-          </Link>
-        </PageCardContent>
-      </PageCard>
     </div>
   );
 }

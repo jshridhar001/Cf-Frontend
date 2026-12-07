@@ -43,8 +43,14 @@ import {
 import type { StripTestTableRow, StripTestType } from '@/features/field-operations/strip-test/types';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { formatUpTo2Decimals } from '@/lib/format-number';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'strip', plural: 'strips' } as const;
+
+const STRIP_TEST_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 function excelConfigFor(type: StripTestType) {
   const isPre = type === 'PRE_DEHAULMING';
@@ -70,6 +76,8 @@ function excelConfigFor(type: StripTestType) {
       plants: 10,
       stems: 10,
       tubers: 36,
+      createdBy: 20,
+      createdAt: 22,
     },
     sumValue: (columnId: string, leaves: unknown[]) => {
       const rows = leaves as StripTestTableRow[];
@@ -97,10 +105,19 @@ function ReportReady({
 }) {
   const preferences = preferencesFor(type);
   const columns = useMemo(() => createStripTestReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: StripTestTableRow) => row.strip.createdAt,
+      activityDate: (row: StripTestTableRow) => row.strip.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: rows,
     columns,
     preferences,
+    dateAccessors,
+    dateBasisOptions: STRIP_TEST_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

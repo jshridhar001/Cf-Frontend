@@ -14,7 +14,7 @@ import { FarmerDetailsCard } from '@/features/farmer-profile/components/farmer-d
 import { FarmerProfileTabs } from '@/features/farmer-profile/components/farmer-profile-tabs';
 import { toFarmerProfileView } from '@/features/farmer-profile/lib/to-profile-view';
 import { pivotFarmerStock } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
-import { useFarmerStock } from '@/legacy/features/transfer-stock/create/api/use-farmer-stock';
+import { useFarmerStock } from '@/features/transfer-stock/api/use-farmer-stock';
 import { getApiErrorMessage, getHttpStatusFromError } from '@/lib/api-client';
 
 function FarmerProfileSkeleton() {

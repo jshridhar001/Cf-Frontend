@@ -12,7 +12,9 @@ export function FieldsPage() {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4 sm:gap-6">
-      <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight sm:text-3xl">Fields List</h1>
+      <h1 className="scroll-m-20 text-2xl font-semibold tracking-tight sm:text-3xl">
+        Fields Registered
+      </h1>
 
       <PageCard className="min-w-0">
         <PageCardHeader>

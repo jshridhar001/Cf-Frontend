@@ -9,23 +9,14 @@ import {
   formatAttendanceDate,
   formatAttendanceTime,
 } from '@/features/field-officer-attendance/lib/format-attendance';
-import { useDailyReport } from '@/features/field-officer-monitor/daily-report/api/use-daily-report';
-import { DailyReportEntries } from '@/features/field-officer-monitor/daily-report/components/daily-report-entries';
-import {
-  COUNT_COLUMNS,
-  DEFAULT_TIMEZONE,
-} from '@/features/field-officer-monitor/daily-report/lib/format-daily-report';
-import {
-  type AttendanceDaySummary,
-  mergeAttendanceWithActivity,
-} from '@/features/field-officer-monitor/lib/day-summary';
+import type { FieldOfficerAttendance } from '@/features/field-officer-attendance/types';
 import { formatCount } from '@/features/field-officer-monitor/lib/format';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
-function DayCard({ day }: { day: AttendanceDaySummary }) {
+function AttendanceCard({ attendance }: { attendance: FieldOfficerAttendance }) {
   const [open, setOpen] = useState(false);
-  const hasDetail = Boolean(day.attendance) || day.entries.length > 0;
+  const hasDetail = Boolean(attendance.remarks?.trim());
 
   return (
     <div className="rounded-2xl border bg-card">
@@ -38,40 +29,27 @@ function DayCard({ day }: { day: AttendanceDaySummary }) {
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium">{formatAttendanceDate(day.date) ?? day.date}</p>
-            {day.attendance ? (
-              <Badge variant="secondary">Present</Badge>
-            ) : (
-              <Badge variant="outline">No attendance</Badge>
-            )}
-            {day.counts.total > 0 ? (
-              <Badge variant="outline">{formatCount(day.counts.total)} entries</Badge>
-            ) : null}
+            <p className="font-medium">
+              {formatAttendanceDate(attendance.attendanceDate) ?? attendance.attendanceDate}
+            </p>
+            <Badge variant="secondary">Present</Badge>
           </div>
 
-          {day.attendance ? (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {formatAttendanceTime(attendance.startTime)} –{' '}
+            {formatAttendanceTime(attendance.endTime)}
+            {attendance.kmsTravelled?.trim() ? ` · ${attendance.kmsTravelled.trim()} km` : ''}
+            {attendance.fields.length > 0
+              ? ` · ${attendance.fields.map((field) => field.name).join(', ')}`
+              : ''}
+          </p>
+          {(attendance.startingLocation?.trim() || attendance.endingLocation?.trim()) && (
             <p className="mt-1 text-sm text-muted-foreground">
-              {formatAttendanceTime(day.attendance.startTime)} –{' '}
-              {formatAttendanceTime(day.attendance.endTime)}
-              {day.attendance.fields.length > 0
-                ? ` · ${day.attendance.fields.map((field) => field.name).join(', ')}`
-                : ''}
-            </p>
-          ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Activity recorded without an attendance log.
+              {[attendance.startingLocation?.trim(), attendance.endingLocation?.trim()]
+                .filter(Boolean)
+                .join(' → ')}
             </p>
           )}
-
-          {day.counts.total > 0 ? (
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              {COUNT_COLUMNS.filter((column) => day.counts[column.key] > 0).map((column) => (
-                <span key={column.key}>
-                  {column.label}: {day.counts[column.key]}
-                </span>
-              ))}
-            </div>
-          ) : null}
         </div>
 
         {hasDetail ? (
@@ -84,15 +62,12 @@ function DayCard({ day }: { day: AttendanceDaySummary }) {
         ) : null}
       </button>
 
-      {open ? (
+      {open && attendance.remarks?.trim() ? (
         <div className="border-t px-4 py-3">
-          {day.attendance?.remarks ? (
-            <p className="mb-3 text-sm">
-              <span className="text-muted-foreground">Remarks: </span>
-              {day.attendance.remarks}
-            </p>
-          ) : null}
-          <DailyReportEntries entries={day.entries} timezone={DEFAULT_TIMEZONE} />
+          <p className="text-sm">
+            <span className="text-muted-foreground">Remarks: </span>
+            {attendance.remarks}
+          </p>
         </div>
       ) : null}
     </div>
@@ -101,77 +76,52 @@ function DayCard({ day }: { day: AttendanceDaySummary }) {
 
 export function AttendanceTab({ officerId }: { officerId: string }) {
   const attendanceQuery = useAttendances({ officerId });
-  const activityQuery = useDailyReport({
-    officerId,
-    dateBasis: 'createdAt',
-    timezone: DEFAULT_TIMEZONE,
-  });
 
-  const days = useMemo(
-    () => mergeAttendanceWithActivity(attendanceQuery.data ?? [], activityQuery.data?.rows ?? []),
-    [attendanceQuery.data, activityQuery.data?.rows],
+  const attendances = useMemo(
+    () =>
+      [...(attendanceQuery.data ?? [])].sort((a, b) =>
+        b.attendanceDate.localeCompare(a.attendanceDate),
+      ),
+    [attendanceQuery.data],
   );
 
-  const presentDays = days.filter((day) => day.attendance).length;
-  const entryDays = days.filter((day) => day.counts.total > 0).length;
-  const totalEntries = days.reduce((sum, day) => sum + day.counts.total, 0);
-
-  const pending =
-    (attendanceQuery.isPending && attendanceQuery.data === undefined) ||
-    (activityQuery.isPending && activityQuery.data === undefined);
-
-  const error = attendanceQuery.error ?? activityQuery.error;
+  const pending = attendanceQuery.isPending && attendanceQuery.data === undefined;
+  const error = attendanceQuery.error;
 
   return (
     <PageCard>
       <PageCardHeader>
-        <CardTitle>Attendance & daily summary</CardTitle>
+        <CardTitle>Attendance</CardTitle>
         <CardDescription className="hidden sm:block">
-          Each day shows logged attendance together with the field entries made that day.
+          Logged attendance days for this officer.
         </CardDescription>
       </PageCardHeader>
       <PageCardContent className="flex flex-col gap-4">
         {!pending && !error ? (
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-xl border px-3 py-2">
-              <p className="text-xs text-muted-foreground">Days present</p>
-              <p className="font-heading text-xl font-semibold tabular-nums">
-                {formatCount(presentDays)}
-              </p>
-            </div>
-            <div className="rounded-xl border px-3 py-2">
-              <p className="text-xs text-muted-foreground">Days with entries</p>
-              <p className="font-heading text-xl font-semibold tabular-nums">
-                {formatCount(entryDays)}
-              </p>
-            </div>
-            <div className="rounded-xl border px-3 py-2">
-              <p className="text-xs text-muted-foreground">Total entries</p>
-              <p className="font-heading text-xl font-semibold tabular-nums">
-                {formatCount(totalEntries)}
-              </p>
-            </div>
+          <div className="max-w-xs rounded-xl border px-3 py-2">
+            <p className="text-xs text-muted-foreground">Days present</p>
+            <p className="font-heading text-xl font-semibold tabular-nums">
+              {formatCount(attendances.length)}
+            </p>
           </div>
         ) : null}
 
         {pending ? <DataTableSkeleton /> : null}
 
-        {error && days.length === 0 ? (
+        {error && attendances.length === 0 ? (
           <p role="alert" className="text-sm text-destructive">
             {getApiErrorMessage(error, 'Could not load attendance.')}
           </p>
         ) : null}
 
-        {!pending && days.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No attendance or activity recorded for this officer yet.
-          </p>
+        {!pending && attendances.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No attendance logged for this officer yet.</p>
         ) : null}
 
-        {!pending && days.length > 0 ? (
+        {!pending && attendances.length > 0 ? (
           <div className="flex flex-col gap-3">
-            {days.map((day) => (
-              <DayCard key={day.date} day={day} />
+            {attendances.map((attendance) => (
+              <AttendanceCard key={attendance.id} attendance={attendance} />
             ))}
           </div>
         ) : null}

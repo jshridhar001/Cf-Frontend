@@ -84,7 +84,9 @@ export type CreatedSeedDispatch = {
   tareWeight: string | number | null;
   netWeight: string | number | null;
   remarks: string | null;
-  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: { id: string; name: string; email: string } | null;
   dispatchRequisitions: CreatedSeedDispatchRequisition[];
 };
 

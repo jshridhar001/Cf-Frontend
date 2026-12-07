@@ -352,6 +352,15 @@ export function createSeedDispatchReportColumns() {
       meta: { filterLabel: 'system_entry_date', spanLevel: 'dispatch' },
       cell: ({ row }) => dateCell(row.original.dispatch.createdAt),
     }),
+    columnHelper.accessor((row) => row.dispatch.createdBy?.name ?? '', {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by', spanLevel: 'dispatch' },
+      cell: ({ row }) => row.original.dispatch.createdBy?.name ?? emptyValue(),
+    }),
     columnHelper.accessor((row) => row.dispatch.id, {
       id: '_dispatchId',
       header: '_dispatchId',

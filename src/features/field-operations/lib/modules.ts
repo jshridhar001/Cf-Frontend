@@ -42,26 +42,27 @@ export type FieldOperationSection = {
 export const FIELD_OPERATION_SECTIONS: readonly FieldOperationSection[] = [
   {
     id: 'fields',
-    heading: 'Fields List',
-    description: 'Review every field, its farmer, assigned officer, and recorded activity.',
+    heading: 'Fields Registered',
+    description: 'See which grower fields are registered, who owns them, and which officer covers them.',
   },
   {
     id: 'plantation',
     heading: 'Plantation operations',
-    description: 'Record planting, irrigation, crop care, and harvest on grower fields.',
+    description:
+      'Track in-season work on each field: planting, irrigation, rouging, strip tests, and dehaulming.',
   },
   {
     id: 'field-officer',
     heading: 'Field officers',
-    description: 'Record field visits and manage field tasks assigned to officers.',
+    description: 'Follow officer field visits and the tasks assigned to them during the season.',
   },
 ];
 
 export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'fields',
-    title: 'Fields',
-    description: 'Every field with its farmer, assigned officer, and activity records.',
+    title: 'Fields Registered',
+    description: 'Browse registered fields with farmer, officer, and season activity in one place.',
     icon: LandPlot,
     group: 'fields',
     to: '/field_operations/fields',
@@ -69,7 +70,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'plantation',
     title: 'Plantation',
-    description: 'Record planting dates, varieties, and acreage across grower fields.',
+    description: 'Log planting date, variety, and acreage for each contracted field.',
     icon: Sprout,
     group: 'plantation',
     to: '/field_operations/plantation',
@@ -77,7 +78,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'irrigation',
     title: 'Irrigation',
-    description: 'Log irrigation rounds and water applications on contracted fields.',
+    description: 'Record irrigation rounds and water applications on each field.',
     icon: Droplet,
     group: 'plantation',
     to: '/field_operations/irrigation',
@@ -85,7 +86,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'rouging',
     title: 'Rouging',
-    description: 'Track rouging rounds and off-types removed from the crop.',
+    description: 'Log rouging rounds and off-type plants removed from the crop.',
     icon: Leaf,
     group: 'plantation',
     to: '/field_operations/rouging',
@@ -93,7 +94,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'strip-test-pre-dehaulming',
     title: 'Strip test pre-dehaulming',
-    description: 'Capture pre-dehaulming strip tests and tuber checks.',
+    description: 'Record strip-test results and tuber checks before dehaulming.',
     icon: Ruler,
     group: 'plantation',
     to: '/field_operations/strip-test-pre-dehaulming',
@@ -101,7 +102,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'strip-test-post-dehaulming',
     title: 'Strip test post-dehaulming',
-    description: 'Capture post-dehaulming strip tests and tuber checks.',
+    description: 'Record strip-test results and tuber checks after dehaulming.',
     icon: Ruler,
     group: 'plantation',
     to: '/field_operations/strip-test-post-dehaulming',
@@ -109,7 +110,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'dehaulming',
     title: 'Dehaulming',
-    description: 'Record dehaulming dates and haulm removal on each field.',
+    description: 'Capture dehaulming dates and haulm removal for each field.',
     icon: Scissors,
     group: 'plantation',
     to: '/field_operations/dehaulming',
@@ -117,14 +118,14 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'harvest',
     title: 'Harvest',
-    description: 'Record harvest dates, quantities, and field yield.',
+    description: 'Record harvest dates, bag quantities, and field yield.',
     icon: Wheat,
     group: 'plantation',
   },
   {
     id: 'field-visits-report',
     title: 'Regular field visit report',
-    description: 'Review field visit records, notes, and inspection history.',
+    description: 'Review officer visit notes, findings, and inspection history by field.',
     icon: ClipboardList,
     group: 'field-officer',
     to: '/field_operations/field-visit',
@@ -132,7 +133,7 @@ export const FIELD_OPERATION_CARDS: readonly FieldOperationCard[] = [
   {
     id: 'field-officer-tasks-report',
     title: 'Field officer tasks report',
-    description: 'Review tasks assigned to field officers and their completion.',
+    description: 'See assigned officer tasks, due work, and completion status.',
     icon: ListTodo,
     group: 'field-officer',
     to: '/field_operations/field-tasks',

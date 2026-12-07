@@ -27,8 +27,14 @@ import { formatActivityReportDate } from '@/features/field-operations/lib/report
 import { dehaulmingReportColumnPreferences } from '@/features/field-operations/dehaulming/lib/report-column-preferences';
 import type { Dehaulming } from '@/features/field-operations/dehaulming/types';
 import { getApiErrorMessage } from '@/lib/api-client';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'dehaulming', plural: 'dehaulmings' } as const;
+
+const DEHAULMING_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Dehaulming Report',
@@ -45,15 +51,26 @@ const EXCEL_CONFIG = {
     officer: 22,
     startDate: 14,
     endDate: 14,
+    createdBy: 20,
+    createdAt: 22,
   },
 };
 
 function ReportReady({ dehaulmings }: { dehaulmings: Dehaulming[] }) {
   const columns = useMemo(() => createDehaulmingReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: Dehaulming) => row.createdAt,
+      activityDate: (row: Dehaulming) => row.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: dehaulmings,
     columns,
     preferences: dehaulmingReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: DEHAULMING_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

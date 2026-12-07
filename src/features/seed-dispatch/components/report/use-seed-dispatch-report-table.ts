@@ -19,6 +19,18 @@ import {
   withHierarchySorting,
 } from '@/features/seed-dispatch/lib/report-hierarchy-sort';
 import { reportTableFeatures } from '@/features/seed-dispatch/lib/report-table-features';
+import type { ReportDateRangeTableMeta } from '@/lib/report-date-range-meta';
+import {
+  applyReportDateRange,
+  DEFAULT_REPORT_DATE_RANGE,
+  type ReportDateBasisOption,
+  type ReportDateRangeFilter,
+} from '@/lib/report-date-range';
+
+const SEED_DISPATCH_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Dispatch date' },
+];
 
 function withHiddenHierarchy(visibility: ColumnVisibilityState): ColumnVisibilityState {
   const next = { ...visibility };
@@ -41,6 +53,24 @@ export function useSeedDispatchReportTable(data: DispatchReportRow[]) {
   const [grouping, setGrouping] = useState<GroupingState>([]);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [globalFilter, setGlobalFilter] = useState('');
+  const [dateRangeFilter, setDateRangeFilter] =
+    useState<ReportDateRangeFilter>(DEFAULT_REPORT_DATE_RANGE);
+
+  const filteredData = useMemo(
+    () =>
+      applyReportDateRange(data, dateRangeFilter, {
+        createdAt: (row) => row.dispatch.createdAt,
+        activityDate: (row) => row.dispatch.dispatchDate,
+      }),
+    [data, dateRangeFilter],
+  );
+
+  const meta: ReportDateRangeTableMeta = {
+    dateRangeFilter,
+    setDateRangeFilter,
+    dateBasisOptions: SEED_DISPATCH_DATE_BASIS_OPTIONS,
+    showBasisSelect: true,
+  };
 
   const onSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSorting((prev) => withHierarchySorting(functionalUpdate(updater, prev)));
@@ -52,7 +82,7 @@ export function useSeedDispatchReportTable(data: DispatchReportRow[]) {
 
   return useTable({
     features: reportTableFeatures,
-    data,
+    data: filteredData,
     columns,
     getRowId: (row) => row.id,
     defaultColumn: {
@@ -69,6 +99,7 @@ export function useSeedDispatchReportTable(data: DispatchReportRow[]) {
     onGroupingChange: setGrouping,
     onExpandedChange: setExpanded,
     onGlobalFilterChange: setGlobalFilter as OnChangeFn<string>,
+    meta,
     state: {
       sorting,
       columnFilters,

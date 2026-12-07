@@ -47,6 +47,41 @@ export function createAttendanceColumns(showOfficer: boolean) {
       cell: ({ row }) => formatAttendanceTime(row.original.endTime),
       sortFn: 'alphanumeric',
     }),
+    columnHelper.accessor('startingLocation', {
+      header: 'Start loc.',
+      cell: ({ row }) => {
+        const location = row.original.startingLocation?.trim();
+        if (!location) {
+          return <span className="text-muted-foreground">—</span>;
+        }
+        return <span className="line-clamp-2 max-w-40 text-sm">{location}</span>;
+      },
+      filterFn: 'includesString',
+      sortFn: 'text',
+    }),
+    columnHelper.accessor('endingLocation', {
+      header: 'End loc.',
+      cell: ({ row }) => {
+        const location = row.original.endingLocation?.trim();
+        if (!location) {
+          return <span className="text-muted-foreground">—</span>;
+        }
+        return <span className="line-clamp-2 max-w-40 text-sm">{location}</span>;
+      },
+      filterFn: 'includesString',
+      sortFn: 'text',
+    }),
+    columnHelper.accessor('kmsTravelled', {
+      header: 'Kms',
+      cell: ({ row }) => {
+        const kms = row.original.kmsTravelled?.trim();
+        if (!kms) {
+          return <span className="text-muted-foreground">—</span>;
+        }
+        return <span className="tabular-nums">{kms}</span>;
+      },
+      sortFn: 'alphanumeric',
+    }),
     columnHelper.display({
       id: 'fields',
       header: 'Fields',

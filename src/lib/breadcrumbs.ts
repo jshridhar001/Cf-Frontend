@@ -31,6 +31,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   'cold-storage': 'Cold Storage',
   cold_storage: 'Cold Storage',
   cf_report: 'CF Report',
+  field_activity_daily_report: 'Field Activity Daily Report',
+  'field-activity-daily-report': 'Field Activity Daily Report',
   'task-manager': 'Task Manager',
   task_manager: 'Task Manager',
   'field-officer-monitor': 'Field Officer Monitor',

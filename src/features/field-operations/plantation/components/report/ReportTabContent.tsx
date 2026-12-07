@@ -36,6 +36,7 @@ import { plantationReportColumnPreferences } from '@/features/field-operations/p
 import type { Plantation } from '@/features/field-operations/plantation/types';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { formatUpTo2Decimals } from '@/lib/format-number';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 type QuantityMode = 'all' | 'bags' | 'acres';
 
@@ -44,6 +45,11 @@ const ACRE_COLUMN_IDS = ['acres'] as const;
 const UNIT_COLUMN_IDS = [...BAG_COLUMN_IDS, ...ACRE_COLUMN_IDS];
 
 const ROW_NOUN = { singular: 'plantation', plural: 'plantations' } as const;
+
+const PLANTATION_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Start date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Plantation Report',
@@ -65,6 +71,8 @@ const EXCEL_CONFIG = {
     acres: 12,
     startDate: 14,
     endDate: 14,
+    createdBy: 20,
+    createdAt: 22,
   },
   sumValue: (columnId: string, leaves: unknown[]) => {
     const rows = leaves as Plantation[];
@@ -87,10 +95,19 @@ function ReportReady({ plantations }: { plantations: Plantation[] }) {
   }, [plantations, quantityMode]);
 
   const columns = useMemo(() => createPlantationReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: Plantation) => row.createdAt,
+      activityDate: (row: Plantation) => row.startDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: visiblePlantations,
     columns,
     preferences: plantationReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: PLANTATION_DATE_BASIS_OPTIONS,
   });
   const tableRef = useRef(table);
   tableRef.current = table;

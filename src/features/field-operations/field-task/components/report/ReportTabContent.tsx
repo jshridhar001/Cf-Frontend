@@ -34,8 +34,14 @@ import {
 } from '@/features/field-operations/lib/report/report-aggregates';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { formatUpTo2Decimals } from '@/lib/format-number';
+import type { ReportDateBasisOption } from '@/lib/report-date-range';
 
 const ROW_NOUN = { singular: 'task', plural: 'tasks' } as const;
+
+const FIELD_TASK_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Due date' },
+];
 
 const EXCEL_CONFIG = {
   title: 'Field Tasks Report',
@@ -55,6 +61,7 @@ const EXCEL_CONFIG = {
     dueDate: 14,
     status: 14,
     progress: 12,
+    createdAt: 22,
   },
   sumValue: (columnId: string, leaves: unknown[]) => {
     const rows = leaves as FieldTask[];
@@ -65,10 +72,19 @@ const EXCEL_CONFIG = {
 
 function ReportReady({ tasks }: { tasks: FieldTask[] }) {
   const columns = useMemo(() => createFieldTaskReportColumns(), []);
+  const dateAccessors = useMemo(
+    () => ({
+      createdAt: (row: FieldTask) => row.createdAt,
+      activityDate: (row: FieldTask) => row.dueDate,
+    }),
+    [],
+  );
   const table = useActivityReportTable({
     data: tasks,
     columns,
     preferences: fieldTaskReportColumnPreferences,
+    dateAccessors,
+    dateBasisOptions: FIELD_TASK_DATE_BASIS_OPTIONS,
   });
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
 

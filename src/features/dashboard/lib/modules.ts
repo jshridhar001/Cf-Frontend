@@ -24,7 +24,9 @@ export type DashboardModulePath =
   | '/field_officer_monitor'
   | '/task_manager'
   | '/cold_storage'
-  | '/cf_report';
+  | '/transfer_stock'
+  | '/cf_report'
+  | '/field_activity_daily_report';
 
 export type DashboardModule = {
   id: string;
@@ -66,7 +68,8 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
   {
     id: 'field-operations',
     title: 'Field Operations',
-    description: 'Oversee plantations, field visits, crop inspections, and agronomic activities.',
+    description:
+      'Manage registered fields, plantation work from planting to dehaulming, and field officer visits and tasks.',
     icon: Sprout,
     to: '/field_operations',
   },
@@ -104,6 +107,7 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     title: 'Transfer Stock',
     description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
     icon: ArrowLeftRight,
+    to: '/transfer_stock',
   },
 ];
 
@@ -162,5 +166,13 @@ export const MASTER_REPORT_MODULES: readonly DashboardModule[] = [
       'Farmer-wise view of contracts, requisitions, dispatches, fields, and crop activity.',
     icon: FileChartColumn,
     to: '/cf_report',
+  },
+  {
+    id: 'field-activity-daily-report',
+    title: 'Field Activity Daily Report',
+    description:
+      'One row per officer per day for plantation, irrigation, rouging, dehaulming, strip test, and field visit.',
+    icon: CalendarClock,
+    to: '/field_activity_daily_report',
   },
 ];

@@ -20,6 +20,7 @@ import { Route as AuthenticatedCold_storageRouteImport } from './routes/_authent
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFamiliesRouteImport } from './routes/_authenticated/families'
 import { Route as AuthenticatedFarmersRouteImport } from './routes/_authenticated/farmers'
+import { Route as AuthenticatedField_activity_daily_reportRouteImport } from './routes/_authenticated/field_activity_daily_report'
 import { Route as AuthenticatedField_officer_attendanceRouteImport } from './routes/_authenticated/field_officer_attendance'
 import { Route as AuthenticatedField_officer_monitorRouteImport } from './routes/_authenticated/field_officer_monitor'
 import { Route as AuthenticatedField_operationsRouteImport } from './routes/_authenticated/field_operations'
@@ -28,6 +29,7 @@ import { Route as AuthenticatedSeed_contractRouteImport } from './routes/_authen
 import { Route as AuthenticatedSeed_dispatchRouteImport } from './routes/_authenticated/seed_dispatch'
 import { Route as AuthenticatedSeed_requisitionRouteImport } from './routes/_authenticated/seed_requisition'
 import { Route as AuthenticatedTask_managerRouteImport } from './routes/_authenticated/task_manager'
+import { Route as AuthenticatedTransfer_stockRouteImport } from './routes/_authenticated/transfer_stock'
 import { Route as AuthenticatedAccessControlPermissionsRouteImport } from './routes/_authenticated/access-control.permissions'
 import { Route as AuthenticatedAccessControlSessionsRouteImport } from './routes/_authenticated/access-control.sessions'
 import { Route as AuthenticatedAccessControlUsersRouteImport } from './routes/_authenticated/access-control.users'
@@ -74,6 +76,12 @@ import { Route as AuthenticatedSeed_requisitionIndexRouteImport } from './routes
 import { Route as AuthenticatedSeed_requisitionDataEntriesRouteImport } from './routes/_authenticated/seed_requisition.data-entries'
 import { Route as AuthenticatedSeed_requisitionOverviewRouteImport } from './routes/_authenticated/seed_requisition.overview'
 import { Route as AuthenticatedSeed_requisitionReportRouteImport } from './routes/_authenticated/seed_requisition.report'
+import { Route as AuthenticatedTransfer_stockIndexRouteImport } from './routes/_authenticated/transfer_stock.index'
+import { Route as AuthenticatedTransfer_stockIdRouteImport } from './routes/_authenticated/transfer_stock.$id'
+import { Route as AuthenticatedTransfer_stockCreateRouteImport } from './routes/_authenticated/transfer_stock.create'
+import { Route as AuthenticatedTransfer_stockDataEntriesRouteImport } from './routes/_authenticated/transfer_stock.data-entries'
+import { Route as AuthenticatedTransfer_stockOverviewRouteImport } from './routes/_authenticated/transfer_stock.overview'
+import { Route as AuthenticatedTransfer_stockReportRouteImport } from './routes/_authenticated/transfer_stock.report'
 import { Route as AuthenticatedFarmersIdFieldsRouteImport } from './routes/_authenticated/farmers.$id.fields'
 import { Route as AuthenticatedField_officer_monitorOfficerIdIndexRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.index'
 import { Route as AuthenticatedField_officer_monitorOfficerIdActivityRouteImport } from './routes/_authenticated/field_officer_monitor.$officerId.activity'
@@ -165,6 +173,12 @@ const AuthenticatedFarmersRoute = AuthenticatedFarmersRouteImport.update({
   path: '/farmers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedField_activity_daily_reportRoute =
+  AuthenticatedField_activity_daily_reportRouteImport.update({
+    id: '/field_activity_daily_report',
+    path: '/field_activity_daily_report',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedField_officer_attendanceRoute =
   AuthenticatedField_officer_attendanceRouteImport.update({
     id: '/field_officer_attendance',
@@ -210,6 +224,12 @@ const AuthenticatedTask_managerRoute =
   AuthenticatedTask_managerRouteImport.update({
     id: '/task_manager',
     path: '/task_manager',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedTransfer_stockRoute =
+  AuthenticatedTransfer_stockRouteImport.update({
+    id: '/transfer_stock',
+    path: '/transfer_stock',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAccessControlPermissionsRoute =
@@ -486,6 +506,42 @@ const AuthenticatedSeed_requisitionReportRoute =
     path: '/report',
     getParentRoute: () => AuthenticatedSeed_requisitionRoute,
   } as any)
+const AuthenticatedTransfer_stockIndexRoute =
+  AuthenticatedTransfer_stockIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
+const AuthenticatedTransfer_stockIdRoute =
+  AuthenticatedTransfer_stockIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
+const AuthenticatedTransfer_stockCreateRoute =
+  AuthenticatedTransfer_stockCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
+const AuthenticatedTransfer_stockDataEntriesRoute =
+  AuthenticatedTransfer_stockDataEntriesRouteImport.update({
+    id: '/data-entries',
+    path: '/data-entries',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
+const AuthenticatedTransfer_stockOverviewRoute =
+  AuthenticatedTransfer_stockOverviewRouteImport.update({
+    id: '/overview',
+    path: '/overview',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
+const AuthenticatedTransfer_stockReportRoute =
+  AuthenticatedTransfer_stockReportRouteImport.update({
+    id: '/report',
+    path: '/report',
+    getParentRoute: () => AuthenticatedTransfer_stockRoute,
+  } as any)
 const AuthenticatedFarmersIdFieldsRoute =
   AuthenticatedFarmersIdFieldsRouteImport.update({
     id: '/fields',
@@ -716,6 +772,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/farmers': typeof AuthenticatedFarmersRouteWithChildren
+  '/field_activity_daily_report': typeof AuthenticatedField_activity_daily_reportRoute
   '/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/field_officer_monitor': typeof AuthenticatedField_officer_monitorRouteWithChildren
   '/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
@@ -724,6 +781,7 @@ export interface FileRoutesByFullPath {
   '/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
   '/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
   '/task_manager': typeof AuthenticatedTask_managerRoute
+  '/transfer_stock': typeof AuthenticatedTransfer_stockRouteWithChildren
   '/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -764,12 +822,18 @@ export interface FileRoutesByFullPath {
   '/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
   '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
+  '/transfer_stock/$id': typeof AuthenticatedTransfer_stockIdRoute
+  '/transfer_stock/create': typeof AuthenticatedTransfer_stockCreateRoute
+  '/transfer_stock/data-entries': typeof AuthenticatedTransfer_stockDataEntriesRoute
+  '/transfer_stock/overview': typeof AuthenticatedTransfer_stockOverviewRoute
+  '/transfer_stock/report': typeof AuthenticatedTransfer_stockReportRoute
   '/farmers/': typeof AuthenticatedFarmersIndexRoute
   '/field_officer_monitor/': typeof AuthenticatedField_officer_monitorIndexRoute
   '/field_operations/': typeof AuthenticatedField_operationsIndexRoute
   '/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/transfer_stock/': typeof AuthenticatedTransfer_stockIndexRoute
   '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
   '/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
@@ -815,6 +879,7 @@ export interface FileRoutesByTo {
   '/cold_storage': typeof AuthenticatedCold_storageRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/families': typeof AuthenticatedFamiliesRouteWithChildren
+  '/field_activity_daily_report': typeof AuthenticatedField_activity_daily_reportRoute
   '/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/master': typeof AuthenticatedMasterRouteWithChildren
   '/task_manager': typeof AuthenticatedTask_managerRoute
@@ -857,12 +922,18 @@ export interface FileRoutesByTo {
   '/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
   '/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
+  '/transfer_stock/$id': typeof AuthenticatedTransfer_stockIdRoute
+  '/transfer_stock/create': typeof AuthenticatedTransfer_stockCreateRoute
+  '/transfer_stock/data-entries': typeof AuthenticatedTransfer_stockDataEntriesRoute
+  '/transfer_stock/overview': typeof AuthenticatedTransfer_stockOverviewRoute
+  '/transfer_stock/report': typeof AuthenticatedTransfer_stockReportRoute
   '/farmers': typeof AuthenticatedFarmersIndexRoute
   '/field_officer_monitor': typeof AuthenticatedField_officer_monitorIndexRoute
   '/field_operations': typeof AuthenticatedField_operationsIndexRoute
   '/seed_contract': typeof AuthenticatedSeed_contractIndexRoute
   '/seed_dispatch': typeof AuthenticatedSeed_dispatchIndexRoute
   '/seed_requisition': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/transfer_stock': typeof AuthenticatedTransfer_stockIndexRoute
   '/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
   '/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
@@ -911,6 +982,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/families': typeof AuthenticatedFamiliesRouteWithChildren
   '/_authenticated/farmers': typeof AuthenticatedFarmersRouteWithChildren
+  '/_authenticated/field_activity_daily_report': typeof AuthenticatedField_activity_daily_reportRoute
   '/_authenticated/field_officer_attendance': typeof AuthenticatedField_officer_attendanceRoute
   '/_authenticated/field_officer_monitor': typeof AuthenticatedField_officer_monitorRouteWithChildren
   '/_authenticated/field_operations': typeof AuthenticatedField_operationsRouteWithChildren
@@ -919,6 +991,7 @@ export interface FileRoutesById {
   '/_authenticated/seed_dispatch': typeof AuthenticatedSeed_dispatchRouteWithChildren
   '/_authenticated/seed_requisition': typeof AuthenticatedSeed_requisitionRouteWithChildren
   '/_authenticated/task_manager': typeof AuthenticatedTask_managerRoute
+  '/_authenticated/transfer_stock': typeof AuthenticatedTransfer_stockRouteWithChildren
   '/_authenticated/access-control/permissions': typeof AuthenticatedAccessControlPermissionsRoute
   '/_authenticated/access-control/sessions': typeof AuthenticatedAccessControlSessionsRoute
   '/_authenticated/access-control/users': typeof AuthenticatedAccessControlUsersRoute
@@ -959,12 +1032,18 @@ export interface FileRoutesById {
   '/_authenticated/seed_requisition/data-entries': typeof AuthenticatedSeed_requisitionDataEntriesRoute
   '/_authenticated/seed_requisition/overview': typeof AuthenticatedSeed_requisitionOverviewRoute
   '/_authenticated/seed_requisition/report': typeof AuthenticatedSeed_requisitionReportRoute
+  '/_authenticated/transfer_stock/$id': typeof AuthenticatedTransfer_stockIdRoute
+  '/_authenticated/transfer_stock/create': typeof AuthenticatedTransfer_stockCreateRoute
+  '/_authenticated/transfer_stock/data-entries': typeof AuthenticatedTransfer_stockDataEntriesRoute
+  '/_authenticated/transfer_stock/overview': typeof AuthenticatedTransfer_stockOverviewRoute
+  '/_authenticated/transfer_stock/report': typeof AuthenticatedTransfer_stockReportRoute
   '/_authenticated/farmers/': typeof AuthenticatedFarmersIndexRoute
   '/_authenticated/field_officer_monitor/': typeof AuthenticatedField_officer_monitorIndexRoute
   '/_authenticated/field_operations/': typeof AuthenticatedField_operationsIndexRoute
   '/_authenticated/seed_contract/': typeof AuthenticatedSeed_contractIndexRoute
   '/_authenticated/seed_dispatch/': typeof AuthenticatedSeed_dispatchIndexRoute
   '/_authenticated/seed_requisition/': typeof AuthenticatedSeed_requisitionIndexRoute
+  '/_authenticated/transfer_stock/': typeof AuthenticatedTransfer_stockIndexRoute
   '/_authenticated/farmers/$id/fields': typeof AuthenticatedFarmersIdFieldsRouteWithChildren
   '/_authenticated/field_officer_monitor/$officerId/activity': typeof AuthenticatedField_officer_monitorOfficerIdActivityRoute
   '/_authenticated/field_officer_monitor/$officerId/attendance': typeof AuthenticatedField_officer_monitorOfficerIdAttendanceRoute
@@ -1013,6 +1092,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/families'
     | '/farmers'
+    | '/field_activity_daily_report'
     | '/field_officer_attendance'
     | '/field_officer_monitor'
     | '/field_operations'
@@ -1021,6 +1101,7 @@ export interface FileRouteTypes {
     | '/seed_dispatch'
     | '/seed_requisition'
     | '/task_manager'
+    | '/transfer_stock'
     | '/access-control/permissions'
     | '/access-control/sessions'
     | '/access-control/users'
@@ -1061,12 +1142,18 @@ export interface FileRouteTypes {
     | '/seed_requisition/data-entries'
     | '/seed_requisition/overview'
     | '/seed_requisition/report'
+    | '/transfer_stock/$id'
+    | '/transfer_stock/create'
+    | '/transfer_stock/data-entries'
+    | '/transfer_stock/overview'
+    | '/transfer_stock/report'
     | '/farmers/'
     | '/field_officer_monitor/'
     | '/field_operations/'
     | '/seed_contract/'
     | '/seed_dispatch/'
     | '/seed_requisition/'
+    | '/transfer_stock/'
     | '/farmers/$id/fields'
     | '/field_officer_monitor/$officerId/activity'
     | '/field_officer_monitor/$officerId/attendance'
@@ -1112,6 +1199,7 @@ export interface FileRouteTypes {
     | '/cold_storage'
     | '/dashboard'
     | '/families'
+    | '/field_activity_daily_report'
     | '/field_officer_attendance'
     | '/master'
     | '/task_manager'
@@ -1154,12 +1242,18 @@ export interface FileRouteTypes {
     | '/seed_requisition/data-entries'
     | '/seed_requisition/overview'
     | '/seed_requisition/report'
+    | '/transfer_stock/$id'
+    | '/transfer_stock/create'
+    | '/transfer_stock/data-entries'
+    | '/transfer_stock/overview'
+    | '/transfer_stock/report'
     | '/farmers'
     | '/field_officer_monitor'
     | '/field_operations'
     | '/seed_contract'
     | '/seed_dispatch'
     | '/seed_requisition'
+    | '/transfer_stock'
     | '/farmers/$id/fields'
     | '/field_officer_monitor/$officerId/activity'
     | '/field_officer_monitor/$officerId/attendance'
@@ -1207,6 +1301,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/families'
     | '/_authenticated/farmers'
+    | '/_authenticated/field_activity_daily_report'
     | '/_authenticated/field_officer_attendance'
     | '/_authenticated/field_officer_monitor'
     | '/_authenticated/field_operations'
@@ -1215,6 +1310,7 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_dispatch'
     | '/_authenticated/seed_requisition'
     | '/_authenticated/task_manager'
+    | '/_authenticated/transfer_stock'
     | '/_authenticated/access-control/permissions'
     | '/_authenticated/access-control/sessions'
     | '/_authenticated/access-control/users'
@@ -1255,12 +1351,18 @@ export interface FileRouteTypes {
     | '/_authenticated/seed_requisition/data-entries'
     | '/_authenticated/seed_requisition/overview'
     | '/_authenticated/seed_requisition/report'
+    | '/_authenticated/transfer_stock/$id'
+    | '/_authenticated/transfer_stock/create'
+    | '/_authenticated/transfer_stock/data-entries'
+    | '/_authenticated/transfer_stock/overview'
+    | '/_authenticated/transfer_stock/report'
     | '/_authenticated/farmers/'
     | '/_authenticated/field_officer_monitor/'
     | '/_authenticated/field_operations/'
     | '/_authenticated/seed_contract/'
     | '/_authenticated/seed_dispatch/'
     | '/_authenticated/seed_requisition/'
+    | '/_authenticated/transfer_stock/'
     | '/_authenticated/farmers/$id/fields'
     | '/_authenticated/field_officer_monitor/$officerId/activity'
     | '/_authenticated/field_officer_monitor/$officerId/attendance'
@@ -1384,6 +1486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFarmersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/field_activity_daily_report': {
+      id: '/_authenticated/field_activity_daily_report'
+      path: '/field_activity_daily_report'
+      fullPath: '/field_activity_daily_report'
+      preLoaderRoute: typeof AuthenticatedField_activity_daily_reportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/field_officer_attendance': {
       id: '/_authenticated/field_officer_attendance'
       path: '/field_officer_attendance'
@@ -1438,6 +1547,13 @@ declare module '@tanstack/react-router' {
       path: '/task_manager'
       fullPath: '/task_manager'
       preLoaderRoute: typeof AuthenticatedTask_managerRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/transfer_stock': {
+      id: '/_authenticated/transfer_stock'
+      path: '/transfer_stock'
+      fullPath: '/transfer_stock'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/access-control/permissions': {
@@ -1761,6 +1877,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/seed_requisition/report'
       preLoaderRoute: typeof AuthenticatedSeed_requisitionReportRouteImport
       parentRoute: typeof AuthenticatedSeed_requisitionRoute
+    }
+    '/_authenticated/transfer_stock/': {
+      id: '/_authenticated/transfer_stock/'
+      path: '/'
+      fullPath: '/transfer_stock/'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockIndexRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
+    }
+    '/_authenticated/transfer_stock/$id': {
+      id: '/_authenticated/transfer_stock/$id'
+      path: '/$id'
+      fullPath: '/transfer_stock/$id'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockIdRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
+    }
+    '/_authenticated/transfer_stock/create': {
+      id: '/_authenticated/transfer_stock/create'
+      path: '/create'
+      fullPath: '/transfer_stock/create'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockCreateRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
+    }
+    '/_authenticated/transfer_stock/data-entries': {
+      id: '/_authenticated/transfer_stock/data-entries'
+      path: '/data-entries'
+      fullPath: '/transfer_stock/data-entries'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockDataEntriesRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
+    }
+    '/_authenticated/transfer_stock/overview': {
+      id: '/_authenticated/transfer_stock/overview'
+      path: '/overview'
+      fullPath: '/transfer_stock/overview'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockOverviewRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
+    }
+    '/_authenticated/transfer_stock/report': {
+      id: '/_authenticated/transfer_stock/report'
+      path: '/report'
+      fullPath: '/transfer_stock/report'
+      preLoaderRoute: typeof AuthenticatedTransfer_stockReportRouteImport
+      parentRoute: typeof AuthenticatedTransfer_stockRoute
     }
     '/_authenticated/farmers/$id/fields': {
       id: '/_authenticated/farmers/$id/fields'
@@ -2480,6 +2638,35 @@ const AuthenticatedSeed_requisitionRouteWithChildren =
     AuthenticatedSeed_requisitionRouteChildren,
   )
 
+interface AuthenticatedTransfer_stockRouteChildren {
+  AuthenticatedTransfer_stockIdRoute: typeof AuthenticatedTransfer_stockIdRoute
+  AuthenticatedTransfer_stockCreateRoute: typeof AuthenticatedTransfer_stockCreateRoute
+  AuthenticatedTransfer_stockDataEntriesRoute: typeof AuthenticatedTransfer_stockDataEntriesRoute
+  AuthenticatedTransfer_stockOverviewRoute: typeof AuthenticatedTransfer_stockOverviewRoute
+  AuthenticatedTransfer_stockReportRoute: typeof AuthenticatedTransfer_stockReportRoute
+  AuthenticatedTransfer_stockIndexRoute: typeof AuthenticatedTransfer_stockIndexRoute
+}
+
+const AuthenticatedTransfer_stockRouteChildren: AuthenticatedTransfer_stockRouteChildren =
+  {
+    AuthenticatedTransfer_stockIdRoute: AuthenticatedTransfer_stockIdRoute,
+    AuthenticatedTransfer_stockCreateRoute:
+      AuthenticatedTransfer_stockCreateRoute,
+    AuthenticatedTransfer_stockDataEntriesRoute:
+      AuthenticatedTransfer_stockDataEntriesRoute,
+    AuthenticatedTransfer_stockOverviewRoute:
+      AuthenticatedTransfer_stockOverviewRoute,
+    AuthenticatedTransfer_stockReportRoute:
+      AuthenticatedTransfer_stockReportRoute,
+    AuthenticatedTransfer_stockIndexRoute:
+      AuthenticatedTransfer_stockIndexRoute,
+  }
+
+const AuthenticatedTransfer_stockRouteWithChildren =
+  AuthenticatedTransfer_stockRoute._addFileChildren(
+    AuthenticatedTransfer_stockRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAccessControlRoute: typeof AuthenticatedAccessControlRouteWithChildren
   AuthenticatedCf_reportRoute: typeof AuthenticatedCf_reportRouteWithChildren
@@ -2487,6 +2674,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFamiliesRoute: typeof AuthenticatedFamiliesRouteWithChildren
   AuthenticatedFarmersRoute: typeof AuthenticatedFarmersRouteWithChildren
+  AuthenticatedField_activity_daily_reportRoute: typeof AuthenticatedField_activity_daily_reportRoute
   AuthenticatedField_officer_attendanceRoute: typeof AuthenticatedField_officer_attendanceRoute
   AuthenticatedField_officer_monitorRoute: typeof AuthenticatedField_officer_monitorRouteWithChildren
   AuthenticatedField_operationsRoute: typeof AuthenticatedField_operationsRouteWithChildren
@@ -2495,6 +2683,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSeed_dispatchRoute: typeof AuthenticatedSeed_dispatchRouteWithChildren
   AuthenticatedSeed_requisitionRoute: typeof AuthenticatedSeed_requisitionRouteWithChildren
   AuthenticatedTask_managerRoute: typeof AuthenticatedTask_managerRoute
+  AuthenticatedTransfer_stockRoute: typeof AuthenticatedTransfer_stockRouteWithChildren
   AuthenticatedTask_managerOfficersOfficerIdRoute: typeof AuthenticatedTask_managerOfficersOfficerIdRoute
 }
 
@@ -2505,6 +2694,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFamiliesRoute: AuthenticatedFamiliesRouteWithChildren,
   AuthenticatedFarmersRoute: AuthenticatedFarmersRouteWithChildren,
+  AuthenticatedField_activity_daily_reportRoute:
+    AuthenticatedField_activity_daily_reportRoute,
   AuthenticatedField_officer_attendanceRoute:
     AuthenticatedField_officer_attendanceRoute,
   AuthenticatedField_officer_monitorRoute:
@@ -2517,6 +2708,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSeed_requisitionRoute:
     AuthenticatedSeed_requisitionRouteWithChildren,
   AuthenticatedTask_managerRoute: AuthenticatedTask_managerRoute,
+  AuthenticatedTransfer_stockRoute:
+    AuthenticatedTransfer_stockRouteWithChildren,
   AuthenticatedTask_managerOfficersOfficerIdRoute:
     AuthenticatedTask_managerOfficersOfficerIdRoute,
 }

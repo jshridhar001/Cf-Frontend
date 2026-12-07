@@ -12,10 +12,15 @@ import {
   numberValue,
 } from '@/features/field-operations/lib/report/report-aggregates';
 import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import type { Plantation } from '@/features/field-operations/plantation/types';
 import { formatUpTo2Decimals } from '@/lib/format-number';
 
 const columnHelper = createColumnHelper<ActivityReportTableFeatures, Plantation>();
+
+function emptyValue() {
+  return <span className="text-muted-foreground">—</span>;
+}
 
 export const PLANTATION_SUM_COLUMN_IDS = new Set(['bags', 'acres']);
 export const PLANTATION_DECIMAL_COLUMN_IDS = new Set(['acres']);
@@ -146,6 +151,26 @@ export function createPlantationReportColumns() {
       enableColumnFilter: false,
       meta: { filterLabel: 'End date' },
       cell: ({ row }) => <ActivityReportDateCell value={row.original.endDate} />,
+    }),
+    columnHelper.accessor((row) => row.createdBy.name, {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+    }),
+    columnHelper.accessor('createdAt', {
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.createdAt) ?? emptyValue()}
+        </span>
+      ),
     }),
   ]);
 }

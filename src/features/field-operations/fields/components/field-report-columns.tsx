@@ -7,7 +7,8 @@ import type {
   FieldLaneItems,
 } from '@/features/field-operations/fields/lib/build-field-grid';
 import type { FieldMaster } from '@/features/field-operations/fields/types';
-import type { MasterTableFeatures } from '@/features/master/lib/master-table-features';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
+import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
 
 export type FieldLeafSpec = {
   id: string;
@@ -19,6 +20,9 @@ export type FieldLeafSpec = {
   sortValue?: (field: FieldMaster) => string;
   sortFn?: 'text' | 'alphanumeric';
   columnClass?: string;
+  filterable?: boolean;
+  filterLabel?: string;
+  groupable?: boolean;
 };
 
 export type FieldGroupSpec = {
@@ -27,7 +31,21 @@ export type FieldGroupSpec = {
   columns: FieldLeafSpec[];
 };
 
-type Options = Pick<FieldLeafSpec, 'align' | 'wrap' | 'sortValue' | 'sortFn' | 'columnClass'>;
+type Options = Pick<
+  FieldLeafSpec,
+  | 'align'
+  | 'wrap'
+  | 'sortValue'
+  | 'sortFn'
+  | 'columnClass'
+  | 'filterable'
+  | 'filterLabel'
+  | 'groupable'
+>;
+
+function uniqueSortedNames(values: string[]) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).join(', ');
+}
 
 function col<L extends FieldLaneId>(
   lane: L,
@@ -82,20 +100,44 @@ export const FIELD_REPORT_GROUPS: FieldGroupSpec[] = [
         sortValue: (field) => field.name,
         sortFn: 'text',
         columnClass: 'min-w-96',
+        filterable: true,
+        filterLabel: 'Field',
       }),
       col('field', 'farmer', 'Farmer', (field) => <Text value={field.farmer.name} />, {
         sortValue: (field) => field.farmer.name,
         sortFn: 'text',
+        filterable: true,
+        filterLabel: 'Farmer',
+        groupable: true,
       }),
       col('field', 'officer', 'Officer', (field) => <Text value={field.assignedOfficer.name} />, {
         sortValue: (field) => field.assignedOfficer.name,
         sortFn: 'text',
+        filterable: true,
+        filterLabel: 'Officer',
+        groupable: true,
       }),
       col('field', 'acres', 'Acres', (field) => <Num value={field.acres} />, {
         ...right,
         sortValue: (field) => field.acres,
         sortFn: 'alphanumeric',
+        filterable: true,
+        filterLabel: 'Acres',
       }),
+      col(
+        'field',
+        'system_entry_date',
+        'system_entry_date',
+        (field) => (
+          <span className="whitespace-nowrap text-sm text-muted-foreground">
+            {formatActivityReportDateTime(field.createdAt) ?? '—'}
+          </span>
+        ),
+        {
+          sortValue: (field) => field.createdAt,
+          sortFn: 'alphanumeric',
+        },
+      ),
       col('field', 'map', 'Map', () => null),
     ],
   },
@@ -103,10 +145,28 @@ export const FIELD_REPORT_GROUPS: FieldGroupSpec[] = [
     lane: 'plantation',
     title: 'Plantation',
     columns: [
-      col('plantation', 'variety', 'Variety', (plantation) => (
-        <Text value={plantation.variety.name} />
-      )),
-      col('plantation', 'size', 'Size', (plantation) => <Text value={plantation.size.name} />),
+      col(
+        'plantation',
+        'variety',
+        'Variety',
+        (plantation) => <Text value={plantation.variety.name} />,
+        {
+          sortValue: (field) =>
+            uniqueSortedNames(field.plantations.map((plantation) => plantation.variety.name)),
+          sortFn: 'text',
+          filterable: true,
+          filterLabel: 'Variety',
+          groupable: true,
+        },
+      ),
+      col('plantation', 'size', 'Size', (plantation) => <Text value={plantation.size.name} />, {
+        sortValue: (field) =>
+          uniqueSortedNames(field.plantations.map((plantation) => plantation.size.name)),
+        sortFn: 'text',
+        filterable: true,
+        filterLabel: 'Seed size',
+        groupable: true,
+      }),
       col('plantation', 'bags', 'Bags', (plantation) => <Num value={plantation.bagCount} />, right),
       col(
         'plantation',
@@ -228,21 +288,63 @@ export const FIELD_LEAF_SPECS = new Map<string, FieldLeafSpec>(
   FIELD_REPORT_GROUPS.flatMap((group) => group.columns).map((spec) => [spec.id, spec]),
 );
 
-const columnHelper = createColumnHelper<MasterTableFeatures, FieldMaster>();
+export const FIELD_COLUMN_GROUP_TITLE = new Map<string, string>(
+  FIELD_REPORT_GROUPS.flatMap((group) =>
+    group.columns.map((column) => [column.id, group.title] as const),
+  ),
+);
+
+export const FIELD_MAP_COLUMN_ID = 'field_map';
+
+export const FIELDS_DECIMAL_COLUMN_IDS = new Set([
+  'field_acres',
+  'plantation_acres',
+  'stripTestPre_length',
+  'stripTestPre_width',
+  'stripTestPost_length',
+  'stripTestPost_width',
+  'tuberPre_weight',
+  'tuberPost_weight',
+  'rouging_virus',
+  'rouging_offVariety',
+]);
+
+const columnHelper = createColumnHelper<ActivityReportTableFeatures, FieldMaster>();
 
 function leafColumn(spec: FieldLeafSpec) {
-  if (spec.sortValue) {
-    return columnHelper.accessor(spec.sortValue, {
-      id: spec.id,
-      header: spec.header,
-      sortFn: spec.sortFn ?? 'text',
+  const shared = {
+    id: spec.id,
+    header: spec.header,
+    enableGrouping: Boolean(spec.groupable),
+    enableColumnFilter: Boolean(spec.filterable),
+    meta: spec.filterLabel ? { filterLabel: spec.filterLabel } : undefined,
+  };
+
+  if (spec.id === FIELD_MAP_COLUMN_ID) {
+    return columnHelper.display({
+      ...shared,
+      enableSorting: false,
+      enableColumnFilter: false,
+      enableGrouping: false,
     });
   }
 
-  return columnHelper.display({ id: spec.id, header: spec.header, enableSorting: false });
+  if (spec.sortValue) {
+    return columnHelper.accessor(spec.sortValue, {
+      ...shared,
+      sortFn: spec.sortFn ?? 'text',
+      filterFn: spec.filterable ? 'selectedValues' : undefined,
+    });
+  }
+
+  return columnHelper.display({
+    ...shared,
+    enableSorting: false,
+    enableGrouping: false,
+  });
 }
 
-export const fieldReportColumns: ColumnDef<MasterTableFeatures, FieldMaster>[] =
+export const fieldReportColumns: ColumnDef<ActivityReportTableFeatures, FieldMaster>[] =
   FIELD_REPORT_GROUPS.map((group) =>
     columnHelper.group({
       id: `group_${group.lane}`,

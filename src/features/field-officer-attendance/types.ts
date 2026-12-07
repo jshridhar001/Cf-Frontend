@@ -24,6 +24,9 @@ export type FieldOfficerAttendance = {
   attendanceDate: string;
   startTime: string;
   endTime: string;
+  startingLocation: string;
+  endingLocation: string;
+  kmsTravelled: string;
   remarks: string | null;
   createdAt: string;
   updatedAt: string;
@@ -46,6 +49,9 @@ export type CreateAttendanceInput = {
   attendanceDate: string;
   startTime: string;
   endTime: string;
+  startingLocation: string;
+  endingLocation: string;
+  kmsTravelled: number;
   remarks?: string | null;
   fieldIds: string[];
 };
@@ -54,6 +60,9 @@ export type UpdateAttendanceInput = {
   attendanceDate?: string;
   startTime?: string;
   endTime?: string;
+  startingLocation?: string;
+  endingLocation?: string;
+  kmsTravelled?: number;
   remarks?: string | null;
   fieldIds?: string[];
 };

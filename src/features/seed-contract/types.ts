@@ -33,6 +33,7 @@ export type SeedContractRequisition = {
   approvedAt: string | null;
   rejectedAt: string | null;
   createdAt: string;
+  createdBy: SeedContractCreator | null;
 };
 
 export type SeedContract = {

@@ -1,5 +1,6 @@
 import type { ColumnFiltersState } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
+import { ReportDateRangeFilter } from '@/components/report/ReportDateRangeFilter';
 import {
   Accordion,
   AccordionContent,
@@ -18,6 +19,8 @@ import {
 } from '@/features/seed-requisition/components/report/view-filters/helpers';
 import type { SeedRequisitionReportColumnMeta } from '@/features/seed-requisition/lib/report-table-features';
 import { getFilterValueKey } from '@/features/seed-requisition/lib/report-table-features';
+import type { ReportDateRangeFilter as ReportDateRangeFilterValue } from '@/lib/report-date-range';
+import type { ReportDateRangeTableMeta } from '@/lib/report-date-range-meta';
 
 type FacetOption = {
   key: string;
@@ -155,37 +158,55 @@ export function FiltersTab({
   table,
   columnFilters,
   onColumnFiltersChange,
+  dateRangeFilter,
+  onDateRangeFilterChange,
+  dateRangeMeta,
 }: {
   table: SeedRequisitionReportTable;
   columnFilters: ColumnFiltersState;
   onColumnFiltersChange: (next: ColumnFiltersState) => void;
+  dateRangeFilter: ReportDateRangeFilterValue;
+  onDateRangeFilterChange: (next: ReportDateRangeFilterValue) => void;
+  dateRangeMeta?: ReportDateRangeTableMeta;
 }) {
   const columns = table.getAllLeafColumns().filter((column) => column.getCanFilter());
 
   return (
-    <Accordion className="rounded-2xl" type="single" collapsible>
-      {columns.map((column) => {
-        const selected = getSelectedFilterKeys(columnFilters, column.id);
-        return (
-          <AccordionItem key={column.id} value={column.id}>
-            <AccordionTrigger className="px-4 py-3">
-              <span className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-2">
-                <span className="truncate">{getColumnFilterLabel(column)}</span>
-                <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                  {selectionSummary(selected)}
+    <div className="flex flex-col gap-4">
+      <div className="rounded-2xl border px-4 py-3">
+        <p className="mb-3 text-sm font-medium">Date range</p>
+        <ReportDateRangeFilter
+          value={dateRangeFilter}
+          onChange={onDateRangeFilterChange}
+          basisOptions={dateRangeMeta?.dateBasisOptions}
+          showBasisSelect={dateRangeMeta?.showBasisSelect}
+          idPrefix="seed-requisition-report-date"
+        />
+      </div>
+      <Accordion className="rounded-2xl" type="single" collapsible>
+        {columns.map((column) => {
+          const selected = getSelectedFilterKeys(columnFilters, column.id);
+          return (
+            <AccordionItem key={column.id} value={column.id}>
+              <AccordionTrigger className="px-4 py-3">
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-3 pr-2">
+                  <span className="truncate">{getColumnFilterLabel(column)}</span>
+                  <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                    {selectionSummary(selected)}
+                  </span>
                 </span>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent>
-              <FilterSection
-                column={column}
-                columnFilters={columnFilters}
-                onColumnFiltersChange={onColumnFiltersChange}
-              />
-            </AccordionContent>
-          </AccordionItem>
-        );
-      })}
-    </Accordion>
+              </AccordionTrigger>
+              <AccordionContent>
+                <FilterSection
+                  column={column}
+                  columnFilters={columnFilters}
+                  onColumnFiltersChange={onColumnFiltersChange}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
+    </div>
   );
 }

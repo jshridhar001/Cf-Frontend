@@ -166,11 +166,11 @@ export function createSeedContractReportColumns() {
       meta: { filterLabel: 'Created by' },
     }),
     columnHelper.accessor('createdAt', {
-      header: 'Created at',
+      header: 'system_entry_date',
       sortFn: 'alphanumeric',
       enableGrouping: false,
       enableColumnFilter: false,
-      meta: { filterLabel: 'Created at' },
+      meta: { filterLabel: 'system_entry_date' },
       cell: ({ row }) => (
         <span className="whitespace-nowrap text-sm text-muted-foreground">
           {formatContractDateTime(row.original.createdAt) ?? emptyValue()}

@@ -11,6 +11,7 @@ import {
   formatReportInteger,
   numberValue,
 } from '@/features/field-operations/lib/report/report-aggregates';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
 import { formatTuberRecords } from '@/features/field-operations/strip-test/lib/format-strip-test';
 import type { StripTestTableRow } from '@/features/field-operations/strip-test/types';
@@ -194,6 +195,27 @@ export function createStripTestReportColumns() {
       enableColumnFilter: false,
       meta: { filterLabel: 'Tubers' },
       cell: ({ row }) => formatTuberRecords(row.original.strip.tuberRecords) ?? emptyValue(),
+    }),
+    columnHelper.accessor((row) => row.strip.createdBy.name, {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+    }),
+    columnHelper.accessor((row) => row.strip.createdAt, {
+      id: 'createdAt',
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.strip.createdAt) ?? emptyValue()}
+        </span>
+      ),
     }),
   ]);
 }

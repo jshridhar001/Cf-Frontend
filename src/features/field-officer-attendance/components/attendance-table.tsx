@@ -167,7 +167,18 @@ export function AttendanceTable({
                       {showOfficer ? `${attendance.officer.name} · ` : ''}
                       {formatAttendanceTime(attendance.startTime)} –{' '}
                       {formatAttendanceTime(attendance.endTime)}
+                      {attendance.kmsTravelled?.trim()
+                        ? ` · ${attendance.kmsTravelled.trim()} km`
+                        : ''}
                     </ItemDescription>
+                    {(attendance.startingLocation?.trim() ||
+                      attendance.endingLocation?.trim()) && (
+                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                        {[attendance.startingLocation?.trim(), attendance.endingLocation?.trim()]
+                          .filter(Boolean)
+                          .join(' → ')}
+                      </p>
+                    )}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {attendance.fields.slice(0, 3).map((field) => (
                         <Badge key={field.id} variant="secondary" className="font-normal">

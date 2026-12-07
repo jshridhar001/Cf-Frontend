@@ -52,6 +52,7 @@ export type SeedDispatchRequisition = {
   approvedAt: string | null;
   rejectedAt: string | null;
   createdAt: string;
+  createdBy: SeedDispatchCreator | null;
 };
 
 export type SeedDispatchSizeLine = {
@@ -74,6 +75,12 @@ export type SeedDispatchStop = {
   sizeLines: SeedDispatchSizeLine[];
 };
 
+export type SeedDispatchCreator = {
+  id: string;
+  name: string;
+  email: string;
+};
+
 export type SeedDispatch = {
   id: string;
   toLocation: string;
@@ -87,9 +94,9 @@ export type SeedDispatch = {
   tareWeight: string | null;
   netWeight: string | null;
   remarks: string | null;
-  createdById: string | null;
   createdAt: string;
   updatedAt: string;
+  createdBy: SeedDispatchCreator | null;
   dispatchRequisitions: SeedDispatchStop[];
 };
 

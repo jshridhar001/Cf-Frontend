@@ -14,6 +14,7 @@ import {
   parseDateOnlyString,
 } from '@/components/ui/date-picker';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useMe } from '@/features/auth/api/use-me';
@@ -32,12 +33,31 @@ import { translateToEnglish } from '@/lib/translate-to-english';
 import { cn } from '@/lib/utils';
 
 const REMARKS_MAX_LENGTH = 2000;
+const LOCATION_MAX_LENGTH = 500;
 
 const formSchema = z
   .object({
     attendanceDate: z.string().min(1, 'Date is required.'),
     startTime: z.string().min(1, 'Start time is required.'),
     endTime: z.string().min(1, 'End time is required.'),
+    startingLocation: z
+      .string()
+      .trim()
+      .min(1, 'Starting location is required.')
+      .max(LOCATION_MAX_LENGTH, `Starting location must be at most ${LOCATION_MAX_LENGTH} characters.`),
+    endingLocation: z
+      .string()
+      .trim()
+      .min(1, 'Ending location is required.')
+      .max(LOCATION_MAX_LENGTH, `Ending location must be at most ${LOCATION_MAX_LENGTH} characters.`),
+    kmsTravelled: z
+      .string()
+      .trim()
+      .min(1, 'Kms travelled is required.')
+      .refine((value) => {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) && parsed >= 0;
+      }, 'Enter a valid non-negative number.'),
     remarks: z
       .string()
       .max(REMARKS_MAX_LENGTH, `Remarks must be at most ${REMARKS_MAX_LENGTH} characters.`),
@@ -53,7 +73,16 @@ const formSchema = z
     }
   });
 
-type AttendanceFormValues = z.infer<typeof formSchema>;
+type AttendanceFormValues = {
+  attendanceDate: string;
+  startTime: string;
+  endTime: string;
+  startingLocation: string;
+  endingLocation: string;
+  kmsTravelled: string;
+  remarks: string;
+  fieldIds: string[];
+};
 
 interface AttendanceFormProps {
   mode: 'create' | 'edit';
@@ -68,6 +97,9 @@ function defaultValues(attendance?: FieldOfficerAttendance | null): AttendanceFo
       attendanceDate: attendance.attendanceDate,
       startTime: toTimeInputValue(attendance.startTime),
       endTime: toTimeInputValue(attendance.endTime),
+      startingLocation: attendance.startingLocation ?? '',
+      endingLocation: attendance.endingLocation ?? '',
+      kmsTravelled: attendance.kmsTravelled ?? '',
       remarks: attendance.remarks ?? '',
       fieldIds: attendance.fields.map((field) => field.id),
     };
@@ -81,6 +113,9 @@ function defaultValues(attendance?: FieldOfficerAttendance | null): AttendanceFo
     attendanceDate: toDateInputValue(now),
     startTime: toTimeInputValue(now),
     endTime: toTimeInputValue(end),
+    startingLocation: '',
+    endingLocation: '',
+    kmsTravelled: '',
     remarks: '',
     fieldIds: [],
   };
@@ -224,6 +259,9 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
         attendanceDate: value.attendanceDate,
         startTime: combineDateAndTimeToIso(value.attendanceDate, value.startTime),
         endTime: combineDateAndTimeToIso(value.attendanceDate, value.endTime),
+        startingLocation: value.startingLocation.trim(),
+        endingLocation: value.endingLocation.trim(),
+        kmsTravelled: Number(value.kmsTravelled),
         remarks: value.remarks.trim() ? value.remarks.trim() : null,
         fieldIds: value.fieldIds,
       };
@@ -330,6 +368,85 @@ export function AttendanceForm({ mode, attendance, onSuccess, onCancel }: Attend
             }}
           </form.Field>
         </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <form.Field name="startingLocation">
+            {(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Starting location</FieldLabel>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    aria-invalid={isInvalid}
+                    placeholder="Where did you start?"
+                    autoComplete="off"
+                    disabled={isPending}
+                    className="min-h-11"
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
+
+          <form.Field name="endingLocation">
+            {(field) => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Ending location</FieldLabel>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    aria-invalid={isInvalid}
+                    placeholder="Where did you end?"
+                    autoComplete="off"
+                    disabled={isPending}
+                    className="min-h-11"
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
+        </div>
+
+        <form.Field name="kmsTravelled">
+          {(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel htmlFor={field.name}>Kms travelled</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={isInvalid}
+                  placeholder="0.00"
+                  autoComplete="off"
+                  disabled={isPending}
+                  className="min-h-11"
+                />
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </Field>
+            );
+          }}
+        </form.Field>
 
         <form.Field name="fieldIds">
           {(field) => {

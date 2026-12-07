@@ -23,6 +23,7 @@ function requisition(overrides: Partial<SeedContractRequisition> = {}): SeedCont
     approvedAt: null,
     rejectedAt: null,
     createdAt: '2026-01-01',
+    createdBy: null,
     ...overrides,
   };
 }

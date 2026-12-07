@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { farmerProfileKeys } from '@/features/farmer-profile/api/query-keys';
 import { seedDispatchKeys } from '@/features/seed-dispatch/api/query-keys';
-import { stockTransferKeys } from '@/legacy/features/transfer-stock/overview/api/query-keys';
+import { stockTransferKeys } from '@/features/transfer-stock/api/query-keys';
 import apiClient from '@/lib/api-client';
 
 type ConfirmLotReceiptResponse = {

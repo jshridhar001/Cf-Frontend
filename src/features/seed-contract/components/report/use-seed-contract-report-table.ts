@@ -13,6 +13,18 @@ import { createSeedContractReportColumns } from '@/features/seed-contract/compon
 import { getColumnPreferences } from '@/features/seed-contract/lib/report-column-preferences';
 import { reportTableFeatures } from '@/features/seed-contract/lib/report-table-features';
 import type { SeedContract } from '@/features/seed-contract/types';
+import type { ReportDateRangeTableMeta } from '@/lib/report-date-range-meta';
+import {
+  applyReportDateRange,
+  DEFAULT_REPORT_DATE_RANGE,
+  type ReportDateBasisOption,
+  type ReportDateRangeFilter,
+} from '@/lib/report-date-range';
+
+const SEED_CONTRACT_DATE_BASIS_OPTIONS: ReadonlyArray<ReportDateBasisOption> = [
+  { value: 'createdAt', label: 'system_entry_date' },
+  { value: 'activityDate', label: 'Contract date' },
+];
 
 export function useSeedContractReportTable(data: SeedContract[]) {
   const columns = useMemo(() => createSeedContractReportColumns(), []);
@@ -27,10 +39,28 @@ export function useSeedContractReportTable(data: SeedContract[]) {
   const [grouping, setGrouping] = useState<GroupingState>([]);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [globalFilter, setGlobalFilter] = useState('');
+  const [dateRangeFilter, setDateRangeFilter] =
+    useState<ReportDateRangeFilter>(DEFAULT_REPORT_DATE_RANGE);
+
+  const filteredData = useMemo(
+    () =>
+      applyReportDateRange(data, dateRangeFilter, {
+        createdAt: (row) => row.createdAt,
+        activityDate: (row) => row.contractDate,
+      }),
+    [data, dateRangeFilter],
+  );
+
+  const meta: ReportDateRangeTableMeta = {
+    dateRangeFilter,
+    setDateRangeFilter,
+    dateBasisOptions: SEED_CONTRACT_DATE_BASIS_OPTIONS,
+    showBasisSelect: true,
+  };
 
   return useTable({
     features: reportTableFeatures,
-    data,
+    data: filteredData,
     columns,
     getRowId: (row) => row.id,
     defaultColumn: {
@@ -47,6 +77,7 @@ export function useSeedContractReportTable(data: SeedContract[]) {
     onGroupingChange: setGrouping,
     onExpandedChange: setExpanded,
     onGlobalFilterChange: setGlobalFilter as OnChangeFn<string>,
+    meta,
     state: {
       sorting,
       columnFilters,

@@ -16,7 +16,7 @@ import { FamilyMembers } from '@/features/family-profile/components/family-membe
 import { toFamilyView } from '@/features/family-profile/lib/to-family-view';
 import { FarmerProfileTabs } from '@/features/farmer-profile/components/farmer-profile-tabs';
 import { pivotFarmerStock } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
-import { farmerStockQueryOptions } from '@/legacy/features/transfer-stock/create/api/use-farmer-stock';
+import { farmerStockQueryOptions } from '@/features/transfer-stock/api/use-farmer-stock';
 import { getApiErrorMessage, getHttpStatusFromError } from '@/lib/api-client';
 
 function FamilyProfileSkeleton() {

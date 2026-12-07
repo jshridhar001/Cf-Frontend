@@ -6,9 +6,14 @@ import {
 } from '@/features/field-operations/components/report/report-entity-links';
 import type { Dehaulming } from '@/features/field-operations/dehaulming/types';
 import { ActivityReportDateCell } from '@/features/field-operations/components/report/activity-report-date-cell';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import type { ActivityReportTableFeatures } from '@/features/field-operations/lib/report/report-table-features';
 
 const columnHelper = createColumnHelper<ActivityReportTableFeatures, Dehaulming>();
+
+function emptyValue() {
+  return <span className="text-muted-foreground">—</span>;
+}
 
 export const DEHAULMING_SUM_COLUMN_IDS = new Set<string>();
 export const DEHAULMING_DATE_COLUMN_IDS = new Set(['startDate', 'endDate']);
@@ -89,6 +94,26 @@ export function createDehaulmingReportColumns() {
       enableColumnFilter: false,
       meta: { filterLabel: 'End date' },
       cell: ({ row }) => <ActivityReportDateCell value={row.original.endDate} />,
+    }),
+    columnHelper.accessor((row) => row.createdBy.name, {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+    }),
+    columnHelper.accessor('createdAt', {
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.createdAt) ?? emptyValue()}
+        </span>
+      ),
     }),
   ]);
 }

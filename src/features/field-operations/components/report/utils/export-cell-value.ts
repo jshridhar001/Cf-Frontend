@@ -1,5 +1,8 @@
 import type { AnyActivityReportTable } from '@/features/field-operations/components/report/use-activity-report-table';
-import { formatActivityReportDate } from '@/features/field-operations/lib/report/format-report-date';
+import {
+  formatActivityReportDate,
+  formatActivityReportDateTime,
+} from '@/features/field-operations/lib/report/format-report-date';
 import { numberValue } from '@/features/field-operations/lib/report/report-aggregates';
 
 export type ActivityReportExportRow = ReturnType<
@@ -96,6 +99,10 @@ function leafCellFromValue(
 
   if (typeof value === 'boolean') {
     return textCell(value ? 'Yes' : 'No');
+  }
+
+  if (columnId === 'createdAt' && typeof value === 'string') {
+    return textCell(formatActivityReportDateTime(value) ?? '—');
   }
 
   if (options.dateColumnIds.has(columnId) && typeof value === 'string') {

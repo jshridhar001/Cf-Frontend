@@ -8,6 +8,7 @@ import { FieldTaskStatusBadge } from '@/features/field-operations/field-task/com
 import { formatFieldTaskStatus } from '@/features/field-operations/field-task/lib/format-field-task';
 import type { FieldTask } from '@/features/field-operations/field-task/types';
 import { ActivityReportDateCell } from '@/features/field-operations/components/report/activity-report-date-cell';
+import { formatActivityReportDateTime } from '@/features/field-operations/lib/report/format-report-date';
 import {
   formatAggregatedNumber,
   formatReportDecimal,
@@ -132,6 +133,18 @@ export function createFieldTaskReportColumns() {
       aggregatedCell: ({ getValue }) => (
         <span className="font-semibold tabular-nums">
           {formatAggregatedNumber(getValue(), (amount) => `${formatReportDecimal(amount)}%`)}
+        </span>
+      ),
+    }),
+    columnHelper.accessor('createdAt', {
+      header: 'system_entry_date',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'system_entry_date' },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-sm text-muted-foreground">
+          {formatActivityReportDateTime(row.original.createdAt) ?? emptyValue()}
         </span>
       ),
     }),

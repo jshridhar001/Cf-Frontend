@@ -165,6 +165,15 @@ export function createSeedRequisitionReportColumns(remainders: Map<string, Contr
       meta: { filterLabel: 'system_entry_date' },
       cell: ({ row }) => dateCell(row.original.requisition?.createdAt),
     }),
+    columnHelper.accessor((row) => row.requisition?.createdBy?.name ?? '', {
+      id: 'createdBy',
+      header: 'Created by',
+      sortFn: 'text',
+      filterFn: 'selectedValues',
+      enableGrouping: true,
+      meta: { filterLabel: 'Created by' },
+      cell: ({ row }) => row.original.requisition?.createdBy?.name ?? emptyValue(),
+    }),
     columnHelper.accessor((row) => bagsValue(remainders.get(row.contract.id)?.bags), {
       id: 'remainingBags',
       header: 'Remaining bags',
