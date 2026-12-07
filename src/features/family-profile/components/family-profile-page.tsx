@@ -1,8 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import { useMemo } from 'react';
-import { Button } from '@/components/ui/button';
+import { HistoryBackButton } from '@/components/history-back-button';
 import {
   Empty,
   EmptyDescription,
@@ -19,22 +18,6 @@ import { FarmerProfileTabs } from '@/features/farmer-profile/components/farmer-p
 import { pivotFarmerStock } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
 import { farmerStockQueryOptions } from '@/legacy/features/transfer-stock/create/api/use-farmer-stock';
 import { getApiErrorMessage, getHttpStatusFromError } from '@/lib/api-client';
-
-function BackToFarmers() {
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-2 w-fit text-muted-foreground hover:text-foreground"
-      asChild
-    >
-      <Link to="/farmers">
-        <ArrowLeft className="size-4" />
-        Back to farmers
-      </Link>
-    </Button>
-  );
-}
 
 function FamilyProfileSkeleton() {
   return (
@@ -83,7 +66,7 @@ export function FamilyProfilePage({ familyId }: { familyId: string }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
-      <BackToFarmers />
+      <HistoryBackButton fallbackTo="/farmers" />
 
       {profileQuery.isPending ? <FamilyProfileSkeleton /> : null}
 
