@@ -1,5 +1,6 @@
+import type { ColumnVisibilityState } from '@tanstack/react-table';
 import { Eye, FileSpreadsheet, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DataTableSkeleton } from '@/components/data-table-skeleton';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
@@ -19,11 +20,66 @@ import { getApiErrorMessage } from '@/lib/api-client';
 import { openExcelPreviewInNewTab } from '@/lib/excel-preview-tab';
 import { preloadExcelJS } from '@/lib/load-exceljs';
 
+type QuantityMode = 'all' | 'bags' | 'acres';
+
+const BAG_COLUMN_IDS = ['bags'] as const;
+const ACRE_COLUMN_IDS = ['acres'] as const;
+const UNIT_COLUMN_IDS = [...BAG_COLUMN_IDS, ...ACRE_COLUMN_IDS];
+
 function ReportReady({ contracts }: { contracts: SeedContract[] }) {
-  const table = useSeedContractReportTable(contracts);
+  const [quantityMode, setQuantityMode] = useState<QuantityMode>('all');
+  const visibleContracts = useMemo(() => {
+    if (quantityMode === 'bags') {
+      return contracts.filter((contract) => contract.requestedBags != null);
+    }
+    if (quantityMode === 'acres') {
+      return contracts.filter((contract) => contract.requestedAcres != null);
+    }
+    return contracts;
+  }, [contracts, quantityMode]);
+  const table = useSeedContractReportTable(visibleContracts);
+  const tableRef = useRef(table);
+  tableRef.current = table;
+  const unitColumnSnapshotRef = useRef<ColumnVisibilityState | null>(null);
   const [displayedRowCount, setDisplayedRowCount] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const rowLabel = displayedRowCount === 1 ? 'contract' : 'contracts';
+
+  useEffect(() => {
+    const currentTable = tableRef.current;
+
+    if (quantityMode === 'all') {
+      const snapshot = unitColumnSnapshotRef.current;
+      if (!snapshot) return;
+      unitColumnSnapshotRef.current = null;
+      currentTable.setColumnVisibility((prev) => {
+        const next = { ...prev };
+        for (const id of UNIT_COLUMN_IDS) {
+          if (snapshot[id] === false) next[id] = false;
+          else delete next[id];
+        }
+        return next;
+      });
+      return;
+    }
+
+    if (!unitColumnSnapshotRef.current) {
+      const current = currentTable.state.columnVisibility;
+      unitColumnSnapshotRef.current = Object.fromEntries(
+        UNIT_COLUMN_IDS.map((id) => [id, current[id] === false ? false : true]),
+      );
+    }
+
+    const hideIds = quantityMode === 'bags' ? ACRE_COLUMN_IDS : BAG_COLUMN_IDS;
+    const showIds = quantityMode === 'bags' ? BAG_COLUMN_IDS : ACRE_COLUMN_IDS;
+
+    currentTable.setColumnVisibility((prev) => {
+      const next = { ...prev };
+      for (const id of hideIds) next[id] = false;
+      for (const id of showIds) delete next[id];
+      return next;
+    });
+  }, [quantityMode]);
 
   const handlePreviewExcel = () => {
     if (isExporting) return;
@@ -68,6 +124,26 @@ function ReportReady({ contracts }: { contracts: SeedContract[] }) {
             Total {displayedRowCount} {rowLabel}
           </Badge>
         ) : null}
+        <Button
+          type="button"
+          variant={quantityMode === 'bags' ? 'default' : 'outline'}
+          size="sm"
+          className="min-h-11 shrink-0 sm:min-h-8"
+          aria-pressed={quantityMode === 'bags'}
+          onClick={() => setQuantityMode((mode) => (mode === 'bags' ? 'all' : 'bags'))}
+        >
+          Show Bags
+        </Button>
+        <Button
+          type="button"
+          variant={quantityMode === 'acres' ? 'default' : 'outline'}
+          size="sm"
+          className="min-h-11 shrink-0 sm:min-h-8"
+          aria-pressed={quantityMode === 'acres'}
+          onClick={() => setQuantityMode((mode) => (mode === 'acres' ? 'all' : 'acres'))}
+        >
+          Show Acres
+        </Button>
         <ViewFiltersSheet table={table} />
         <Button
           type="button"
