@@ -4,19 +4,26 @@ import { invalidateFieldQueries } from '@/features/farmer-profile/fields/api/inv
 import type { FieldMessageResponse } from '@/features/farmer-profile/fields/types';
 import apiClient, { getApiErrorMessage } from '@/lib/api-client';
 
+export type DeleteFieldVariables = {
+  id: string;
+  farmerId?: string;
+};
+
 export function useDeleteField() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: ['farmer-fields', 'delete'],
-    mutationFn: async (id: string) => {
-      const { data } = await apiClient.delete<FieldMessageResponse>(`/v1/field-operations/fields/${id}`);
+    mutationFn: async ({ id }: DeleteFieldVariables) => {
+      const { data } = await apiClient.delete<FieldMessageResponse>(
+        `/v1/field-operations/fields/${id}`,
+      );
       return data;
     },
     retry: false,
     meta: { suppressGlobalError: true },
-    onSuccess: async (data) => {
-      await invalidateFieldQueries(queryClient);
+    onSuccess: async (data, variables) => {
+      await invalidateFieldQueries(queryClient, { farmerId: variables.farmerId });
       toast.success(data.message || 'Field deleted successfully.', {
         position: 'bottom-right',
       });

@@ -15,13 +15,16 @@ export function useUpdateField() {
   return useMutation({
     mutationKey: ['farmer-fields', 'update'],
     mutationFn: async ({ id, body }: UpdateFieldVariables) => {
-      const { data } = await apiClient.put<FieldResponse>(`/v1/field-operations/fields/${id}`, body);
+      const { data } = await apiClient.put<FieldResponse>(
+        `/v1/field-operations/fields/${id}`,
+        body,
+      );
       return data.data;
     },
     retry: false,
     meta: { suppressGlobalError: true },
     onSuccess: async (field) => {
-      await invalidateFieldQueries(queryClient);
+      await invalidateFieldQueries(queryClient, { farmerId: field.farmerId });
       toast.success('Field updated', {
         description: `${field.name} was saved.`,
         position: 'bottom-right',

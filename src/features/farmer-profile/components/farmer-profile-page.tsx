@@ -13,7 +13,7 @@ import { useFarmerProfile } from '@/features/farmer-profile/api/use-farmer-profi
 import { FarmerDetailsCard } from '@/features/farmer-profile/components/farmer-details-card';
 import { FarmerProfileTabs } from '@/features/farmer-profile/components/farmer-profile-tabs';
 import { toFarmerProfileView } from '@/features/farmer-profile/lib/to-profile-view';
-import { pivotFarmerStock } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
+import { pivotFarmerStock } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 import { useFarmerStock } from '@/features/transfer-stock/api/use-farmer-stock';
 import { getApiErrorMessage, getHttpStatusFromError } from '@/lib/api-client';
 

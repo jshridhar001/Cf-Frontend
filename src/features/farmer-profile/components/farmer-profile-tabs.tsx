@@ -16,7 +16,7 @@ import {
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { LotReceiptFarmerContact } from '@/features/seed-dispatch/components/lot-receipt-dialog';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
-import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
+import type { FarmerStockSummary } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 
 const tabs = [
   {

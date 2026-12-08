@@ -71,7 +71,7 @@ function toContractFarmer(profile: ApiFarmerProfile): SeedContractFarmer {
 }
 
 function toContractRequisition(requisition: ProfileRequisition): SeedContractRequisition {
-  return { ...requisition };
+  return { ...requisition, createdBy: null };
 }
 
 function groupRequisitionsByContract(requisitions: ProfileRequisition[]) {
@@ -96,7 +96,7 @@ function toDispatchStop(
   if (stop.requisitionId) {
     const full = requisitions.get(stop.requisitionId);
     if (full) {
-      requisition = { ...full };
+      requisition = { ...full, createdBy: null };
     } else if (stop.requisition) {
       requisition = {
         ...stop.requisition,
@@ -106,6 +106,7 @@ function toDispatchStop(
         approvedAt: null,
         rejectedAt: null,
         createdAt: '',
+        createdBy: null,
       };
     }
   }
@@ -134,9 +135,11 @@ function toSeedDispatch(
   contracts: Map<string, SeedDispatchContract>,
   requisitions: Map<string, ProfileRequisition>,
 ): SeedDispatch {
-  const { stops, ...rest } = dispatch;
+  const { stops, createdById, ...rest } = dispatch;
+  void createdById;
   return {
     ...rest,
+    createdBy: null,
     dispatchRequisitions: stops.flatMap((stop) => {
       const mapped = toDispatchStop(stop, contracts, requisitions);
       return mapped ? [mapped] : [];

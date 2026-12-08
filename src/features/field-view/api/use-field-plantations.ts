@@ -1,18 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { plantationKeys } from '@/features/field-view/api/query-keys';
-import type { PlantationsResponse } from '@/features/field-view/types/plantation';
+import type { Plantation, PlantationsResponse } from '@/features/field-view/types/plantation';
 import apiClient from '@/lib/api-client';
 
-export function useFieldPlantations(fieldId: string) {
-  return useQuery({
+async function fetchFieldPlantations(fieldId: string): Promise<Plantation[]> {
+  const { data } = await apiClient.get<PlantationsResponse>('/v1/field-operations/plantations', {
+    params: { fieldId },
+  });
+  return data.data;
+}
+
+export function fieldPlantationsQueryOptions(fieldId: string) {
+  return queryOptions({
     queryKey: plantationKeys.list(fieldId),
-    queryFn: async () => {
-      const { data } = await apiClient.get<PlantationsResponse>('/v1/field-operations/plantations', {
-        params: { fieldId },
-      });
-      return data.data;
-    },
+    queryFn: () => fetchFieldPlantations(fieldId),
     enabled: Boolean(fieldId),
     retry: false,
   });
+}
+
+export function useFieldPlantations(fieldId: string) {
+  return useQuery(fieldPlantationsQueryOptions(fieldId));
 }

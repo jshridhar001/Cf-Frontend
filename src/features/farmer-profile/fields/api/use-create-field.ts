@@ -16,7 +16,7 @@ export function useCreateField() {
     retry: false,
     meta: { suppressGlobalError: true },
     onSuccess: async (field) => {
-      await invalidateFieldQueries(queryClient);
+      await invalidateFieldQueries(queryClient, { farmerId: field.farmerId });
       toast.success('Field created', {
         description: `${field.name} has been added.`,
         position: 'bottom-right',

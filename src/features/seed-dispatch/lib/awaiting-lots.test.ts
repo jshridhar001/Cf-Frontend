@@ -137,6 +137,7 @@ describe('buildAwaitingLots', () => {
               approvedAt: null,
               rejectedAt: null,
               createdAt: '2026-01-15T00:00:00.000Z',
+              createdBy: null,
             },
             sizeLines: [
               {

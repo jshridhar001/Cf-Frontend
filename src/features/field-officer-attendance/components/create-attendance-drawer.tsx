@@ -18,11 +18,13 @@ export function CreateAttendanceDrawer({ open, onOpenChange }: CreateAttendanceD
       description="Record start and end times, optional fields visited, and remarks for the day."
       isMutating={isCreating}
     >
-      <AttendanceForm
-        mode="create"
-        onSuccess={() => onOpenChange(false)}
-        onCancel={() => onOpenChange(false)}
-      />
+      {open ? (
+        <AttendanceForm
+          mode="create"
+          onSuccess={() => onOpenChange(false)}
+          onCancel={() => onOpenChange(false)}
+        />
+      ) : null}
     </MasterFormDrawer>
   );
 }

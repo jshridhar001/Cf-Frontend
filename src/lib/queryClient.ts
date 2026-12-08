@@ -56,8 +56,9 @@ export const queryClient = new QueryClient({
 
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60,
-      gcTime: 1000 * 60 * 5,
+      // Prefer mutation invalidation for freshness; avoid focus refetch storms on heavy lists/reports.
+      staleTime: 1000 * 60 * 3,
+      gcTime: 1000 * 60 * 10,
       refetchOnWindowFocus: true,
       refetchOnReconnect: true,
       refetchOnMount: true,

@@ -7,6 +7,7 @@ import type { MeResponse } from '../types';
 import { authKeys } from './query-keys';
 
 const TIMEOUT_RETRY_MS = 1000;
+const MAX_TIMEOUT_RETRIES = 10;
 
 function delay(ms: number) {
   return new Promise((resolve) => {
@@ -35,6 +36,8 @@ async function fetchMe(): Promise<MeResponse | null> {
 
   if (!getAuthToken()) return null;
 
+  let timeoutAttempts = 0;
+
   for (;;) {
     try {
       const { data } = await apiClient.get<MeResponse>('/me');
@@ -44,6 +47,10 @@ async function fetchMe(): Promise<MeResponse | null> {
         return null;
       }
       if (isConnectionTimeout(error)) {
+        timeoutAttempts += 1;
+        if (timeoutAttempts >= MAX_TIMEOUT_RETRIES) {
+          throw error;
+        }
         await delay(TIMEOUT_RETRY_MS);
         continue;
       }

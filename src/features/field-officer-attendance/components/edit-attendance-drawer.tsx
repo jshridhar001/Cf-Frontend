@@ -24,7 +24,7 @@ export function EditAttendanceDrawer({
       description="Update times, optional visited fields, or remarks for this day."
       isMutating={isUpdating}
     >
-      {attendance ? (
+      {open && attendance ? (
         <AttendanceForm
           key={attendance.id}
           mode="edit"

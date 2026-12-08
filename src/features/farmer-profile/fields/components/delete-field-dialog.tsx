@@ -54,7 +54,7 @@ export function DeleteFieldDialog({
             disabled={isPending || !field}
             onClick={() => {
               if (!field) return;
-              void deleteField(field.id)
+              void deleteField({ id: field.id, farmerId: field.farmerId })
                 .then(() => {
                   onOpenChange(false);
                   onDeleted?.();

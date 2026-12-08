@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
+import { AppErrorBoundary } from '@/components/app-error-boundary';
 import { TanStackAppDevtools } from '@/components/tanstack-devtools';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
@@ -10,14 +11,16 @@ import { router } from './router';
 
 export function Providers() {
   return (
-    <ThemeProvider>
-      <TooltipProvider delayDuration={0}>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} context={{ queryClient }} />
-          <Toaster />
-          {env.enableDevtools ? <TanStackAppDevtools router={router} /> : null}
-        </QueryClientProvider>
-      </TooltipProvider>
-    </ThemeProvider>
+    <AppErrorBoundary>
+      <ThemeProvider>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} context={{ queryClient }} />
+            <Toaster />
+            {env.enableDevtools ? <TanStackAppDevtools router={router} /> : null}
+          </QueryClientProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </AppErrorBoundary>
   );
 }

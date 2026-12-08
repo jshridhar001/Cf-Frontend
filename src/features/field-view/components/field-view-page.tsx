@@ -1,5 +1,6 @@
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -17,6 +18,7 @@ export function FieldViewPage({ farmerId, fieldId }: { farmerId: string; fieldId
   const { data: field, isPending, isError } = useField(fieldId);
   const survey = field?.geoLocation ? getFieldSurvey(field.geoLocation) : null;
   const missing = !isPending && (isError || !field);
+  const [tab, setTab] = useState('activities');
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -58,7 +60,7 @@ export function FieldViewPage({ farmerId, fieldId }: { farmerId: string; fieldId
             )}
             <FieldMapDetailsCard field={field} survey={survey} />
           </div>
-          <Tabs defaultValue="activities" className="w-full">
+          <Tabs value={tab} onValueChange={setTab} className="w-full">
             <TabsList className="w-full">
               <TabsTrigger value="activities">Field Activities</TabsTrigger>
               <TabsTrigger value="visits">Field Visits</TabsTrigger>
@@ -67,7 +69,7 @@ export function FieldViewPage({ farmerId, fieldId }: { farmerId: string; fieldId
               <FieldActivitiesTab fieldId={field.id} fieldAcres={field.acres} />
             </TabsContent>
             <TabsContent value="visits">
-              <FieldVisitsTab fieldId={field.id} />
+              {tab === 'visits' ? <FieldVisitsTab fieldId={field.id} /> : null}
             </TabsContent>
           </Tabs>
         </>

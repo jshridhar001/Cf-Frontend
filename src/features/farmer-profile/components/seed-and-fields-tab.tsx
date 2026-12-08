@@ -28,8 +28,8 @@ import { FieldPlotMap } from '@/features/farmer-profile/fields/components/field-
 import { ViewFieldMapDialog } from '@/features/farmer-profile/fields/components/view-field-map-dialog';
 import { getFieldSurvey } from '@/features/farmer-profile/fields/lib/field-survey';
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
-import { FarmerStockSummaryTable } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/components/farmer-stock-summary-table';
-import type { FarmerStockSummary } from '@/legacy/features/farmers/farmer-profile/seed-and-fields-tab/lib/pivot-farmer-stock';
+import { FarmerStockSummaryTable } from '@/features/farmer-profile/components/farmer-stock-summary-table';
+import type { FarmerStockSummary } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 
 export function SeedAndFieldsTab({
   stock,
