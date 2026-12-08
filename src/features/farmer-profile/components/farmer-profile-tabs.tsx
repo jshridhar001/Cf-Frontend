@@ -8,6 +8,11 @@ import { SeedContractsTab } from '@/features/farmer-profile/components/seed-cont
 import { SeedDispatchTab } from '@/features/farmer-profile/components/seed-dispatch-tab';
 import { SeedRequisitionTab } from '@/features/farmer-profile/components/seed-requisition-tab';
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
+import {
+  defaultFarmerProfileTab,
+  farmerProfileTabsForRole,
+  type FarmerProfileTabValue,
+} from '@/features/farmer-profile/lib/farmer-profile-tabs';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { LotReceiptFarmerContact } from '@/features/seed-dispatch/components/lot-receipt-dialog';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
@@ -17,32 +22,30 @@ const tabs = [
   {
     label: 'Seed contracts',
     shortLabel: 'Contracts',
-    value: 'contracts',
+    value: 'contracts' as const,
     icon: FileText,
   },
   {
     label: 'Seed requisitions',
     shortLabel: 'Requisitions',
-    value: 'requisitions',
+    value: 'requisitions' as const,
     icon: ClipboardList,
   },
   {
     label: 'Seed dispatch',
     shortLabel: 'Dispatch',
-    value: 'dispatch',
+    value: 'dispatch' as const,
     icon: Truck,
   },
   {
     label: 'Seed & fields',
     shortLabel: 'Fields',
-    value: 'fields',
+    value: 'fields' as const,
     icon: Sprout,
   },
-] as const;
+];
 
-type TabValue = (typeof tabs)[number]['value'];
-
-const FIELD_OFFICER_TAB_VALUES = new Set<TabValue>(['dispatch', 'fields']);
+type TabValue = FarmerProfileTabValue;
 
 export function FarmerProfileTabs({
   contracts,
@@ -62,18 +65,21 @@ export function FarmerProfileTabs({
   const { data: me } = useMe();
   const isFieldOfficer = isFieldOfficerRole(me?.user.role);
 
-  const visibleTabs = useMemo(
-    () =>
-      isFieldOfficer ? tabs.filter((tab) => FIELD_OFFICER_TAB_VALUES.has(tab.value)) : [...tabs],
+  const visibleTabValues = useMemo(
+    () => new Set(farmerProfileTabsForRole(isFieldOfficer)),
     [isFieldOfficer],
   );
+  const visibleTabs = useMemo(
+    () => tabs.filter((tab) => visibleTabValues.has(tab.value)),
+    [visibleTabValues],
+  );
 
-  const defaultTab: TabValue = isFieldOfficer ? 'fields' : 'contracts';
+  const defaultTab = defaultFarmerProfileTab(isFieldOfficer);
   const [activeTab, setActiveTab] = useState<TabValue>(defaultTab);
 
   useEffect(() => {
     if (!visibleTabs.some((tab) => tab.value === activeTab)) {
-      setActiveTab(isFieldOfficer ? 'fields' : (visibleTabs[0]?.value ?? 'contracts'));
+      setActiveTab(defaultFarmerProfileTab(isFieldOfficer));
     }
   }, [activeTab, isFieldOfficer, visibleTabs]);
 

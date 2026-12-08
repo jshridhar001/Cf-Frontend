@@ -1,6 +1,5 @@
 import { useForm } from '@tanstack/react-form';
 import { Loader2 } from 'lucide-react';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -15,32 +14,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useField } from '@/features/farmer-profile/fields/api/use-field';
 import { useUpdateField } from '@/features/farmer-profile/fields/api/use-update-field';
 import { FieldGeoInput } from '@/features/farmer-profile/fields/components/field-geo-input';
+import { editFieldFormSchema } from '@/features/farmer-profile/fields/lib/create-field-form-schema';
 import { normalizeGeoLocationForStorage } from '@/features/farmer-profile/fields/lib/normalize-geo-location';
-import { parseGeoLocationInput } from '@/features/farmer-profile/fields/lib/parse-geo-location';
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import { getApiErrorMessage } from '@/lib/api-client';
-
-const positiveAcres = z
-  .string()
-  .trim()
-  .min(1, 'Acres is required')
-  .refine(
-    (value) => /^\d+(\.\d{1,2})?$/.test(value),
-    'Enter a valid number with up to 2 decimal places',
-  )
-  .refine((value) => Number.parseFloat(value) > 0, 'Must be greater than 0');
-
-const editFieldFormSchema = z.object({
-  name: z.string().trim().min(1, 'Field name is required').max(120),
-  acres: positiveAcres,
-  geoLocation: z
-    .string()
-    .trim()
-    .refine(
-      (value) => !value || parseGeoLocationInput(value).success,
-      'Upload a valid KML plot boundary.',
-    ),
-});
 
 function acresInputValue(acres: string) {
   const value = Number.parseFloat(acres);

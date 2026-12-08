@@ -2,12 +2,10 @@ import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useMemo } from 'react';
 import { useMe } from '@/features/auth/api/use-me';
 import { isFieldOfficerRole } from '@/features/auth/lib/authorization';
-
-type ActivityTab = {
-  label: string;
-  value: string;
-  to: string;
-};
+import {
+  type ActivityTab,
+  visibleActivityTabsForRole,
+} from '@/features/field-operations/lib/activity-page-tabs';
 
 type UseActivityPageTabsOptions = {
   tabs: readonly ActivityTab[];
@@ -26,7 +24,7 @@ export function useActivityPageTabs({ tabs }: UseActivityPageTabsOptions) {
   const isFieldOfficer = isFieldOfficerRole(me?.user.role);
 
   const visibleTabs = useMemo(
-    () => (isFieldOfficer ? tabs.filter((tab) => tab.value === 'data-entries') : [...tabs]),
+    () => visibleActivityTabsForRole(tabs, isFieldOfficer),
     [isFieldOfficer, tabs],
   );
 

@@ -1,6 +1,5 @@
 import { useForm } from '@tanstack/react-form';
 import { Loader2 } from 'lucide-react';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -14,32 +13,10 @@ import {
 import { useMe } from '@/features/auth/api/use-me';
 import { useCreateField } from '@/features/farmer-profile/fields/api/use-create-field';
 import { FieldGeoInput } from '@/features/farmer-profile/fields/components/field-geo-input';
+import { createFieldFormSchema } from '@/features/farmer-profile/fields/lib/create-field-form-schema';
 import { getFieldSurveyFromInput } from '@/features/farmer-profile/fields/lib/field-survey';
 import { acresFromSquareMeters } from '@/features/farmer-profile/fields/lib/geo-metrics';
 import { normalizeGeoLocationForStorage } from '@/features/farmer-profile/fields/lib/normalize-geo-location';
-
-const positiveAcres = z
-  .string()
-  .trim()
-  .min(1, 'Acres is required')
-  .refine(
-    (value) => /^\d+(\.\d{1,2})?$/.test(value),
-    'Enter a valid number with up to 2 decimal places',
-  )
-  .refine((value) => Number.parseFloat(value) > 0, 'Must be greater than 0');
-
-const createFieldFormSchema = z.object({
-  name: z.string().trim().min(1, 'Field name is required').max(120),
-  acres: positiveAcres,
-  geoLocation: z
-    .string()
-    .trim()
-    .refine((value) => {
-      if (!value) return true;
-      const survey = getFieldSurveyFromInput(value);
-      return survey !== null && survey.areaSquareMeters > 0;
-    }, 'Upload a valid KML plot boundary.'),
-});
 
 export function AddFieldSheet({
   farmerId,

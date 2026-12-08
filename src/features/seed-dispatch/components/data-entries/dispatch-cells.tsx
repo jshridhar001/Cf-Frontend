@@ -45,7 +45,12 @@ export function LotFarmer({ stop }: { stop: SeedDispatchStop | null }) {
   if (!stop) return <EmptyQuantity />;
 
   const { contract } = stop;
-  const detail = contract.farmer.family?.name ?? null;
+  const familyName = contract.farmer.family?.name?.trim() || null;
+  const farmerName = contract.farmer.name.trim();
+  const detail =
+    familyName && familyName.localeCompare(farmerName, undefined, { sensitivity: 'accent' }) !== 0
+      ? familyName
+      : null;
 
   return (
     <div className="min-w-0">

@@ -2,7 +2,6 @@ import { useForm } from '@tanstack/react-form';
 import { ImagePlus, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   DatePickerInput,
@@ -21,33 +20,14 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateIrrigation } from '@/features/field-view/api/use-create-irrigation';
 import { useUpdateIrrigation } from '@/features/field-view/api/use-update-irrigation';
+import { irrigationFormSchema } from '@/features/field-view/lib/irrigation-form-schema';
 import type { Irrigation } from '@/features/field-view/types/irrigation';
-import { ActivityImageUploadError, uploadActivityImages } from '@/lib/upload-activity-images';
-
-const MAX_IRRIGATION_PHOTOS = 8;
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const ACCEPTED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-const irrigationFormSchema = z
-  .object({
-    cycleNumber: z
-      .string()
-      .trim()
-      .min(1, 'Enter the cycle number.')
-      .regex(/^[1-9]\d*$/, 'Enter a whole number greater than 0.'),
-    startDate: z.string().min(1, 'Select a start date.'),
-    endDate: z.string().min(1, 'Select an end date.'),
-    remarks: z.string(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.startDate && value.endDate && value.endDate < value.startDate) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['endDate'],
-        message: 'End date must be on or after the start date.',
-      });
-    }
-  });
+import {
+  ACTIVITY_PHOTO_MAX_COUNT,
+  ActivityImageUploadError,
+  selectActivityPhotos,
+  uploadActivityImages,
+} from '@/lib/upload-activity-images';
 
 type IrrigationPhoto = {
   id: string;
@@ -226,36 +206,19 @@ function AddIrrigationForm({
 
   function addPhotos(fileList: FileList | null) {
     if (!fileList?.length) return;
-    const room = MAX_IRRIGATION_PHOTOS - photos.length;
-    const accepted: IrrigationPhoto[] = [];
-    let rejected = false;
-    let overLimit = false;
-
-    for (const file of fileList) {
-      if (accepted.length >= room) {
-        overLimit = true;
-        break;
-      }
-      if (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) {
-        rejected = true;
-        continue;
-      }
-      accepted.push({
-        id: crypto.randomUUID(),
-        file,
-        url: URL.createObjectURL(file),
-        remoteUrl: null,
-      });
+    const selection = selectActivityPhotos(fileList, photos.length);
+    if (selection.accepted.length > 0) {
+      setPhotos((current) => [
+        ...current,
+        ...selection.accepted.map((file) => ({
+          id: crypto.randomUUID(),
+          file,
+          url: URL.createObjectURL(file),
+          remoteUrl: null,
+        })),
+      ]);
     }
-
-    if (accepted.length > 0) setPhotos((current) => [...current, ...accepted]);
-    if (rejected) {
-      setPhotoError('Only JPEG, PNG, or WebP files up to 8 MB are allowed.');
-    } else if (overLimit) {
-      setPhotoError('You can add up to 8 photos.');
-    } else {
-      setPhotoError(null);
-    }
+    setPhotoError(selection.error);
   }
 
   function removePhoto(id: string) {
@@ -367,7 +330,7 @@ function AddIrrigationForm({
           <div className="flex items-center justify-between gap-2">
             <FieldLabel>Photos</FieldLabel>
             <span className="text-sm text-muted-foreground">
-              {photos.length}/{MAX_IRRIGATION_PHOTOS}
+              {photos.length}/{ACTIVITY_PHOTO_MAX_COUNT}
             </span>
           </div>
           {photos.length > 0 ? (
@@ -404,7 +367,7 @@ function AddIrrigationForm({
             type="button"
             variant="outline"
             className="h-11 w-full"
-            disabled={photos.length >= MAX_IRRIGATION_PHOTOS || uploading}
+            disabled={photos.length >= ACTIVITY_PHOTO_MAX_COUNT || uploading}
             onClick={() => fileInputRef.current?.click()}
           >
             <ImagePlus />

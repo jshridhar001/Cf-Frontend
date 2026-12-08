@@ -69,6 +69,7 @@ export function SeedDispatchTab({
           data={rows}
           onDisplayedRowCountChange={setDisplayedRowCount}
           enableLotReceive={enableLotReceive}
+          hideFarmerName={enableLotReceive}
           onReceiveLot={enableLotReceive ? (stop) => openReceive(stop) : undefined}
         />
       </PageCardContent>

@@ -151,9 +151,22 @@ interface SeedDispatchesTableProps {
   data: SeedDispatch[];
   onDisplayedRowCountChange?: (count: number) => void;
   enableLotReceive?: boolean;
+  /** Hide farmer name on mobile cards (e.g. farmer profile already identifies them). */
+  hideFarmerName?: boolean;
   onReceiveLot?: (stop: SeedDispatchStop, dispatch: SeedDispatch) => void;
   onNullify?: (dispatch: SeedDispatch) => void;
 }
+
+function MobileDetailRow({ label, value }: { label: string; value: React.ReactNode }) {
+  if (value == null || value === '') return null;
+  return (
+    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 font-medium break-words">{value}</dd>
+    </div>
+  );
+}
+
 
 function ReceiveLotButton({ className, onClick }: { className?: string; onClick: () => void }) {
   return (
@@ -201,6 +214,7 @@ export function SeedDispatchesTable({
   data,
   onDisplayedRowCountChange,
   enableLotReceive = false,
+  hideFarmerName = false,
   onReceiveLot,
   onNullify,
 }: SeedDispatchesTableProps) {
@@ -432,148 +446,129 @@ export function SeedDispatchesTable({
               const dispatch = row.original;
               const stops =
                 dispatch.dispatchRequisitions.length > 0 ? dispatch.dispatchRequisitions : [null];
-              const details = [
-                ['Truck number', dispatch.truckNumber],
-                ['Driver mobile', dispatch.driverMobile],
-                ['Gate pass', dispatch.manualGatePassNumber],
-                ['Net weight', dispatch.netWeight],
-                ['system_entry_date', formatContractDate(dispatch.createdAt)],
+              const tripDetails = [
+                { label: 'Truck', value: dispatch.truckNumber },
+                { label: 'Driver', value: dispatch.driverMobile },
+                { label: 'Gate pass', value: dispatch.manualGatePassNumber },
+                { label: 'Net weight', value: dispatch.netWeight },
+                { label: 'Recorded', value: formatContractDate(dispatch.createdAt) },
               ] as const;
 
               return (
-                <Item key={row.id} variant="outline" size="sm" className="items-start">
-                  <ItemHeader className="gap-3">
-                    <ItemContent className="min-w-0">
-                      <ItemTitle>{dispatch.toLocation}</ItemTitle>
-                      <ItemDescription>
-                        {formatContractDate(dispatch.dispatchDate) ?? '—'}
-                      </ItemDescription>
-                    </ItemContent>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <SeedDispatchStatusBadge status={dispatch.status} />
-                      {onNullify && dispatch.status !== 'NULL' ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          aria-label={`Mark dispatch ${dispatch.truckNumber} as null`}
-                          onClick={() => onNullify(dispatch)}
-                        >
-                          <BanIcon />
-                        </Button>
-                      ) : null}
-                    </div>
-                  </ItemHeader>
-                  <ItemContent>
-                    {details.map(([label, value]) =>
-                      value ? (
-                        <ItemDescription key={label}>
-                          {label}: {value}
+                <Item key={row.id} variant="outline" size="sm" className="items-stretch gap-0 p-0">
+                  <div className="flex flex-col gap-3 p-3.5">
+                    <ItemHeader className="gap-3">
+                      <ItemContent className="min-w-0 gap-0.5">
+                        <ItemTitle className="text-base leading-snug">
+                          {dispatch.toLocation}
+                        </ItemTitle>
+                        <ItemDescription>
+                          Dispatched {formatContractDate(dispatch.dispatchDate) ?? '—'}
                         </ItemDescription>
-                      ) : null,
-                    )}
-                    {stops.map((stop) => (
+                      </ItemContent>
+                      <div className="flex shrink-0 items-start gap-1">
+                        <SeedDispatchStatusBadge status={dispatch.status} />
+                        {onNullify && dispatch.status !== 'NULL' ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="size-8 min-h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            aria-label={`Mark dispatch ${dispatch.truckNumber} as null`}
+                            onClick={() => onNullify(dispatch)}
+                          >
+                            <BanIcon />
+                          </Button>
+                        ) : null}
+                      </div>
+                    </ItemHeader>
+
+                    <dl className="flex flex-col gap-1.5">
+                      {tripDetails.map(({ label, value }) => (
+                        <MobileDetailRow key={label} label={label} value={value} />
+                      ))}
+                    </dl>
+                  </div>
+
+                  {stops.map((stop) => {
+                    const sizeLines =
+                      stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null];
+                    const canReceive =
+                      enableLotReceive &&
+                      stop &&
+                      canReceiveLot(stop, dispatch.status) &&
+                      onReceiveLot;
+
+                    return (
                       <div
                         key={stop?.id ?? dispatch.id}
-                        className="flex flex-col gap-2 border-t border-border pt-2 first:border-t-0 first:pt-0"
+                        className="flex flex-col gap-3 border-t border-border px-3.5 py-3.5"
                       >
-                        <LotFarmer stop={stop} />
-                        <div className="flex flex-col gap-2 text-sm">
-                          <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground">Status</span>
-                            {stop ? (
-                              <SeedDispatchStopStatusBadge status={stop.status} />
-                            ) : (
-                              <LotText value={null} />
-                            )}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex min-w-0 flex-col gap-1">
+                            {!hideFarmerName ? <LotFarmer stop={stop} /> : null}
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                Lot
+                              </span>
+                              {stop ? (
+                                <SeedDispatchStopStatusBadge status={stop.status} />
+                              ) : (
+                                <LotText value={null} />
+                              )}
+                            </div>
                           </div>
-                          {enableLotReceive &&
-                          stop &&
-                          canReceiveLot(stop, dispatch.status) &&
-                          onReceiveLot ? (
-                            <ReceiveLotButton
-                              className="min-h-11 w-fit"
-                              onClick={() => onReceiveLot(stop, dispatch)}
-                            />
+                          {lotStation(stop) ? (
+                            <span className="rounded-md bg-muted/50 px-2 py-1 text-xs text-muted-foreground">
+                              {lotStation(stop)}
+                            </span>
                           ) : null}
                         </div>
-                        <div className="text-sm">
-                          <span className="text-muted-foreground">Station: </span>
-                          <LotText value={lotStation(stop)} />
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Contract bags</span>
-                            <LotQuantity value={lotContractBags(stop)} />
-                          </div>
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Contract acres qty</span>
-                            <LotQuantity value={lotContractAcres(stop)} />
-                          </div>
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Requested bags</span>
-                            <LotQuantity value={lotRequestedBags(stop)} />
-                          </div>
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-muted-foreground">Requested acres</span>
-                            <LotQuantity value={lotRequestedAcres(stop)} />
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-2 text-sm">
-                          <div>
-                            <span className="text-muted-foreground">Variety dispatched: </span>
+
+                        {canReceive && stop && onReceiveLot ? (
+                          <ReceiveLotButton
+                            className="min-h-11 w-full justify-center"
+                            onClick={() => onReceiveLot(stop, dispatch)}
+                          />
+                        ) : null}
+
+                        <div className="flex flex-col gap-2 rounded-xl border bg-muted/20 p-3">
+                          <div className="text-sm font-semibold">
                             <LotText value={lotVariety(stop)} />
                           </div>
-                          {(stop && stop.sizeLines.length > 0 ? stop.sizeLines : [null]).map(
-                            (line, lineIndex) => (
-                              <div
-                                key={line?.id ?? `${stop?.id ?? dispatch.id}-${lineIndex}`}
-                                className="grid grid-cols-2 gap-x-3 gap-y-1"
-                              >
+                          {sizeLines.map((line, lineIndex) => (
+                            <div
+                              key={line?.id ?? `${stop?.id ?? dispatch.id}-${lineIndex}`}
+                              className="flex flex-col gap-1 border-t border-border/70 pt-2 first:border-t-0 first:pt-0"
+                            >
+                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+                                <span className="font-medium tabular-nums">
+                                  <LotQuantity value={lotBagQuantity(line)} /> bags
+                                </span>
+                                <span className="text-muted-foreground">·</span>
                                 <span>
-                                  <span className="text-muted-foreground">Seed size: </span>
                                   <LotText value={lotSize(line)} />
                                 </span>
+                                <span className="text-muted-foreground">·</span>
                                 <span>
-                                  <span className="text-muted-foreground">Generation: </span>
                                   <LotText value={lotGeneration(line)} />
                                 </span>
-                                <span>
-                                  <span className="text-muted-foreground">Quantity: </span>
-                                  <LotQuantity value={lotBagQuantity(line)} />
-                                </span>
-                                <span>
-                                  <span className="text-muted-foreground">from_cold_storage: </span>
-                                  <LotText value={lotColdStorage(line)} />
-                                </span>
                               </div>
-                            ),
-                          )}
+                              {lotColdStorage(line) ? (
+                                <p className="text-xs text-muted-foreground">
+                                  From {lotColdStorage(line)}
+                                </p>
+                              ) : null}
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    ))}
-                  </ItemContent>
+                    );
+                  })}
                 </Item>
               );
             })
-          : null}
-        {visibleDispatches.length > 0 ? (
-          <Item variant="outline" size="sm" className="items-start">
-            <ItemHeader>
-              <ItemTitle>Total</ItemTitle>
-            </ItemHeader>
-            <ItemContent>
-              <ItemDescription>Contract bags: {totals.contractedBags ?? '—'}</ItemDescription>
-              <ItemDescription>Contract acres qty: {totals.contractedAcres ?? '—'}</ItemDescription>
-              <ItemDescription>Requested bags: {totals.requestedBags ?? '—'}</ItemDescription>
-              <ItemDescription>Requested acres: {totals.requestedAcres ?? '—'}</ItemDescription>
-              <ItemDescription>
-                Quantity: <span className="tabular-nums">{totals.quantity}</span>
-              </ItemDescription>
-            </ItemContent>
-          </Item>
-        ) : (
+          : (
           <div className="rounded-2xl border px-3 py-8 text-center text-sm text-muted-foreground">
             No results.
           </div>

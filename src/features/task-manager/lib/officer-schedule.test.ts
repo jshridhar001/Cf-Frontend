@@ -121,4 +121,66 @@ describe('officer schedule', () => {
     expect(lastDay.todayInRange).toBe(true);
     expect(after.todayInRange).toBe(false);
   });
+
+  it('excludes DONE tasks from the schedule while keeping other statuses', () => {
+    const schedule = buildOfficerSchedule(
+      [
+        task({ id: 'done-1', status: 'DONE' }),
+        task({
+          id: 'pending-1',
+          status: 'PENDING',
+          activityType: 'DEHAULMING',
+          startDate: '2026-11-06',
+          endDate: '2026-11-08',
+        }),
+        task({
+          id: 'cancelled-1',
+          status: 'CANCELLED',
+          activityType: 'STRIP_TEST_PRE_DEHAULMING',
+          startDate: '2026-11-09',
+          endDate: '2026-11-10',
+        }),
+        task({
+          id: 'progress-1',
+          status: 'IN_PROGRESS',
+          activityType: 'HARVESTING_ADVISORY',
+          startDate: '2026-11-11',
+          endDate: '2026-11-12',
+        }),
+      ],
+      '2026-10-25',
+    );
+
+    expect(schedule.taskCount).toBe(3);
+    expect(schedule.fieldCount).toBe(1);
+    expect(schedule.tasks.find((item) => item.id === 'done-1')).toBeUndefined();
+    expect(schedule.tasks.map((item) => item.id)).toEqual(
+      expect.arrayContaining(['pending-1', 'cancelled-1', 'progress-1']),
+    );
+    const bars = schedule.tasks.find((item) => item.type === 'summary')?.activities ?? [];
+    expect(bars.map((item) => item.id)).toEqual(['pending-1', 'cancelled-1', 'progress-1']);
+  });
+
+  it('drops a field row when all of its tasks are DONE', () => {
+    const schedule = buildOfficerSchedule(
+      [
+        task({ id: 'done-only', status: 'DONE' }),
+        task({
+          id: 'other-field',
+          fieldId: 'field-a',
+          status: 'PENDING',
+          startDate: '2026-11-06',
+          endDate: '2026-11-08',
+          field: { id: 'field-a', name: 'North plot', acres: '2', farmerId: 'farmer-1', farmer },
+        }),
+      ],
+      '2026-10-25',
+    );
+
+    expect(schedule.fieldCount).toBe(1);
+    expect(schedule.taskCount).toBe(1);
+    expect(schedule.tasks.filter((item) => item.type === 'summary').map((item) => item.fieldName)).toEqual([
+      'North plot',
+    ]);
+  });
 });

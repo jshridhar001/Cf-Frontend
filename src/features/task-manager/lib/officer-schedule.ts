@@ -77,6 +77,7 @@ function placeActivity(start: Date, end: Date, rangeStart: Date, rangeEnd: Date)
 export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): OfficerSchedule {
   const officerName = tasks[0]?.assignedOfficer?.name || 'Officer';
   const dated = tasks.flatMap((task) => {
+    if (task.status === 'DONE') return [];
     const start = parseDateOnlyString(task.startDate);
     const end = parseDateOnlyString(task.endDate);
     return start && end ? [{ task, start, end }] : [];

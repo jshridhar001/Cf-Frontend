@@ -2,7 +2,6 @@ import { useForm } from '@tanstack/react-form';
 import { ImagePlus, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import { SearchableOptionCombobox } from '@/components/searchable-option-combobox';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,54 +21,16 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useCreatePlantation } from '@/features/field-view/api/use-create-plantation';
 import { useUpdatePlantation } from '@/features/field-view/api/use-update-plantation';
+import { createPlantationFormSchema } from '@/features/field-view/lib/plantation-form-schema';
 import type { Plantation } from '@/features/field-view/types/plantation';
 import { useSeedSizes } from '@/features/master/api/use-seed-sizes';
 import { useVarieties } from '@/features/master/api/use-varieties';
-import { ActivityImageUploadError, uploadActivityImages } from '@/lib/upload-activity-images';
-
-const MAX_PLANTATION_PHOTOS = 8;
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const ACCEPTED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-
-function createPlantationFormSchema(fieldAcres: number | null) {
-  return z
-    .object({
-      varietyId: z.string().min(1, 'Select a variety.'),
-      seedSizeId: z.string().min(1, 'Select a seed size.'),
-      bagsUsed: z
-        .string()
-        .trim()
-        .min(1, 'Enter the bags used.')
-        .regex(/^[1-9]\d*$/, 'Enter a whole number greater than 0.'),
-      acresPlanted: z
-        .string()
-        .trim()
-        .min(1, 'Enter the acres planted.')
-        .refine((value) => /^\d+(\.\d{1,2})?$/.test(value) && Number(value) > 0, {
-          message: 'Enter a number greater than 0.',
-        }),
-      startDate: z.string().min(1, 'Select a start date.'),
-      endDate: z.string().min(1, 'Select an end date.'),
-      remarks: z.string(),
-    })
-    .superRefine((value, ctx) => {
-      if (value.startDate && value.endDate && value.endDate < value.startDate) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['endDate'],
-          message: 'End date must be on or after the start date.',
-        });
-      }
-      if (fieldAcres == null || !/^\d+(\.\d{1,2})?$/.test(value.acresPlanted)) return;
-      if (Number(value.acresPlanted) > fieldAcres) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['acresPlanted'],
-          message: 'Planted acres cannot exceed the field acres.',
-        });
-      }
-    });
-}
+import {
+  ACTIVITY_PHOTO_MAX_COUNT,
+  ActivityImageUploadError,
+  selectActivityPhotos,
+  uploadActivityImages,
+} from '@/lib/upload-activity-images';
 
 type PlantationPhoto = {
   id: string;
@@ -287,36 +248,19 @@ function AddPlantationForm({
 
   function addPhotos(fileList: FileList | null) {
     if (!fileList?.length) return;
-    const room = MAX_PLANTATION_PHOTOS - photos.length;
-    const accepted: PlantationPhoto[] = [];
-    let rejected = false;
-    let overLimit = false;
-
-    for (const file of fileList) {
-      if (accepted.length >= room) {
-        overLimit = true;
-        break;
-      }
-      if (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) {
-        rejected = true;
-        continue;
-      }
-      accepted.push({
-        id: crypto.randomUUID(),
-        file,
-        url: URL.createObjectURL(file),
-        remoteUrl: null,
-      });
+    const selection = selectActivityPhotos(fileList, photos.length);
+    if (selection.accepted.length > 0) {
+      setPhotos((current) => [
+        ...current,
+        ...selection.accepted.map((file) => ({
+          id: crypto.randomUUID(),
+          file,
+          url: URL.createObjectURL(file),
+          remoteUrl: null,
+        })),
+      ]);
     }
-
-    if (accepted.length > 0) setPhotos((current) => [...current, ...accepted]);
-    if (rejected) {
-      setPhotoError('Only JPEG, PNG, or WebP files up to 8 MB are allowed.');
-    } else if (overLimit) {
-      setPhotoError('You can add up to 8 photos.');
-    } else {
-      setPhotoError(null);
-    }
+    setPhotoError(selection.error);
   }
 
   function removePhoto(id: string) {
@@ -515,7 +459,7 @@ function AddPlantationForm({
           <div className="flex items-center justify-between gap-2">
             <FieldLabel>Photos</FieldLabel>
             <span className="text-sm text-muted-foreground">
-              {photos.length}/{MAX_PLANTATION_PHOTOS}
+              {photos.length}/{ACTIVITY_PHOTO_MAX_COUNT}
             </span>
           </div>
           {photos.length > 0 ? (
@@ -552,7 +496,7 @@ function AddPlantationForm({
             type="button"
             variant="outline"
             className="h-11 w-full"
-            disabled={photos.length >= MAX_PLANTATION_PHOTOS || uploading}
+            disabled={photos.length >= ACTIVITY_PHOTO_MAX_COUNT || uploading}
             onClick={() => fileInputRef.current?.click()}
           >
             <ImagePlus />

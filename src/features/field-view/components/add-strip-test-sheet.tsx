@@ -2,7 +2,6 @@ import { useForm } from '@tanstack/react-form';
 import { ImagePlus, Plus, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import { SearchableOptionCombobox } from '@/components/searchable-option-combobox';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +29,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateStripTestGroup } from '@/features/field-view/api/use-create-strip-test-group';
 import { useUpdateStripTestGroup } from '@/features/field-view/api/use-update-strip-test-group';
+import { stripTestGroupFormSchema } from '@/features/field-view/lib/strip-test-form-schema';
 import {
   type CreateStripTestGroupInput,
   isStripTestType,
@@ -42,80 +42,12 @@ import { useTuberSizes } from '@/features/master/api/use-tuber-sizes';
 import type { TuberSize } from '@/features/master/types';
 import { getApiErrorMessage } from '@/lib/api-client';
 import { formatSeedSize } from '@/lib/format-seed-size';
-import { ActivityImageUploadError, uploadActivityImages } from '@/lib/upload-activity-images';
-
-const MAX_STRIP_PHOTOS = 8;
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const ACCEPTED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const DECIMAL = /^(?:0|[1-9]\d*)(?:\.\d{0,3})?$/;
-
-const positiveDecimal = z
-  .string()
-  .refine(isPositiveDecimal, 'Enter a number greater than 0, with up to 3 decimal places.');
-const nonNegativeDecimal = z
-  .string()
-  .refine(isNonNegativeDecimal, 'Enter a number, 0 or greater, with up to 3 decimal places.');
-const positiveInteger = z.string().refine(isPositiveInteger, 'Enter a whole number of at least 1.');
-const nonNegativeInteger = z
-  .string()
-  .refine(isNonNegativeInteger, 'Enter a whole number, 0 or greater.');
-const optionalNonNegativeInteger = z
-  .string()
-  .refine(
-    (value) => value === '' || isNonNegativeInteger(value),
-    'Enter a whole number, 0 or greater.',
-  );
-
-const tuberRecordSchema = z.object({
-  key: z.string(),
-  tuberSizeId: z.string().min(1, 'Select a tuber size.'),
-  quantity: nonNegativeInteger,
-  weightKg: nonNegativeDecimal,
-});
-
-const stripSchema = z
-  .object({
-    key: z.string(),
-    type: z
-      .union([z.literal(''), z.literal('PRE_DEHAULMING'), z.literal('POST_DEHAULMING')])
-      .refine((value) => value !== '', 'Select a strip type.'),
-    startDate: z.string().min(1, 'Select a start date.'),
-    endDate: z.string().min(1, 'Select an end date.'),
-    stripLength: positiveDecimal,
-    stripWidth: positiveDecimal,
-    numberOfPlants: positiveInteger,
-    stemsPerPlant: optionalNonNegativeInteger,
-    remarks: z.string(),
-    tuberRecords: z.array(tuberRecordSchema).min(1, 'Add at least one tuber record.'),
-  })
-  .superRefine((strip, ctx) => {
-    if (strip.startDate && strip.endDate && strip.endDate < strip.startDate) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['endDate'],
-        message: 'End date must be on or after the start date.',
-      });
-    }
-
-    const seen = new Set<string>();
-    strip.tuberRecords.forEach((record, index) => {
-      if (!record.tuberSizeId) return;
-      if (seen.has(record.tuberSizeId)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['tuberRecords', index, 'tuberSizeId'],
-          message: 'This tuber size is already on this strip.',
-        });
-        return;
-      }
-      seen.add(record.tuberSizeId);
-    });
-  });
-
-const stripTestGroupFormSchema = z.object({
-  name: z.string().refine((value) => value.trim().length > 0, 'Enter a group name.'),
-  stripTests: z.array(stripSchema).min(1, 'Add at least one strip.'),
-});
+import {
+  ACTIVITY_PHOTO_MAX_COUNT,
+  ActivityImageUploadError,
+  selectActivityPhotos,
+  uploadActivityImages,
+} from '@/lib/upload-activity-images';
 
 type TuberRecordDraft = {
   key: string;
@@ -148,26 +80,6 @@ type StripPhoto = {
   file: File | null;
   remoteUrl: string | null;
 };
-
-function isPositiveDecimal(value: string) {
-  if (!DECIMAL.test(value)) return false;
-  const amount = Number(value);
-  return Number.isFinite(amount) && amount > 0;
-}
-
-function isNonNegativeDecimal(value: string) {
-  if (!DECIMAL.test(value)) return false;
-  const amount = Number(value);
-  return Number.isFinite(amount) && amount >= 0;
-}
-
-function isPositiveInteger(value: string) {
-  return /^[1-9]\d*$/.test(value);
-}
-
-function isNonNegativeInteger(value: string) {
-  return /^(?:0|[1-9]\d*)$/.test(value);
-}
 
 function decimalFieldValue(value: string | number | null | undefined) {
   if (value == null || value === '') return '';
@@ -498,41 +410,24 @@ function AddStripTestForm({
   function addPhotos(stripKey: string, fileList: FileList | null) {
     if (!fileList?.length) return;
     const current = photosRef.current[stripKey] ?? [];
-    const room = MAX_STRIP_PHOTOS - current.length;
-    const accepted: StripPhoto[] = [];
-    let rejected = false;
-    let overLimit = false;
-
-    for (const file of fileList) {
-      if (accepted.length >= room) {
-        overLimit = true;
-        break;
-      }
-      if (!ACCEPTED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) {
-        rejected = true;
-        continue;
-      }
-      accepted.push({
-        id: createKey(),
-        file,
-        url: URL.createObjectURL(file),
-        remoteUrl: null,
-      });
-    }
-
-    if (accepted.length > 0) {
+    const selection = selectActivityPhotos(fileList, current.length);
+    if (selection.accepted.length > 0) {
       setPhotosByStrip((photos) => ({
         ...photos,
-        [stripKey]: [...(photos[stripKey] ?? []), ...accepted],
+        [stripKey]: [
+          ...(photos[stripKey] ?? []),
+          ...selection.accepted.map((file) => ({
+            id: createKey(),
+            file,
+            url: URL.createObjectURL(file),
+            remoteUrl: null,
+          })),
+        ],
       }));
     }
     setPhotoErrors((errors) => ({
       ...errors,
-      [stripKey]: rejected
-        ? 'Only JPEG, PNG, or WebP files up to 8 MB are allowed.'
-        : overLimit
-          ? 'You can add up to 8 photos.'
-          : null,
+      [stripKey]: selection.error,
     }));
   }
 
@@ -1014,7 +909,7 @@ function AddStripTestForm({
                         <StripPhotos
                           photos={photos}
                           error={photoErrors[strip.key] ?? null}
-                          disabled={uploading || photos.length >= MAX_STRIP_PHOTOS}
+                          disabled={uploading || photos.length >= ACTIVITY_PHOTO_MAX_COUNT}
                           onAddClick={() => {
                             photoTargetRef.current = strip.key;
                             fileInputRef.current?.click();
@@ -1093,7 +988,7 @@ function StripPhotos({
       <div className="flex items-center justify-between gap-2">
         <FieldLabel>Photos</FieldLabel>
         <span className="text-sm text-muted-foreground">
-          {photos.length}/{MAX_STRIP_PHOTOS}
+          {photos.length}/{ACTIVITY_PHOTO_MAX_COUNT}
         </span>
       </div>
       {photos.length > 0 ? (
