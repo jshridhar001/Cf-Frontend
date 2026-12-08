@@ -5,8 +5,8 @@ import { useMe } from '@/features/auth/api/use-me';
 import { useFieldSummary } from '@/features/field-officer-dashboard/api/use-field-summary';
 import { useOfficerFarmers } from '@/features/field-officer-dashboard/api/use-officer-farmers';
 import { DashboardSkeleton } from '@/features/field-officer-dashboard/components/dashboard-skeleton';
-import { FarmerPortfolioList } from '@/features/field-officer-dashboard/components/farmer-portfolio-list';
-import { SummaryKpiStrip } from '@/features/field-officer-dashboard/components/summary-kpi-strip';
+import { OfficerFieldsTable } from '@/features/field-officer-dashboard/components/officer-fields-table';
+import { SummaryOperationsCard } from '@/features/field-officer-dashboard/components/summary-operations-card';
 import { getApiErrorMessage } from '@/lib/api-client';
 
 function matchesFarmerSearch(
@@ -76,7 +76,7 @@ export function FieldOfficerDashboardPage() {
         </p>
       </div>
 
-      <SummaryKpiStrip summary={summaryQuery.data} />
+      <SummaryOperationsCard summary={summaryQuery.data} />
 
       <div className="flex flex-col gap-3">
         <div className="relative">
@@ -102,7 +102,7 @@ export function FieldOfficerDashboardPage() {
           </p>
         </div>
 
-        <FarmerPortfolioList farmers={filteredFarmers} searchQuery={searchQuery} />
+        <OfficerFieldsTable farmers={filteredFarmers} searchQuery={searchQuery} />
       </div>
     </div>
   );

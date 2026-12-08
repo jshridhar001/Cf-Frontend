@@ -1,6 +1,8 @@
 import { ClipboardList, FileText, Sprout, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useMe } from '@/features/auth/api/use-me';
+import { isFieldOfficerRole } from '@/features/auth/lib/authorization';
 import { SeedAndFieldsTab } from '@/features/farmer-profile/components/seed-and-fields-tab';
 import { SeedContractsTab } from '@/features/farmer-profile/components/seed-contracts-tab';
 import { SeedDispatchTab } from '@/features/farmer-profile/components/seed-dispatch-tab';
@@ -40,6 +42,8 @@ const tabs = [
 
 type TabValue = (typeof tabs)[number]['value'];
 
+const FIELD_OFFICER_TAB_VALUES = new Set<TabValue>(['dispatch', 'fields']);
+
 export function FarmerProfileTabs({
   contracts,
   dispatches,
@@ -55,7 +59,23 @@ export function FarmerProfileTabs({
   farmer?: LotReceiptFarmerContact;
   parcelsLabel?: string;
 }) {
-  const [activeTab, setActiveTab] = useState<TabValue>('contracts');
+  const { data: me } = useMe();
+  const isFieldOfficer = isFieldOfficerRole(me?.user.role);
+
+  const visibleTabs = useMemo(
+    () =>
+      isFieldOfficer ? tabs.filter((tab) => FIELD_OFFICER_TAB_VALUES.has(tab.value)) : [...tabs],
+    [isFieldOfficer],
+  );
+
+  const defaultTab: TabValue = isFieldOfficer ? 'fields' : 'contracts';
+  const [activeTab, setActiveTab] = useState<TabValue>(defaultTab);
+
+  useEffect(() => {
+    if (!visibleTabs.some((tab) => tab.value === activeTab)) {
+      setActiveTab(isFieldOfficer ? 'fields' : (visibleTabs[0]?.value ?? 'contracts'));
+    }
+  }, [activeTab, isFieldOfficer, visibleTabs]);
 
   return (
     <Tabs
@@ -64,7 +84,7 @@ export function FarmerProfileTabs({
       className="w-full"
     >
       <TabsList className="w-full justify-start overflow-x-auto md:overflow-visible">
-        {tabs.map((tab) => {
+        {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <TabsTrigger
@@ -80,12 +100,16 @@ export function FarmerProfileTabs({
           );
         })}
       </TabsList>
-      <TabsContent value="contracts">
-        <SeedContractsTab contracts={contracts} />
-      </TabsContent>
-      <TabsContent value="requisitions">
-        <SeedRequisitionTab contracts={contracts} />
-      </TabsContent>
+      {!isFieldOfficer ? (
+        <>
+          <TabsContent value="contracts">
+            <SeedContractsTab contracts={contracts} />
+          </TabsContent>
+          <TabsContent value="requisitions">
+            <SeedRequisitionTab contracts={contracts} />
+          </TabsContent>
+        </>
+      ) : null}
       <TabsContent value="dispatch">
         <SeedDispatchTab dispatches={dispatches} farmer={farmer} />
       </TabsContent>

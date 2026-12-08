@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function DashboardSkeleton() {
@@ -9,17 +9,28 @@ export function DashboardSkeleton() {
         <Skeleton className="hidden h-4 w-72 sm:block" />
       </div>
 
-      <div className="flex gap-3 overflow-hidden sm:grid sm:grid-cols-3 lg:grid-cols-6">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <Card key={index} className="min-w-[8.5rem] shrink-0 sm:min-w-0">
-            <CardContent className="flex flex-col gap-2 p-4">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-7 w-12" />
+      <PageCard>
+        <PageCardHeader>
+          <Skeleton className="h-5 w-40" />
+        </PageCardHeader>
+        <PageCardContent>
+          <div className="overflow-hidden rounded-md border">
+            <div className="flex items-center gap-4 border-b bg-muted/40 px-4 py-3">
               <Skeleton className="h-3 w-20" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              <Skeleton className="ml-auto h-3 w-14" />
+            </div>
+            {Array.from({ length: 7 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-4 border-b px-4 py-3 last:border-b-0"
+              >
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="ml-auto h-4 w-24" />
+              </div>
+            ))}
+          </div>
+        </PageCardContent>
+      </PageCard>
 
       <Skeleton className="h-11 w-full rounded-xl" />
 

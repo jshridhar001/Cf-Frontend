@@ -13,6 +13,7 @@ export type FieldActivity = {
   rouging: CountOnlyActivity;
   dehaulming: CountOnlyActivity;
   stripTest: CountOnlyActivity;
+  fieldVisit: CountOnlyActivity;
 };
 
 export type OfficerField = {
@@ -47,6 +48,7 @@ export type FieldSummary = {
   dehaulming: CountOnlyActivity;
   stripTestPre: CountOnlyActivity;
   stripTestPost: CountOnlyActivity;
+  fieldVisit: CountOnlyActivity;
 };
 
 export type FieldSummaryResponse = {
