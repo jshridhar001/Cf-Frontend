@@ -5,7 +5,7 @@ import { useMe } from '@/features/auth/api/use-me';
 import { useFieldSummary } from '@/features/field-officer-dashboard/api/use-field-summary';
 import { useOfficerFarmers } from '@/features/field-officer-dashboard/api/use-officer-farmers';
 import { DashboardSkeleton } from '@/features/field-officer-dashboard/components/dashboard-skeleton';
-import { OfficerFieldsTable } from '@/features/field-officer-dashboard/components/officer-fields-table';
+import { FarmerPortfolioList } from '@/features/field-officer-dashboard/components/farmer-portfolio-list';
 import { SummaryOperationsCard } from '@/features/field-officer-dashboard/components/summary-operations-card';
 import { getApiErrorMessage } from '@/lib/api-client';
 
@@ -102,7 +102,7 @@ export function FieldOfficerDashboardPage() {
           </p>
         </div>
 
-        <OfficerFieldsTable farmers={filteredFarmers} searchQuery={searchQuery} />
+        <FarmerPortfolioList farmers={filteredFarmers} searchQuery={searchQuery} />
       </div>
     </div>
   );

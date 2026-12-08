@@ -66,6 +66,13 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     to: '/seed_dispatch',
   },
   {
+    id: 'transfer-stock',
+    title: 'Transfer Stock',
+    description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
+    icon: ArrowLeftRight,
+    to: '/transfer_stock',
+  },
+  {
     id: 'field-operations',
     title: 'Field Operations',
     description:
@@ -101,13 +108,6 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
     description: 'Monitor cold store inventory, gate passes, and facility storage status.',
     icon: Warehouse,
     to: '/cold_storage',
-  },
-  {
-    id: 'transfer-stock',
-    title: 'Transfer Stock',
-    description: 'Coordinate stock transfers between facilities, growers, and storage locations.',
-    icon: ArrowLeftRight,
-    to: '/transfer_stock',
   },
 ];
 

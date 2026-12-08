@@ -136,11 +136,29 @@ export function AttendanceTable({
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
-                  {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
+                  {row.getAllCells().map((cell) => {
+                    const isRemarks = cell.column.id === 'remarks';
+                    const wraps =
+                      isRemarks ||
+                      cell.column.id === 'startingLocation' ||
+                      cell.column.id === 'endingLocation' ||
+                      cell.column.id === 'fields';
+
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={
+                          isRemarks
+                            ? 'min-w-56 max-w-sm py-4 align-top whitespace-normal'
+                            : wraps
+                              ? 'min-w-48 max-w-xs py-4 align-top whitespace-normal'
+                              : 'py-4 align-top'
+                        }
+                      >
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (
@@ -173,26 +191,21 @@ export function AttendanceTable({
                     </ItemDescription>
                     {(attendance.startingLocation?.trim() ||
                       attendance.endingLocation?.trim()) && (
-                      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      <p className="mt-1 text-xs leading-snug break-words text-muted-foreground">
                         {[attendance.startingLocation?.trim(), attendance.endingLocation?.trim()]
                           .filter(Boolean)
                           .join(' → ')}
                       </p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {attendance.fields.slice(0, 3).map((field) => (
+                      {attendance.fields.map((field) => (
                         <Badge key={field.id} variant="secondary" className="font-normal">
                           {field.name}
                         </Badge>
                       ))}
-                      {attendance.fields.length > 3 ? (
-                        <Badge variant="outline" className="font-normal">
-                          +{attendance.fields.length - 3}
-                        </Badge>
-                      ) : null}
                     </div>
                     {attendance.remarks?.trim() ? (
-                      <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+                      <p className="mt-2 text-xs leading-snug break-words text-muted-foreground">
                         {attendance.remarks}
                       </p>
                     ) : null}

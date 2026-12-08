@@ -54,7 +54,7 @@ export function createAttendanceColumns(showOfficer: boolean) {
         if (!location) {
           return <span className="text-muted-foreground">—</span>;
         }
-        return <span className="line-clamp-2 max-w-40 text-sm">{location}</span>;
+        return <span className="text-sm leading-snug break-words">{location}</span>;
       },
       filterFn: 'includesString',
       sortFn: 'text',
@@ -66,7 +66,7 @@ export function createAttendanceColumns(showOfficer: boolean) {
         if (!location) {
           return <span className="text-muted-foreground">—</span>;
         }
-        return <span className="line-clamp-2 max-w-40 text-sm">{location}</span>;
+        return <span className="text-sm leading-snug break-words">{location}</span>;
       },
       filterFn: 'includesString',
       sortFn: 'text',
@@ -90,20 +90,13 @@ export function createAttendanceColumns(showOfficer: boolean) {
         if (fields.length === 0) {
           return <span className="text-muted-foreground">—</span>;
         }
-        const visible = fields.slice(0, 2);
-        const remaining = fields.length - visible.length;
         return (
-          <div className="flex max-w-56 flex-wrap gap-1">
-            {visible.map((field) => (
+          <div className="flex min-w-48 flex-wrap gap-1">
+            {fields.map((field) => (
               <Badge key={field.id} variant="secondary" className="font-normal">
                 {field.name}
               </Badge>
             ))}
-            {remaining > 0 ? (
-              <Badge variant="outline" className="font-normal">
-                +{remaining}
-              </Badge>
-            ) : null}
           </div>
         );
       },
@@ -117,7 +110,7 @@ export function createAttendanceColumns(showOfficer: boolean) {
         if (!remarks) {
           return <span className="text-muted-foreground">—</span>;
         }
-        return <span className="line-clamp-2 max-w-56 text-sm">{remarks}</span>;
+        return <span className="text-sm leading-snug break-words">{remarks}</span>;
       },
       filterFn: 'includesString',
       sortFn: 'text',
