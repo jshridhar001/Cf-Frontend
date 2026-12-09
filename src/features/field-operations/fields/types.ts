@@ -20,8 +20,7 @@ export type FieldMasterFarmer = {
   id: string;
   name: string;
   accountNumber: string;
-  village: FieldMasterPlace | null;
-  district: FieldMasterPlace | null;
+  station: FieldMasterPlace | null;
 };
 
 export type FieldMasterOfficer = {

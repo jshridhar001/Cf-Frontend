@@ -27,8 +27,7 @@ export type FieldOverviewAnalytics = {
   registeredNotPlanted: FieldStageTotals;
   plantedNotRouged: FieldStageTotals;
   rougedNoStripTests: FieldStageTotals;
-  byDistrict: FieldOverviewBreakdownRow[];
-  byVillage: FieldOverviewBreakdownRow[];
+  byStation: FieldOverviewBreakdownRow[];
   byOfficer: FieldOverviewBreakdownRow[];
   byVariety: FieldOverviewBreakdownRow[];
   bySize: FieldOverviewBreakdownRow[];
@@ -171,8 +170,7 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
   const plantedNotRouged = emptyStage();
   const rougedNoStripTests = emptyStage();
 
-  const districtMap = new Map<string, FieldOverviewBreakdownRow>();
-  const villageMap = new Map<string, FieldOverviewBreakdownRow>();
+  const stationMap = new Map<string, FieldOverviewBreakdownRow>();
   const officerMap = new Map<string, FieldOverviewBreakdownRow>();
   const varietyMap = new Map<string, FieldOverviewBreakdownRow>();
   const sizeMap = new Map<string, FieldOverviewBreakdownRow>();
@@ -208,19 +206,10 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
       bumpStage(rougedNoStripTests, plantedAcres);
     }
 
-    const district = placeKey(field.farmer.district);
-    const village = placeKey(field.farmer.village);
+    const station = placeKey(field.farmer.station);
 
     applyFieldBreakdown(
-      ensureRow(districtMap, district.id, district.name),
-      registeredAcres,
-      plantedAcres,
-      hasPlantation,
-      hasRouging,
-      hasStripTests,
-    );
-    applyFieldBreakdown(
-      ensureRow(villageMap, village.id, village.name),
+      ensureRow(stationMap, station.id, station.name),
       registeredAcres,
       plantedAcres,
       hasPlantation,
@@ -270,8 +259,7 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
     registeredNotPlanted,
     plantedNotRouged,
     rougedNoStripTests,
-    byDistrict: sortBreakdown([...districtMap.values()]),
-    byVillage: sortBreakdown([...villageMap.values()]),
+    byStation: sortBreakdown([...stationMap.values()]),
     byOfficer: sortBreakdown([...officerMap.values()]),
     byVariety: sortBreakdown([...varietyMap.values()]),
     bySize: sortBreakdown([...sizeMap.values()]),

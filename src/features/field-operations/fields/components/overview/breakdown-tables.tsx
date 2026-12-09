@@ -14,11 +14,10 @@ import type { FieldOverviewBreakdownRow } from '@/features/field-operations/fiel
 import { formatAcresNumber, formatFieldCount } from '@/features/field-operations/fields/lib/format-acres';
 import { formatSeedSize } from '@/lib/format-seed-size';
 
-type BreakdownKind = 'district' | 'village' | 'officer' | 'variety' | 'size';
+type BreakdownKind = 'station' | 'officer' | 'variety' | 'size';
 
 type BreakdownTablesProps = {
-  byDistrict: FieldOverviewBreakdownRow[];
-  byVillage: FieldOverviewBreakdownRow[];
+  byStation: FieldOverviewBreakdownRow[];
   byOfficer: FieldOverviewBreakdownRow[];
   byVariety: FieldOverviewBreakdownRow[];
   bySize: FieldOverviewBreakdownRow[];
@@ -31,8 +30,7 @@ const tabs: Array<{
   showRegistered: boolean;
   formatName?: (name: string) => string;
 }> = [
-  { value: 'district', label: 'District', nameHeader: 'District', showRegistered: true },
-  { value: 'village', label: 'Village', nameHeader: 'Village', showRegistered: true },
+  { value: 'station', label: 'Station', nameHeader: 'Station', showRegistered: true },
   { value: 'officer', label: 'Officer', nameHeader: 'Officer', showRegistered: true },
   { value: 'variety', label: 'Variety', nameHeader: 'Variety', showRegistered: false },
   {
@@ -114,16 +112,14 @@ function BreakdownTable({
 }
 
 export function BreakdownTables({
-  byDistrict,
-  byVillage,
+  byStation,
   byOfficer,
   byVariety,
   bySize,
 }: BreakdownTablesProps) {
-  const [active, setActive] = useState<BreakdownKind>('district');
+  const [active, setActive] = useState<BreakdownKind>('station');
   const rowsByKind: Record<BreakdownKind, FieldOverviewBreakdownRow[]> = {
-    district: byDistrict,
-    village: byVillage,
+    station: byStation,
     officer: byOfficer,
     variety: byVariety,
     size: bySize,
@@ -134,7 +130,7 @@ export function BreakdownTables({
       <PageCardHeader>
         <CardTitle>Breakdowns</CardTitle>
         <CardDescription>
-          Area, officer, variety, and size views of registered, planted, and rouged acres — plus
+          Station, officer, variety, and size views of registered, planted, and rouged acres — plus
           pipeline gaps.
         </CardDescription>
       </PageCardHeader>

@@ -86,7 +86,7 @@ export function OverviewTabContent() {
       <div className="min-w-0">
         <h2 className="text-lg font-semibold tracking-tight">Overview</h2>
         <p className="hidden text-sm text-muted-foreground sm:block">
-          Pipeline gaps through rouging, plus area, officer, variety, and size breakdowns.
+          Pipeline gaps through rouging, plus station, officer, variety, and size breakdowns.
         </p>
       </div>
 
@@ -94,8 +94,7 @@ export function OverviewTabContent() {
       <StageProgressChart analytics={analytics} />
       <MixCharts byVariety={analytics.byVariety} bySize={analytics.bySize} />
       <BreakdownTables
-        byDistrict={analytics.byDistrict}
-        byVillage={analytics.byVillage}
+        byStation={analytics.byStation}
         byOfficer={analytics.byOfficer}
         byVariety={analytics.byVariety}
         bySize={analytics.bySize}

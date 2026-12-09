@@ -17,8 +17,7 @@ function field(overrides: Partial<FieldMaster> = {}): FieldMaster {
       id: 'farmer-1',
       name: 'Farmer',
       accountNumber: 'A1',
-      village: { id: 'v1', name: 'Village One' },
-      district: { id: 'd1', name: 'District One' },
+      station: { id: 's1', name: 'Station One' },
     },
     assignedOfficer: {
       id: 'officer-1',
@@ -108,20 +107,18 @@ describe('computeFieldOverviewAnalytics', () => {
     expect(analytics.bySize[0]?.name).toBe('Large');
   });
 
-  it('buckets missing village and district as Unknown', () => {
+  it('buckets missing station as Unknown', () => {
     const analytics = computeFieldOverviewAnalytics([
       field({
         farmer: {
           id: 'farmer-2',
           name: 'Farmer',
           accountNumber: 'A2',
-          village: null,
-          district: null,
+          station: null,
         },
       }),
     ]);
 
-    expect(analytics.byVillage[0]?.name).toBe(UNKNOWN_PLACE_NAME);
-    expect(analytics.byDistrict[0]?.name).toBe(UNKNOWN_PLACE_NAME);
+    expect(analytics.byStation[0]?.name).toBe(UNKNOWN_PLACE_NAME);
   });
 });
