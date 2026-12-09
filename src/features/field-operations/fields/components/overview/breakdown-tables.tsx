@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { CardDescription, CardTitle } from '@/components/ui/card';
 import {
@@ -10,17 +10,19 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { FieldOverviewBreakdownRow } from '@/features/field-operations/fields/lib/compute-field-overview-analytics';
+import type {
+  FieldOverviewBreakdownRow,
+  FieldVarietySizeBreakdown,
+} from '@/features/field-operations/fields/lib/compute-field-overview-analytics';
 import { formatAcresNumber, formatFieldCount } from '@/features/field-operations/fields/lib/format-acres';
 import { formatSeedSize } from '@/lib/format-seed-size';
 
-type BreakdownKind = 'station' | 'officer' | 'variety' | 'size';
+type BreakdownKind = 'station' | 'officer' | 'variety';
 
 type BreakdownTablesProps = {
   byStation: FieldOverviewBreakdownRow[];
   byOfficer: FieldOverviewBreakdownRow[];
-  byVariety: FieldOverviewBreakdownRow[];
-  bySize: FieldOverviewBreakdownRow[];
+  byVarietySizes: FieldVarietySizeBreakdown[];
 };
 
 const tabs: Array<{
@@ -28,18 +30,10 @@ const tabs: Array<{
   label: string;
   nameHeader: string;
   showRegistered: boolean;
-  formatName?: (name: string) => string;
 }> = [
   { value: 'station', label: 'Station', nameHeader: 'Station', showRegistered: true },
   { value: 'officer', label: 'Officer', nameHeader: 'Officer', showRegistered: true },
   { value: 'variety', label: 'Variety', nameHeader: 'Variety', showRegistered: false },
-  {
-    value: 'size',
-    label: 'Size',
-    nameHeader: 'Seed size',
-    showRegistered: false,
-    formatName: formatSeedSize,
-  },
 ];
 
 function BreakdownTable({
@@ -111,27 +105,62 @@ function BreakdownTable({
   );
 }
 
+function VarietySizeTabs({ varieties }: { varieties: FieldVarietySizeBreakdown[] }) {
+  const defaultVarietyId = varieties[0]?.id ?? '';
+  const [activeVarietyId, setActiveVarietyId] = useState(defaultVarietyId);
+
+  const selectedVarietyId = useMemo(() => {
+    if (varieties.some((variety) => variety.id === activeVarietyId)) {
+      return activeVarietyId;
+    }
+    return defaultVarietyId;
+  }, [activeVarietyId, defaultVarietyId, varieties]);
+
+  if (varieties.length === 0) {
+    return <p className="text-sm text-muted-foreground">No planted varieties yet.</p>;
+  }
+
+  return (
+    <Tabs
+      value={selectedVarietyId}
+      onValueChange={setActiveVarietyId}
+      className="flex flex-col gap-4"
+    >
+      <TabsList className="w-full justify-start overflow-x-auto md:overflow-visible">
+        {varieties.map((variety) => (
+          <TabsTrigger key={variety.id} value={variety.id} className="shrink-0 md:flex-1">
+            {variety.name}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {varieties.map((variety) => (
+        <TabsContent key={variety.id} value={variety.id}>
+          <BreakdownTable
+            nameHeader="Seed size"
+            rows={variety.bySize}
+            showRegistered={false}
+            formatName={formatSeedSize}
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
 export function BreakdownTables({
   byStation,
   byOfficer,
-  byVariety,
-  bySize,
+  byVarietySizes,
 }: BreakdownTablesProps) {
   const [active, setActive] = useState<BreakdownKind>('station');
-  const rowsByKind: Record<BreakdownKind, FieldOverviewBreakdownRow[]> = {
-    station: byStation,
-    officer: byOfficer,
-    variety: byVariety,
-    size: bySize,
-  };
 
   return (
     <PageCard>
       <PageCardHeader>
         <CardTitle>Breakdowns</CardTitle>
         <CardDescription>
-          Station, officer, variety, and size views of registered, planted, and rouged acres — plus
-          pipeline gaps.
+          Station and officer views, plus variety tabs with size-wise planted and pipeline gap
+          acres.
         </CardDescription>
       </PageCardHeader>
       <PageCardContent>
@@ -147,16 +176,23 @@ export function BreakdownTables({
               </TabsTrigger>
             ))}
           </TabsList>
-          {tabs.map((tab) => (
-            <TabsContent key={tab.value} value={tab.value}>
-              <BreakdownTable
-                nameHeader={tab.nameHeader}
-                rows={rowsByKind[tab.value]}
-                showRegistered={tab.showRegistered}
-                formatName={tab.formatName}
-              />
-            </TabsContent>
-          ))}
+          <TabsContent value="station">
+            <BreakdownTable
+              nameHeader="Station"
+              rows={byStation}
+              showRegistered
+            />
+          </TabsContent>
+          <TabsContent value="officer">
+            <BreakdownTable
+              nameHeader="Officer"
+              rows={byOfficer}
+              showRegistered
+            />
+          </TabsContent>
+          <TabsContent value="variety">
+            <VarietySizeTabs varieties={byVarietySizes} />
+          </TabsContent>
         </Tabs>
       </PageCardContent>
     </PageCard>

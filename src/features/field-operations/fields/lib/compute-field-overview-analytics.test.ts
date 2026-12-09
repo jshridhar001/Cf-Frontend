@@ -105,6 +105,76 @@ describe('computeFieldOverviewAnalytics', () => {
     expect(analytics.rougedNoStripTests).toEqual({ fieldCount: 1, acres: 6 });
     expect(analytics.byVariety.map((row) => row.name)).toEqual(['Variety B', 'Variety A']);
     expect(analytics.bySize[0]?.name).toBe('Large');
+    expect(analytics.byVarietySizes.map((row) => row.name)).toEqual(['Variety B', 'Variety A']);
+    expect(analytics.byVarietySizes[0]?.bySize).toEqual([
+      expect.objectContaining({
+        id: 'size-l',
+        name: 'Large',
+        fieldCount: 1,
+        plantedAcres: 6,
+        rougedAcres: 6,
+        rougedNoStripTests: expect.objectContaining({ fieldCount: 1, acres: 6 }),
+      }),
+    ]);
+    expect(analytics.byVarietySizes[1]?.bySize).toEqual([
+      expect.objectContaining({
+        id: 'size-s',
+        name: 'Small',
+        fieldCount: 1,
+        plantedAcres: 5,
+        plantedNotRouged: expect.objectContaining({ fieldCount: 1, acres: 5 }),
+      }),
+    ]);
+  });
+
+  it('nests multiple sizes under the same variety', () => {
+    const analytics = computeFieldOverviewAnalytics([
+      field({
+        id: 'field-multi',
+        acres: '12',
+        plantations: [
+          {
+            id: 'p1',
+            bagCount: 1,
+            acresPlanted: '7',
+            startDate: '2026-01-01',
+            endDate: null,
+            mediaUrls: null,
+            remarks: null,
+            createdAt: '2026-01-01',
+            updatedAt: '2026-01-01',
+            variety: { id: 'var-a', name: 'B101' },
+            size: { id: 'size-s', name: 'Small' },
+            contract: null,
+            createdBy: { id: 'u', name: 'U', email: 'u@example.com' },
+          },
+          {
+            id: 'p2',
+            bagCount: 1,
+            acresPlanted: '3',
+            startDate: '2026-01-01',
+            endDate: null,
+            mediaUrls: null,
+            remarks: null,
+            createdAt: '2026-01-01',
+            updatedAt: '2026-01-01',
+            variety: { id: 'var-a', name: 'B101' },
+            size: { id: 'size-l', name: 'Large' },
+            contract: null,
+            createdBy: { id: 'u', name: 'U', email: 'u@example.com' },
+          },
+        ],
+      }),
+    ]);
+
+    expect(analytics.byVarietySizes).toHaveLength(1);
+    expect(analytics.byVarietySizes[0]?.name).toBe('B101');
+    expect(analytics.byVarietySizes[0]?.bySize.map((row) => row.name)).toEqual([
+      'Small',
+      'Large',
+    ]);
+    expect(analytics.byVarietySizes[0]?.bySize[0]?.plantedAcres).toBe(7);
+    expect(analytics.byVarietySizes[0]?.bySize[1]?.plantedAcres).toBe(3);
   });
 
   it('buckets missing station as Unknown', () => {

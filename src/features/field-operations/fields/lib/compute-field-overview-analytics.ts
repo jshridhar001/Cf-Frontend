@@ -20,6 +20,12 @@ export type FieldOverviewBreakdownRow = {
   rougedNoStripTests: FieldStageTotals;
 };
 
+export type FieldVarietySizeBreakdown = {
+  id: string;
+  name: string;
+  bySize: FieldOverviewBreakdownRow[];
+};
+
 export type FieldOverviewAnalytics = {
   registered: FieldStageTotals;
   planted: FieldStageTotals;
@@ -31,6 +37,7 @@ export type FieldOverviewAnalytics = {
   byOfficer: FieldOverviewBreakdownRow[];
   byVariety: FieldOverviewBreakdownRow[];
   bySize: FieldOverviewBreakdownRow[];
+  byVarietySizes: FieldVarietySizeBreakdown[];
 };
 
 function emptyStage(): FieldStageTotals {
@@ -135,12 +142,13 @@ function applyPlantationBreakdown(
   fieldIds: Map<string, Set<string>>,
   plantedNotRougedFields: Map<string, Set<string>>,
   rougedNoStripFields: Map<string, Set<string>>,
+  seenKey: string,
   fieldId: string,
   acres: number,
   hasRouging: boolean,
   hasStripTests: boolean,
 ) {
-  if (bumpDistinctFieldCount(fieldIds, row.id, fieldId)) {
+  if (bumpDistinctFieldCount(fieldIds, seenKey, fieldId)) {
     row.fieldCount += 1;
   }
 
@@ -151,12 +159,12 @@ function applyPlantationBreakdown(
 
   if (!hasRouging) {
     row.plantedNotRouged.acres += acres;
-    if (bumpDistinctFieldCount(plantedNotRougedFields, row.id, fieldId)) {
+    if (bumpDistinctFieldCount(plantedNotRougedFields, seenKey, fieldId)) {
       row.plantedNotRouged.fieldCount += 1;
     }
   } else if (!hasStripTests) {
     row.rougedNoStripTests.acres += acres;
-    if (bumpDistinctFieldCount(rougedNoStripFields, row.id, fieldId)) {
+    if (bumpDistinctFieldCount(rougedNoStripFields, seenKey, fieldId)) {
       row.rougedNoStripTests.fieldCount += 1;
     }
   }
@@ -174,6 +182,10 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
   const officerMap = new Map<string, FieldOverviewBreakdownRow>();
   const varietyMap = new Map<string, FieldOverviewBreakdownRow>();
   const sizeMap = new Map<string, FieldOverviewBreakdownRow>();
+  const varietySizeMaps = new Map<
+    string,
+    { name: string; sizes: Map<string, FieldOverviewBreakdownRow> }
+  >();
 
   const varietyFieldIds = new Map<string, Set<string>>();
   const sizeFieldIds = new Map<string, Set<string>>();
@@ -181,6 +193,9 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
   const varietyRougedNoStrip = new Map<string, Set<string>>();
   const sizePlantedNotRouged = new Map<string, Set<string>>();
   const sizeRougedNoStrip = new Map<string, Set<string>>();
+  const varietySizeFieldIds = new Map<string, Set<string>>();
+  const varietySizePlantedNotRouged = new Map<string, Set<string>>();
+  const varietySizeRougedNoStrip = new Map<string, Set<string>>();
 
   for (const field of fields) {
     const registeredAcres = toAcresNumber(field.acres);
@@ -227,12 +242,16 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
 
     for (const plantation of field.plantations) {
       const acres = toAcresNumber(plantation.acresPlanted);
+      const varietyId = plantation.variety.id;
+      const sizeId = plantation.size.id;
+      const varietySizeKey = `${varietyId}::${sizeId}`;
 
       applyPlantationBreakdown(
-        ensureRow(varietyMap, plantation.variety.id, plantation.variety.name),
+        ensureRow(varietyMap, varietyId, plantation.variety.name),
         varietyFieldIds,
         varietyPlantedNotRouged,
         varietyRougedNoStrip,
+        varietyId,
         field.id,
         acres,
         hasRouging,
@@ -240,10 +259,30 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
       );
 
       applyPlantationBreakdown(
-        ensureRow(sizeMap, plantation.size.id, plantation.size.name),
+        ensureRow(sizeMap, sizeId, plantation.size.name),
         sizeFieldIds,
         sizePlantedNotRouged,
         sizeRougedNoStrip,
+        sizeId,
+        field.id,
+        acres,
+        hasRouging,
+        hasStripTests,
+      );
+
+      const varietyBucket = varietySizeMaps.get(varietyId) ?? {
+        name: plantation.variety.name,
+        sizes: new Map<string, FieldOverviewBreakdownRow>(),
+      };
+      varietyBucket.name = plantation.variety.name;
+      varietySizeMaps.set(varietyId, varietyBucket);
+
+      applyPlantationBreakdown(
+        ensureRow(varietyBucket.sizes, sizeId, plantation.size.name),
+        varietySizeFieldIds,
+        varietySizePlantedNotRouged,
+        varietySizeRougedNoStrip,
+        varietySizeKey,
         field.id,
         acres,
         hasRouging,
@@ -251,6 +290,16 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
       );
     }
   }
+
+  const byVarietySizes = [...varietySizeMaps.entries()]
+    .map(([id, bucket]) => ({
+      id,
+      name: bucket.name,
+      bySize: sortBreakdown([...bucket.sizes.values()]),
+      plantedAcres: [...bucket.sizes.values()].reduce((sum, row) => sum + row.plantedAcres, 0),
+    }))
+    .sort((a, b) => b.plantedAcres - a.plantedAcres || a.name.localeCompare(b.name))
+    .map(({ id, name, bySize }) => ({ id, name, bySize }));
 
   return {
     registered,
@@ -263,5 +312,6 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
     byOfficer: sortBreakdown([...officerMap.values()]),
     byVariety: sortBreakdown([...varietyMap.values()]),
     bySize: sortBreakdown([...sizeMap.values()]),
+    byVarietySizes,
   };
 }
