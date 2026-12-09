@@ -11,10 +11,17 @@ export type FieldMasterCreator = {
   email: string;
 };
 
+export type FieldMasterPlace = {
+  id: string;
+  name: string;
+};
+
 export type FieldMasterFarmer = {
   id: string;
   name: string;
   accountNumber: string;
+  village: FieldMasterPlace | null;
+  district: FieldMasterPlace | null;
 };
 
 export type FieldMasterOfficer = {
