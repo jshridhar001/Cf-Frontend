@@ -110,6 +110,19 @@ export const FIELD_REPORT_GROUPS: FieldGroupSpec[] = [
         filterLabel: 'Farmer',
         groupable: true,
       }),
+      col(
+        'field',
+        'station',
+        'Station',
+        (field) => <Text value={field.farmer.station?.name} />,
+        {
+          sortValue: (field) => field.farmer.station?.name ?? '',
+          sortFn: 'text',
+          filterable: true,
+          filterLabel: 'Station',
+          groupable: true,
+        },
+      ),
       col('field', 'officer', 'Officer', (field) => <Text value={field.assignedOfficer.name} />, {
         sortValue: (field) => field.assignedOfficer.name,
         sortFn: 'text',

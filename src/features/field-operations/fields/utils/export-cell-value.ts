@@ -128,6 +128,8 @@ const fieldSerializers: { [K in FieldLaneId]: LaneSerializer<K> } = {
         return textCell(field.name);
       case 'field_farmer':
         return textCell(field.farmer.name);
+      case 'field_station':
+        return optionalText(field.farmer.station?.name);
       case 'field_officer':
         return textCell(field.assignedOfficer.name);
       case 'field_acres':

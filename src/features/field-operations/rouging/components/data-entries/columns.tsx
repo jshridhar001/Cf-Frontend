@@ -41,6 +41,14 @@ export const columns = columnHelper.columns([
     header: 'Field',
     sortFn: 'text',
   }),
+  columnHelper.accessor((row) => row.field.acres, {
+    id: 'acres',
+    header: 'Acres',
+    sortFn: 'alphanumeric',
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatUpTo2Decimals(row.original.field.acres)}</span>
+    ),
+  }),
   columnHelper.accessor((row) => row.field.assignedOfficer.name, {
     id: 'officer',
     header: 'Assigned officer',

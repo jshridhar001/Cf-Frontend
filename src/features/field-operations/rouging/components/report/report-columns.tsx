@@ -30,7 +30,7 @@ function countCell(value: string | null) {
 }
 
 export const ROUGING_SUM_COLUMN_IDS = new Set(['virus', 'offVariety']);
-export const ROUGING_DECIMAL_COLUMN_IDS = new Set(['virus', 'offVariety']);
+export const ROUGING_DECIMAL_COLUMN_IDS = new Set(['acres', 'virus', 'offVariety']);
 export const ROUGING_DATE_COLUMN_IDS = new Set(['startDate', 'endDate']);
 
 export function createRougingReportColumns() {
@@ -84,6 +84,17 @@ export function createRougingReportColumns() {
           fieldId={row.original.field.id}
           name={row.original.field.name}
         />
+      ),
+    }),
+    columnHelper.accessor((row) => numberValue(row.field.acres), {
+      id: 'acres',
+      header: 'Acres',
+      sortFn: 'alphanumeric',
+      enableGrouping: false,
+      enableColumnFilter: false,
+      meta: { filterLabel: 'Acres' },
+      cell: ({ row }) => (
+        <span className="tabular-nums">{formatUpTo2Decimals(row.original.field.acres)}</span>
       ),
     }),
     columnHelper.accessor((row) => row.field.assignedOfficer.name, {

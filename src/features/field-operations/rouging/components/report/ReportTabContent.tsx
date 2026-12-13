@@ -29,6 +29,7 @@ import {
   ROUGING_SUM_COLUMN_IDS,
 } from '@/features/field-operations/rouging/components/report/report-columns';
 import { formatActivityReportDate } from '@/features/field-operations/lib/report/format-report-date';
+import { sumUniqueFieldAcres } from '@/features/field-operations/rouging/lib/format-rouging';
 import { rougingReportColumnPreferences } from '@/features/field-operations/rouging/lib/report-column-preferences';
 import type { Rouging } from '@/features/field-operations/rouging/types';
 import { getApiErrorMessage } from '@/lib/api-client';
@@ -47,7 +48,7 @@ const EXCEL_CONFIG = {
   sheetName: 'Rougings',
   fileNamePrefix: 'rouging-report',
   rowNoun: ROW_NOUN,
-  sumColumnIds: ROUGING_SUM_COLUMN_IDS,
+  sumColumnIds: new Set([...ROUGING_SUM_COLUMN_IDS, 'acres']),
   decimalColumnIds: ROUGING_DECIMAL_COLUMN_IDS,
   dateColumnIds: ROUGING_DATE_COLUMN_IDS,
   columnWidths: {
@@ -55,6 +56,7 @@ const EXCEL_CONFIG = {
     farmer: 26,
     station: 18,
     field: 18,
+    acres: 12,
     officer: 22,
     startDate: 14,
     endDate: 14,
@@ -65,6 +67,9 @@ const EXCEL_CONFIG = {
   },
   sumValue: (columnId: string, leaves: unknown[]) => {
     const rows = leaves as Rouging[];
+    if (columnId === 'acres') {
+      return sumUniqueFieldAcres(rows);
+    }
     if (columnId === 'virus') {
       return sumNumericField(rows, (row) => row.virusInfectedPlantsRemoved);
     }
@@ -97,6 +102,7 @@ function ReportReady({ rougings }: { rougings: Rouging[] }) {
     .getFilteredRowModel()
     .flatRows.filter((row) => !row.getIsGrouped())
     .map((row) => row.original);
+  const acresTotal = sumUniqueFieldAcres(filteredLeaves);
   const virusTotal = sumNumericField(filteredLeaves, (row) => row.virusInfectedPlantsRemoved);
   const offVarietyTotal = sumNumericField(filteredLeaves, (row) => row.offVarietyTypeRemoval);
 
@@ -116,6 +122,7 @@ function ReportReady({ rougings }: { rougings: Rouging[] }) {
         onDisplayedRowCountChange={setDisplayedRowCount}
         renderFooterCell={(columnId, index) => {
           if (index === 0) return 'Total';
+          if (columnId === 'acres') return formatReportDecimal(acresTotal);
           if (columnId === 'virus') return formatReportDecimal(virusTotal);
           if (columnId === 'offVariety') return formatReportDecimal(offVarietyTotal);
           return null;
@@ -125,8 +132,8 @@ function ReportReady({ rougings }: { rougings: Rouging[] }) {
             <span className="font-medium">Total</span>
             <span className="text-muted-foreground">
               {' '}
-              · virus {formatReportDecimal(virusTotal)} · off-variety{' '}
-              {formatReportDecimal(offVarietyTotal)}
+              · {formatReportDecimal(acresTotal)} acres · virus {formatReportDecimal(virusTotal)} ·
+              off-variety {formatReportDecimal(offVarietyTotal)}
             </span>
           </>
         }
@@ -157,6 +164,8 @@ function ReportReady({ rougings }: { rougings: Rouging[] }) {
                     fieldId={rouging.field.id}
                     name={rouging.field.name}
                   />
+                  <span>·</span>
+                  <span>{formatUpTo2Decimals(rouging.field.acres)} ac</span>
                 </ItemDescription>
               </ItemContent>
             </ItemHeader>

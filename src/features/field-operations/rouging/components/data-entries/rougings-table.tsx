@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import {
   formatRougingDate,
+  sumUniqueFieldAcres,
   totalRougingCount,
 } from '@/features/field-operations/rouging/lib/format-rouging';
 import type { Rouging } from '@/features/field-operations/rouging/types';
@@ -69,6 +70,7 @@ export function RougingsTable({ columns, data, onDisplayedRowCountChange }: Roug
   const offVarietyTotal = totalRougingCount(
     visibleRougings.map((rouging) => rouging.offVarietyTypeRemoval),
   );
+  const acresTotal = formatUpTo2Decimals(sumUniqueFieldAcres(visibleRougings));
   const displayedRowCount = visibleRougings.length;
   const totalsHeaders = table.getHeaderGroups()[0]?.headers ?? [];
 
@@ -145,6 +147,7 @@ export function RougingsTable({ columns, data, onDisplayedRowCountChange }: Roug
                   const columnId = header.column.id;
                   let content: React.ReactNode = null;
                   if (index === 0) content = 'Total';
+                  if (columnId === 'acres') content = acresTotal;
                   if (columnId === 'virus') content = virusTotal;
                   if (columnId === 'offVariety') content = offVarietyTotal;
 
@@ -174,7 +177,12 @@ export function RougingsTable({ columns, data, onDisplayedRowCountChange }: Roug
                   <ItemContent className="min-w-0">
                     <ItemTitle>{farmer.name}</ItemTitle>
                     <ItemDescription>
-                      {[farmer.station.name, farmer.family?.name, rouging.field.name]
+                      {[
+                        farmer.station.name,
+                        farmer.family?.name,
+                        rouging.field.name,
+                        `${formatUpTo2Decimals(rouging.field.acres)} ac`,
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </ItemDescription>
@@ -212,7 +220,8 @@ export function RougingsTable({ columns, data, onDisplayedRowCountChange }: Roug
           <span className="font-medium">Total</span>
           <span className="text-muted-foreground">
             {' '}
-            · Virus infected removed {virusTotal} · Off-variety removed {offVarietyTotal}
+            · {acresTotal} acres · Virus infected removed {virusTotal} · Off-variety removed{' '}
+            {offVarietyTotal}
           </span>
         </div>
       ) : null}

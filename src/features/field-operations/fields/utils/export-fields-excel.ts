@@ -29,6 +29,7 @@ const ROW_NOUN = { singular: 'field', plural: 'fields' } as const;
 const COLUMN_WIDTHS: Record<string, number> = {
   field_name: 22,
   field_farmer: 22,
+  field_station: 18,
   field_officer: 20,
   field_acres: 10,
   plantation_variety: 14,
