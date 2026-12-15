@@ -1,4 +1,5 @@
 import type { FieldMaster } from '@/features/field-operations/fields/types';
+import type { SeedDispatch } from '@/features/seed-dispatch/types';
 
 export const UNKNOWN_PLACE_ID = 'unknown';
 export const UNKNOWN_PLACE_NAME = 'Unknown';
@@ -13,6 +14,7 @@ export type FieldOverviewBreakdownRow = {
   name: string;
   fieldCount: number;
   registeredAcres: number;
+  dispatchedAcres: number;
   plantedAcres: number;
   rougedAcres: number;
   registeredNotPlanted: FieldStageTotals;
@@ -40,6 +42,17 @@ export type FieldOverviewAnalytics = {
   byVarietySizes: FieldVarietySizeBreakdown[];
 };
 
+export type FieldOverviewSeedSizeRate = {
+  varietyId: string;
+  name: string;
+  seedBagsPerAcre: number | null;
+};
+
+export type FieldOverviewAnalyticsOptions = {
+  dispatches?: SeedDispatch[];
+  seedSizes?: FieldOverviewSeedSizeRate[];
+};
+
 function emptyStage(): FieldStageTotals {
   return { fieldCount: 0, acres: 0 };
 }
@@ -50,6 +63,7 @@ function emptyBreakdownRow(id: string, name: string): FieldOverviewBreakdownRow 
     name,
     fieldCount: 0,
     registeredAcres: 0,
+    dispatchedAcres: 0,
     plantedAcres: 0,
     rougedAcres: 0,
     registeredNotPlanted: emptyStage(),
@@ -144,12 +158,14 @@ function applyPlantationBreakdown(
   rougedNoStripFields: Map<string, Set<string>>,
   seenKey: string,
   fieldId: string,
+  registeredAcres: number,
   acres: number,
   hasRouging: boolean,
   hasStripTests: boolean,
 ) {
   if (bumpDistinctFieldCount(fieldIds, seenKey, fieldId)) {
     row.fieldCount += 1;
+    row.registeredAcres += registeredAcres;
   }
 
   row.plantedAcres += acres;
@@ -170,7 +186,114 @@ function applyPlantationBreakdown(
   }
 }
 
-export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverviewAnalytics {
+function rateKey(varietyId: string, sizeName: string) {
+  return `${varietyId}:${sizeName}`;
+}
+
+function bagsPerAcreByVariety(seedSizes: FieldOverviewSeedSizeRate[]) {
+  const rates = new Map<string, number>();
+  for (const size of seedSizes) {
+    if (size.seedBagsPerAcre == null || size.seedBagsPerAcre === 0) continue;
+    rates.set(rateKey(size.varietyId, size.name), size.seedBagsPerAcre);
+  }
+  return rates;
+}
+
+function acresCentsForBags(bags: number, bagsPerAcre: number | undefined) {
+  if (bagsPerAcre == null) return null;
+  return Math.round((bags / bagsPerAcre) * 100);
+}
+
+function addCents(map: Map<string, number>, key: string, cents: number) {
+  map.set(key, (map.get(key) ?? 0) + cents);
+}
+
+function applyDispatchedAcres(
+  fields: FieldMaster[],
+  dispatches: SeedDispatch[],
+  seedSizes: FieldOverviewSeedSizeRate[],
+  stationMap: Map<string, FieldOverviewBreakdownRow>,
+  officerMap: Map<string, FieldOverviewBreakdownRow>,
+  varietyMap: Map<string, FieldOverviewBreakdownRow>,
+  sizeMap: Map<string, FieldOverviewBreakdownRow>,
+  varietySizeMaps: Map<string, { name: string; sizes: Map<string, FieldOverviewBreakdownRow> }>,
+) {
+  const officerIdsByFarmer = new Map<string, Set<string>>();
+  for (const field of fields) {
+    const set = officerIdsByFarmer.get(field.farmer.id) ?? new Set<string>();
+    set.add(field.assignedOfficer.id);
+    officerIdsByFarmer.set(field.farmer.id, set);
+  }
+
+  const rates = bagsPerAcreByVariety(seedSizes);
+  const byStationCents = new Map<string, number>();
+  const byFarmerCents = new Map<string, number>();
+  const byVarietyCents = new Map<string, number>();
+  const bySizeNameCents = new Map<string, number>();
+  const byVarietySizeCents = new Map<string, number>();
+
+  for (const dispatch of dispatches) {
+    if (dispatch.status === 'NULL') continue;
+
+    for (const stop of dispatch.dispatchRequisitions) {
+      const stationId = stop.contract.farmer.station.id;
+      const farmerId = stop.contract.farmer.id;
+      const varietyId = stop.contract.variety.id;
+
+      for (const line of stop.sizeLines) {
+        if (line.bagQuantity === 0) continue;
+        const cents = acresCentsForBags(
+          line.bagQuantity,
+          rates.get(rateKey(varietyId, line.size.name)),
+        );
+        if (cents == null) continue;
+
+        addCents(byStationCents, stationId, cents);
+        addCents(byFarmerCents, farmerId, cents);
+        addCents(byVarietyCents, varietyId, cents);
+        addCents(bySizeNameCents, line.size.name, cents);
+        addCents(byVarietySizeCents, `${varietyId}::${line.size.name}`, cents);
+      }
+    }
+  }
+
+  for (const [id, cents] of byStationCents) {
+    const row = stationMap.get(id);
+    if (row) row.dispatchedAcres += cents / 100;
+  }
+
+  for (const [farmerId, cents] of byFarmerCents) {
+    const officerIds = officerIdsByFarmer.get(farmerId);
+    if (!officerIds) continue;
+    const acres = cents / 100;
+    for (const officerId of officerIds) {
+      const row = officerMap.get(officerId);
+      if (row) row.dispatchedAcres += acres;
+    }
+  }
+
+  for (const [id, cents] of byVarietyCents) {
+    const row = varietyMap.get(id);
+    if (row) row.dispatchedAcres += cents / 100;
+  }
+
+  for (const row of sizeMap.values()) {
+    const cents = bySizeNameCents.get(row.name);
+    if (cents != null) row.dispatchedAcres += cents / 100;
+  }
+
+  for (const [varietyId, bucket] of varietySizeMaps) {
+    for (const row of bucket.sizes.values()) {
+      const cents = byVarietySizeCents.get(`${varietyId}::${row.name}`);
+      if (cents != null) row.dispatchedAcres += cents / 100;
+    }
+  }
+}
+
+export function computeFieldOverviewAnalytics(
+  fields: FieldMaster[],
+  options: FieldOverviewAnalyticsOptions = {},
+): FieldOverviewAnalytics {
   const registered = emptyStage();
   const planted = emptyStage();
   const rouged = emptyStage();
@@ -253,6 +376,7 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
         varietyRougedNoStrip,
         varietyId,
         field.id,
+        registeredAcres,
         acres,
         hasRouging,
         hasStripTests,
@@ -265,6 +389,7 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
         sizeRougedNoStrip,
         sizeId,
         field.id,
+        registeredAcres,
         acres,
         hasRouging,
         hasStripTests,
@@ -284,11 +409,25 @@ export function computeFieldOverviewAnalytics(fields: FieldMaster[]): FieldOverv
         varietySizeRougedNoStrip,
         varietySizeKey,
         field.id,
+        registeredAcres,
         acres,
         hasRouging,
         hasStripTests,
       );
     }
+  }
+
+  if (options.dispatches?.length && options.seedSizes) {
+    applyDispatchedAcres(
+      fields,
+      options.dispatches,
+      options.seedSizes,
+      stationMap,
+      officerMap,
+      varietyMap,
+      sizeMap,
+      varietySizeMaps,
+    );
   }
 
   const byVarietySizes = [...varietySizeMaps.entries()]

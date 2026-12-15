@@ -5,6 +5,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -29,24 +30,49 @@ const tabs: Array<{
   value: BreakdownKind;
   label: string;
   nameHeader: string;
-  showRegistered: boolean;
 }> = [
-  { value: 'station', label: 'Station', nameHeader: 'Station', showRegistered: true },
-  { value: 'officer', label: 'Officer', nameHeader: 'Officer', showRegistered: true },
-  { value: 'variety', label: 'Variety', nameHeader: 'Variety', showRegistered: false },
+  { value: 'station', label: 'Station', nameHeader: 'Station' },
+  { value: 'officer', label: 'Officer', nameHeader: 'Officer' },
+  { value: 'variety', label: 'Variety', nameHeader: 'Variety' },
 ];
+
+function sumBreakdownRows(rows: FieldOverviewBreakdownRow[]) {
+  return rows.reduce(
+    (totals, row) => {
+      totals.fieldCount += row.fieldCount;
+      totals.dispatchedAcres += row.dispatchedAcres;
+      totals.registeredAcres += row.registeredAcres;
+      totals.plantedAcres += row.plantedAcres;
+      totals.rougedAcres += row.rougedAcres;
+      totals.notPlanted += row.registeredNotPlanted.acres;
+      totals.notRouged += row.plantedNotRouged.acres;
+      totals.noStripTests += row.rougedNoStripTests.acres;
+      return totals;
+    },
+    {
+      fieldCount: 0,
+      dispatchedAcres: 0,
+      registeredAcres: 0,
+      plantedAcres: 0,
+      rougedAcres: 0,
+      notPlanted: 0,
+      notRouged: 0,
+      noStripTests: 0,
+    },
+  );
+}
 
 function BreakdownTable({
   nameHeader,
   rows,
-  showRegistered,
   formatName,
 }: {
   nameHeader: string;
   rows: FieldOverviewBreakdownRow[];
-  showRegistered: boolean;
   formatName?: (name: string) => string;
 }) {
+  const totals = useMemo(() => sumBreakdownRows(rows), [rows]);
+
   if (rows.length === 0) {
     return <p className="text-sm text-muted-foreground">No data yet.</p>;
   }
@@ -58,12 +84,12 @@ function BreakdownTable({
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead>{nameHeader}</TableHead>
             <TableHead className="text-right">Fields</TableHead>
-            {showRegistered ? (
-              <TableHead className="text-right">Registered acres</TableHead>
-            ) : null}
+            <TableHead className="text-right">Dispatched acres</TableHead>
+            <TableHead className="text-right">Registered acres</TableHead>
+            <TableHead className="text-right">Yet to be registered</TableHead>
             <TableHead className="text-right">Planted acres</TableHead>
+            <TableHead className="text-right">Yet to be planted</TableHead>
             <TableHead className="text-right">Rouged acres</TableHead>
-            <TableHead className="text-right">Not planted</TableHead>
             <TableHead className="text-right">Not rouged</TableHead>
             <TableHead className="text-right">No strip tests</TableHead>
           </TableRow>
@@ -77,19 +103,23 @@ function BreakdownTable({
               <TableCell className="text-right tabular-nums">
                 {formatFieldCount(row.fieldCount)}
               </TableCell>
-              {showRegistered ? (
-                <TableCell className="text-right tabular-nums">
-                  {formatAcresNumber(row.registeredAcres)}
-                </TableCell>
-              ) : null}
+              <TableCell className="text-right tabular-nums">
+                {formatAcresNumber(row.dispatchedAcres)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatAcresNumber(row.registeredAcres)}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                {formatAcresNumber(row.dispatchedAcres - row.registeredAcres)}
+              </TableCell>
               <TableCell className="text-right tabular-nums">
                 {formatAcresNumber(row.plantedAcres)}
               </TableCell>
               <TableCell className="text-right tabular-nums">
-                {formatAcresNumber(row.rougedAcres)}
+                {formatAcresNumber(row.registeredNotPlanted.acres)}
               </TableCell>
               <TableCell className="text-right tabular-nums">
-                {formatAcresNumber(row.registeredNotPlanted.acres)}
+                {formatAcresNumber(row.rougedAcres)}
               </TableCell>
               <TableCell className="text-right tabular-nums">
                 {formatAcresNumber(row.plantedNotRouged.acres)}
@@ -100,6 +130,38 @@ function BreakdownTable({
             </TableRow>
           ))}
         </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell className="font-medium">Total</TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatFieldCount(totals.fieldCount)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.dispatchedAcres)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.registeredAcres)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.dispatchedAcres - totals.registeredAcres)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.plantedAcres)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.notPlanted)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.rougedAcres)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.notRouged)}
+            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">
+              {formatAcresNumber(totals.noStripTests)}
+            </TableCell>
+          </TableRow>
+        </TableFooter>
       </Table>
     </div>
   );
@@ -138,7 +200,6 @@ function VarietySizeTabs({ varieties }: { varieties: FieldVarietySizeBreakdown[]
           <BreakdownTable
             nameHeader="Seed size"
             rows={variety.bySize}
-            showRegistered={false}
             formatName={formatSeedSize}
           />
         </TabsContent>
@@ -159,8 +220,8 @@ export function BreakdownTables({
       <PageCardHeader>
         <CardTitle>Breakdowns</CardTitle>
         <CardDescription>
-          Station and officer views, plus variety tabs with size-wise planted and pipeline gap
-          acres.
+          Station and officer views, plus variety tabs with registered, dispatched, planted, and
+          pipeline gap acres.
         </CardDescription>
       </PageCardHeader>
       <PageCardContent>
@@ -177,18 +238,10 @@ export function BreakdownTables({
             ))}
           </TabsList>
           <TabsContent value="station">
-            <BreakdownTable
-              nameHeader="Station"
-              rows={byStation}
-              showRegistered
-            />
+            <BreakdownTable nameHeader="Station" rows={byStation} />
           </TabsContent>
           <TabsContent value="officer">
-            <BreakdownTable
-              nameHeader="Officer"
-              rows={byOfficer}
-              showRegistered
-            />
+            <BreakdownTable nameHeader="Officer" rows={byOfficer} />
           </TabsContent>
           <TabsContent value="variety">
             <VarietySizeTabs varieties={byVarietySizes} />

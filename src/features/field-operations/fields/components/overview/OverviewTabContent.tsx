@@ -10,6 +10,8 @@ import { MixCharts } from '@/features/field-operations/fields/components/overvie
 import { PipelineKpiCards } from '@/features/field-operations/fields/components/overview/pipeline-kpi-cards';
 import { StageProgressChart } from '@/features/field-operations/fields/components/overview/stage-progress-chart';
 import { computeFieldOverviewAnalytics } from '@/features/field-operations/fields/lib/compute-field-overview-analytics';
+import { useSeedSizes } from '@/features/master/api/use-seed-sizes';
+import { useSeedDispatches } from '@/features/seed-dispatch/api/use-seed-dispatches';
 import { getApiErrorMessage } from '@/lib/api-client';
 
 function OverviewSkeleton() {
@@ -36,28 +38,69 @@ function OverviewSkeleton() {
 }
 
 export function OverviewTabContent() {
-  const { data, isPending, isError, error, refetch } = useFieldMaster();
+  const {
+    data: fields,
+    isPending: fieldsPending,
+    isError: fieldsError,
+    error: fieldsLoadError,
+    refetch: refetchFields,
+  } = useFieldMaster();
+  const {
+    data: dispatches,
+    isPending: dispatchesPending,
+    isError: dispatchesError,
+    error: dispatchesLoadError,
+    refetch: refetchDispatches,
+  } = useSeedDispatches();
+  const {
+    data: seedSizes,
+    isPending: seedSizesPending,
+    isError: seedSizesError,
+    error: seedSizesLoadError,
+    refetch: refetchSeedSizes,
+  } = useSeedSizes();
 
   const analytics = useMemo(
-    () => (data ? computeFieldOverviewAnalytics(data) : null),
-    [data],
+    () =>
+      fields
+        ? computeFieldOverviewAnalytics(fields, {
+            dispatches,
+            seedSizes,
+          })
+        : null,
+    [dispatches, fields, seedSizes],
   );
 
-  if (isPending && data === undefined) {
+  const loading =
+    (fieldsPending && fields === undefined) ||
+    (dispatchesPending && dispatches === undefined) ||
+    (seedSizesPending && seedSizes === undefined);
+
+  if (loading) {
     return <OverviewSkeleton />;
   }
 
-  if (isError && data === undefined) {
+  const loadError =
+    (fieldsError && fields === undefined && fieldsLoadError) ||
+    (dispatchesError && dispatches === undefined && dispatchesLoadError) ||
+    (seedSizesError && seedSizes === undefined && seedSizesLoadError) ||
+    null;
+
+  if (loadError) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p role="alert" className="text-sm text-destructive">
-          {getApiErrorMessage(error, 'Failed to load fields overview.')}
+          {getApiErrorMessage(loadError, 'Failed to load fields overview.')}
         </p>
         <Button
           type="button"
           variant="outline"
           className="min-h-11 sm:min-h-0"
-          onClick={() => void refetch()}
+          onClick={() => {
+            void refetchFields();
+            void refetchDispatches();
+            void refetchSeedSizes();
+          }}
         >
           <RefreshCwIcon data-icon="inline-start" />
           Retry
@@ -66,9 +109,9 @@ export function OverviewTabContent() {
     );
   }
 
-  if (!data || !analytics) return null;
+  if (!fields || !analytics) return null;
 
-  if (data.length === 0) {
+  if (fields.length === 0) {
     return (
       <PageCard>
         <PageCardHeader>
