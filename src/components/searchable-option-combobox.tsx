@@ -89,7 +89,7 @@ export function SearchableOptionCombobox({
         input.focus();
       }
     };
-    // The sheet focus scope restores focus to the form after the popup opens.
+    // The sheet/dialog focus scope restores focus to the form after the popup opens.
     // Later attempts run after that restore so the caret stays in the search field.
     const timers = [0, 50, 150, 300, 450].map((delay) => window.setTimeout(focusSearch, delay));
     return () => {
@@ -99,8 +99,9 @@ export function SearchableOptionCombobox({
 
   const assignAnchor = useCallback((node: HTMLDivElement | null) => {
     const next =
-      node?.closest<HTMLElement>('[data-slot="sheet-content"], [data-slot="drawer-content"]') ??
-      null;
+      node?.closest<HTMLElement>(
+        '[data-slot="sheet-content"], [data-slot="drawer-content"], [data-slot="dialog-content"]',
+      ) ?? null;
     setModalContainer((current) => (current === next ? current : next));
   }, []);
 
