@@ -59,6 +59,7 @@ import { Route as AuthenticatedMasterFacilitiesRouteImport } from './routes/_aut
 import { Route as AuthenticatedMasterFarmersRouteImport } from './routes/_authenticated/master.farmers'
 import { Route as AuthenticatedMasterGenerationsRouteImport } from './routes/_authenticated/master.generations'
 import { Route as AuthenticatedMasterSeedSizesRouteImport } from './routes/_authenticated/master.seed-sizes'
+import { Route as AuthenticatedMasterTaskScheduleRouteImport } from './routes/_authenticated/master.task-schedule'
 import { Route as AuthenticatedMasterTuberSizesRouteImport } from './routes/_authenticated/master.tuber-sizes'
 import { Route as AuthenticatedMasterVarietiesRouteImport } from './routes/_authenticated/master.varieties'
 import { Route as AuthenticatedSeed_contractIndexRouteImport } from './routes/_authenticated/seed_contract.index'
@@ -404,6 +405,12 @@ const AuthenticatedMasterSeedSizesRoute =
   AuthenticatedMasterSeedSizesRouteImport.update({
     id: '/seed-sizes',
     path: '/seed-sizes',
+    getParentRoute: () => AuthenticatedMasterRoute,
+  } as any)
+const AuthenticatedMasterTaskScheduleRoute =
+  AuthenticatedMasterTaskScheduleRouteImport.update({
+    id: '/task-schedule',
+    path: '/task-schedule',
     getParentRoute: () => AuthenticatedMasterRoute,
   } as any)
 const AuthenticatedMasterTuberSizesRoute =
@@ -822,6 +829,7 @@ export interface FileRoutesByFullPath {
   '/master/farmers': typeof AuthenticatedMasterFarmersRoute
   '/master/generations': typeof AuthenticatedMasterGenerationsRoute
   '/master/seed-sizes': typeof AuthenticatedMasterSeedSizesRoute
+  '/master/task-schedule': typeof AuthenticatedMasterTaskScheduleRoute
   '/master/tuber-sizes': typeof AuthenticatedMasterTuberSizesRoute
   '/master/varieties': typeof AuthenticatedMasterVarietiesRoute
   '/seed_contract/data-entries': typeof AuthenticatedSeed_contractDataEntriesRoute
@@ -924,6 +932,7 @@ export interface FileRoutesByTo {
   '/master/farmers': typeof AuthenticatedMasterFarmersRoute
   '/master/generations': typeof AuthenticatedMasterGenerationsRoute
   '/master/seed-sizes': typeof AuthenticatedMasterSeedSizesRoute
+  '/master/task-schedule': typeof AuthenticatedMasterTaskScheduleRoute
   '/master/tuber-sizes': typeof AuthenticatedMasterTuberSizesRoute
   '/master/varieties': typeof AuthenticatedMasterVarietiesRoute
   '/seed_contract/data-entries': typeof AuthenticatedSeed_contractDataEntriesRoute
@@ -1036,6 +1045,7 @@ export interface FileRoutesById {
   '/_authenticated/master/farmers': typeof AuthenticatedMasterFarmersRoute
   '/_authenticated/master/generations': typeof AuthenticatedMasterGenerationsRoute
   '/_authenticated/master/seed-sizes': typeof AuthenticatedMasterSeedSizesRoute
+  '/_authenticated/master/task-schedule': typeof AuthenticatedMasterTaskScheduleRoute
   '/_authenticated/master/tuber-sizes': typeof AuthenticatedMasterTuberSizesRoute
   '/_authenticated/master/varieties': typeof AuthenticatedMasterVarietiesRoute
   '/_authenticated/seed_contract/data-entries': typeof AuthenticatedSeed_contractDataEntriesRoute
@@ -1148,6 +1158,7 @@ export interface FileRouteTypes {
     | '/master/farmers'
     | '/master/generations'
     | '/master/seed-sizes'
+    | '/master/task-schedule'
     | '/master/tuber-sizes'
     | '/master/varieties'
     | '/seed_contract/data-entries'
@@ -1250,6 +1261,7 @@ export interface FileRouteTypes {
     | '/master/farmers'
     | '/master/generations'
     | '/master/seed-sizes'
+    | '/master/task-schedule'
     | '/master/tuber-sizes'
     | '/master/varieties'
     | '/seed_contract/data-entries'
@@ -1361,6 +1373,7 @@ export interface FileRouteTypes {
     | '/_authenticated/master/farmers'
     | '/_authenticated/master/generations'
     | '/_authenticated/master/seed-sizes'
+    | '/_authenticated/master/task-schedule'
     | '/_authenticated/master/tuber-sizes'
     | '/_authenticated/master/varieties'
     | '/_authenticated/seed_contract/data-entries'
@@ -1783,6 +1796,13 @@ declare module '@tanstack/react-router' {
       path: '/seed-sizes'
       fullPath: '/master/seed-sizes'
       preLoaderRoute: typeof AuthenticatedMasterSeedSizesRouteImport
+      parentRoute: typeof AuthenticatedMasterRoute
+    }
+    '/_authenticated/master/task-schedule': {
+      id: '/_authenticated/master/task-schedule'
+      path: '/task-schedule'
+      fullPath: '/master/task-schedule'
+      preLoaderRoute: typeof AuthenticatedMasterTaskScheduleRouteImport
       parentRoute: typeof AuthenticatedMasterRoute
     }
     '/_authenticated/master/tuber-sizes': {
@@ -2598,6 +2618,7 @@ interface AuthenticatedMasterRouteChildren {
   AuthenticatedMasterFarmersRoute: typeof AuthenticatedMasterFarmersRoute
   AuthenticatedMasterGenerationsRoute: typeof AuthenticatedMasterGenerationsRoute
   AuthenticatedMasterSeedSizesRoute: typeof AuthenticatedMasterSeedSizesRoute
+  AuthenticatedMasterTaskScheduleRoute: typeof AuthenticatedMasterTaskScheduleRoute
   AuthenticatedMasterTuberSizesRoute: typeof AuthenticatedMasterTuberSizesRoute
   AuthenticatedMasterVarietiesRoute: typeof AuthenticatedMasterVarietiesRoute
   AuthenticatedMasterFacilitiesIdRoute: typeof AuthenticatedMasterFacilitiesIdRoute
@@ -2609,6 +2630,7 @@ const AuthenticatedMasterRouteChildren: AuthenticatedMasterRouteChildren = {
   AuthenticatedMasterFarmersRoute: AuthenticatedMasterFarmersRoute,
   AuthenticatedMasterGenerationsRoute: AuthenticatedMasterGenerationsRoute,
   AuthenticatedMasterSeedSizesRoute: AuthenticatedMasterSeedSizesRoute,
+  AuthenticatedMasterTaskScheduleRoute: AuthenticatedMasterTaskScheduleRoute,
   AuthenticatedMasterTuberSizesRoute: AuthenticatedMasterTuberSizesRoute,
   AuthenticatedMasterVarietiesRoute: AuthenticatedMasterVarietiesRoute,
   AuthenticatedMasterFacilitiesIdRoute: AuthenticatedMasterFacilitiesIdRoute,

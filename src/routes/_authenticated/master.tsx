@@ -33,6 +33,7 @@ const tabs = [
   { label: 'Seed Sizes', value: 'seed-sizes', to: '/master/seed-sizes' },
   { label: 'Generations', value: 'generations', to: '/master/generations' },
   { label: 'Tuber Sizes', value: 'tuber-sizes', to: '/master/tuber-sizes' },
+  { label: 'Task Schedule', value: 'task-schedule', to: '/master/task-schedule' },
 ] as const;
 
 type TabValue = (typeof tabs)[number]['value'];

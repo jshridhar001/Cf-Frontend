@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDownIcon, Eye, FileSpreadsheet, Loader2 } from 'lucide-react';
+import { ChevronDownIcon, Eye, FileSpreadsheet, Loader2, Pencil } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
@@ -28,6 +28,10 @@ import { useMe } from '@/features/auth/api/use-me';
 import { canAccessAdminRoutes, isFieldOfficerRole } from '@/features/auth/lib/authorization';
 import type { FieldTask } from '@/features/field-operations/field-task/types';
 import { useAllFieldTasks } from '@/features/task-manager/api/use-field-tasks';
+import {
+  EditTaskDialog,
+  isEditableTask,
+} from '@/features/task-manager/components/edit-task-dialog';
 import { type TasksTable, useTasksTable } from '@/features/task-manager/components/use-tasks-table';
 import { TaskViewFiltersSheet } from '@/features/task-manager/components/view-filters/ViewFiltersSheet';
 import type { TaskListItem } from '@/features/task-manager/lib/task-view';
@@ -249,7 +253,15 @@ const MOBILE_LABELS: Record<string, string> = {
   dueDate: 'Due',
 };
 
-function TaskItemList({ table, linkFarmers }: { table: TasksTable; linkFarmers: boolean }) {
+function TaskItemList({
+  table,
+  linkFarmers,
+  onEdit,
+}: {
+  table: TasksTable;
+  linkFarmers: boolean;
+  onEdit?: (task: FieldTask) => void;
+}) {
   const rows = table.getRowModel().rows;
   const visibleIds = table.getVisibleLeafColumns().map((column) => column.id);
   const showTask = visibleIds.includes('task');
@@ -318,6 +330,18 @@ function TaskItemList({ table, linkFarmers }: { table: TasksTable; linkFarmers: 
                 ))}
               </dl>
             ) : null}
+            {onEdit && isEditableTask(item.task) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-2 min-h-11 w-full"
+                onClick={() => onEdit(item.task)}
+              >
+                <Pencil data-icon="inline-start" />
+                Edit due date / officer
+              </Button>
+            ) : null}
           </Item>
         );
       })}
@@ -347,9 +371,16 @@ export function TaskList({
   searchPlaceholder?: string;
 }) {
   const { data: me } = useMe();
-  const linkFarmers = canAccessAdminRoutes(me?.user.role) || isFieldOfficerRole(me?.user.role);
+  const isHeadOffice = canAccessAdminRoutes(me?.user.role);
+  const linkFarmers = isHeadOffice || isFieldOfficerRole(me?.user.role);
   const items = useMemo(() => (tasks ?? []).map((task) => toTaskListItem(task)), [tasks]);
-  const table = useTasksTable({ data: items, showOfficer, linkFarmers });
+  const [editingTask, setEditingTask] = useState<FieldTask | null>(null);
+  const table = useTasksTable({
+    data: items,
+    showOfficer,
+    linkFarmers,
+    onEdit: isHeadOffice ? setEditingTask : undefined,
+  });
   const [isExporting, setIsExporting] = useState(false);
   const search = typeof table.state.globalFilter === 'string' ? table.state.globalFilter : '';
   const leafCount = table
@@ -472,9 +503,20 @@ export function TaskList({
       {!isPending && !isError && leafCount > 0 ? (
         <>
           <TaskTableView table={table} />
-          <TaskItemList table={table} linkFarmers={linkFarmers} />
+          <TaskItemList
+            table={table}
+            linkFarmers={linkFarmers}
+            onEdit={isHeadOffice ? setEditingTask : undefined}
+          />
         </>
       ) : null}
+
+      <EditTaskDialog
+        task={editingTask}
+        onOpenChange={(open) => {
+          if (!open) setEditingTask(null);
+        }}
+      />
 
       {!isPending && !isError ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

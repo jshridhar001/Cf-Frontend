@@ -1,4 +1,5 @@
 import { constructFilterFn } from '@tanstack/react-table';
+import { farmerMatchesSearch } from '@/features/master/farmers/lib/filter-sort';
 import type { Farmer } from '@/features/master/farmers/types';
 
 export type AdvancedFilterOperator =
@@ -109,7 +110,7 @@ export const advancedGlobalFilterFn = constructFilterFn({
 
     const farmer = row.original as Farmer;
     const query = filterValue.manualSearch?.trim().toLowerCase() ?? '';
-    if (query && !farmer.name.toLowerCase().includes(query)) return false;
+    if (query && !farmerMatchesSearch(farmer, query)) return false;
 
     const active = filterValue.conditions.filter(isActiveCondition);
     if (active.length === 0) return true;

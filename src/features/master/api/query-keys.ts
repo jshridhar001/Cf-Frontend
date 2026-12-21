@@ -15,5 +15,6 @@ export const masterKeys = {
       : ([...masterKeys.all, 'facility-stock'] as const),
   facilityStockSummary: () => [...masterKeys.all, 'facility-stock-summary'] as const,
   tuberSizes: () => [...masterKeys.all, 'tuber-sizes'] as const,
+  taskSchedule: () => [...masterKeys.all, 'task-schedule'] as const,
   addressMasters: (id: AddressMasterId) => [...masterKeys.all, 'addresses', id] as const,
 };

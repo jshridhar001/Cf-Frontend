@@ -1,4 +1,5 @@
 import type ExcelJS from 'exceljs';
+import { TASK_ACTIONS_COLUMN_ID } from '@/features/task-manager/components/task-columns';
 import type { TasksTable } from '@/features/task-manager/components/use-tasks-table';
 import { sumFieldAcres, sumGroupFieldAcres } from '@/features/task-manager/lib/task-view';
 import { downloadBlob } from '@/lib/download-blob';
@@ -206,7 +207,9 @@ function buildSnapshot(table: TasksTable) {
     throw new Error('No rows to export. Adjust filters or load task data.');
   }
 
-  const visibleColumns = table.getVisibleLeafColumns();
+  const visibleColumns = table
+    .getVisibleLeafColumns()
+    .filter((column) => column.id !== TASK_ACTIONS_COLUMN_ID);
   const headers = visibleColumns.map(columnLabel);
   const columnIds = visibleColumns.map((column) => column.id);
   const bodyRows: SnapshotBodyRow[] = collectExportRows(table).map((row) => ({

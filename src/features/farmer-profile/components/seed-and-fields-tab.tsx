@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Map as MapIcon, Pencil, Plus, Sprout, Trash2 } from 'lucide-react';
+import { Map as MapIcon, Pencil, Plus, Sprout, Trash2, UserCog } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PageCard, PageCardContent, PageCardHeader } from '@/components/page-card';
 import { Button } from '@/components/ui/button';
@@ -21,26 +21,33 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { FarmerStockSummaryTable } from '@/features/farmer-profile/components/farmer-stock-summary-table';
 import { AddFieldSheet } from '@/features/farmer-profile/fields/components/add-field-sheet';
+import {
+  AssignOfficerDialog,
+  type AssignOfficerTarget,
+} from '@/features/farmer-profile/fields/components/assign-officer-dialog';
 import { DeleteFieldDialog } from '@/features/farmer-profile/fields/components/delete-field-dialog';
 import { EditFieldSheet } from '@/features/farmer-profile/fields/components/edit-field-sheet';
 import { FieldPlotMap } from '@/features/farmer-profile/fields/components/field-plot-map';
+import { useIsHeadOffice } from '@/features/farmer-profile/fields/components/officer-combobox';
 import { ViewFieldMapDialog } from '@/features/farmer-profile/fields/components/view-field-map-dialog';
 import { getFieldSurvey } from '@/features/farmer-profile/fields/lib/field-survey';
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
-import { FarmerStockSummaryTable } from '@/features/farmer-profile/components/farmer-stock-summary-table';
 import type { FarmerStockSummary } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 
 export function SeedAndFieldsTab({
   stock,
   fields,
   farmerId,
+  farmerName,
   parcelsLabel = 'this farmer',
 }: {
   stock: FarmerStockSummary;
   fields: FarmerField[];
   /** Required to add fields; omit on views that span several farmers (e.g. a family). */
   farmerId?: string;
+  farmerName?: string;
   parcelsLabel?: string;
 }) {
   return (
@@ -56,7 +63,12 @@ export function SeedAndFieldsTab({
           <FarmerStockSummaryTable summary={stock} />
         </PageCardContent>
       </PageCard>
-      <FieldsPlantedCard fields={fields} farmerId={farmerId} parcelsLabel={parcelsLabel} />
+      <FieldsPlantedCard
+        fields={fields}
+        farmerId={farmerId}
+        farmerName={farmerName}
+        parcelsLabel={parcelsLabel}
+      />
     </div>
   );
 }
@@ -64,16 +76,20 @@ export function SeedAndFieldsTab({
 function FieldsPlantedCard({
   fields,
   farmerId,
+  farmerName,
   parcelsLabel,
 }: {
   fields: FarmerField[];
   farmerId?: string;
+  farmerName?: string;
   parcelsLabel: string;
 }) {
+  const isHeadOffice = useIsHeadOffice();
   const [addOpen, setAddOpen] = useState(false);
   const [viewingField, setViewingField] = useState<FarmerField | null>(null);
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
   const [deletingField, setDeletingField] = useState<FarmerField | null>(null);
+  const [assignTarget, setAssignTarget] = useState<AssignOfficerTarget | null>(null);
 
   return (
     <PageCard>
@@ -88,7 +104,19 @@ function FieldsPlantedCard({
           Land parcels associated with {parcelsLabel}
         </CardDescription>
         {farmerId ? (
-          <CardAction>
+          <CardAction className="flex gap-2">
+            {isHeadOffice && fields.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 md:min-h-0"
+                onClick={() => setAssignTarget({ id: farmerId, name: farmerName ?? 'this farmer' })}
+              >
+                <UserCog data-icon="inline-start" />
+                <span className="hidden md:inline">Assign field officer</span>
+                <span className="md:hidden">Officer</span>
+              </Button>
+            ) : null}
             <Button
               type="button"
               className="hidden md:inline-flex"
@@ -123,6 +151,7 @@ function FieldsPlantedCard({
                     <TableHead className="w-36">Plot</TableHead>
                     <TableHead>Field</TableHead>
                     <TableHead>Survey area</TableHead>
+                    <TableHead>Field officer</TableHead>
                     <TableHead className="w-28">Map</TableHead>
                     <TableHead className="w-24">
                       <span className="sr-only">Actions</span>
@@ -179,6 +208,12 @@ function FieldsPlantedCard({
           if (!open) setViewingField(null);
         }}
       />
+      <AssignOfficerDialog
+        target={assignTarget}
+        onOpenChange={(open) => {
+          if (!open) setAssignTarget(null);
+        }}
+      />
     </PageCard>
   );
 }
@@ -215,6 +250,7 @@ function FieldRow({ field, onView, onEdit, onDelete }: FieldItemActions) {
         </Link>
       </TableCell>
       <TableCell>{survey ? survey.formattedArea.primary : <EmptyValue />}</TableCell>
+      <TableCell>{field.assignedOfficer?.name ?? <EmptyValue />}</TableCell>
       <TableCell>{survey ? <ViewMapButton onClick={onView} /> : <EmptyValue />}</TableCell>
       <TableCell>
         <FieldRowActions onEdit={onEdit} onDelete={onDelete} />
@@ -248,6 +284,7 @@ function FieldListItem({ field, onView, onEdit, onDelete }: FieldItemActions) {
         </ItemTitle>
         <ItemDescription>
           {survey ? survey.formattedArea.primary : 'No survey area'}
+          {field.assignedOfficer ? ` · ${field.assignedOfficer.name}` : ''}
         </ItemDescription>
       </ItemContent>
       <ItemActions>

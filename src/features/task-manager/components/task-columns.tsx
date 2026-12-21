@@ -1,7 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
+import { Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import type { FieldTask } from '@/features/field-operations/field-task/types';
 import type { TaskTableFeatures } from '@/features/task-manager/components/data-table-features';
+import { isEditableTask } from '@/features/task-manager/components/edit-task-dialog';
 import type { TaskListItem } from '@/features/task-manager/lib/task-view';
 
 const columnHelper = createColumnHelper<TaskTableFeatures, TaskListItem>();
@@ -58,9 +62,13 @@ export type TaskColumnOptions = {
   showOfficer: boolean;
   /** Link field and farmer names to their profiles (head-office roles only). */
   linkFarmers: boolean;
+  /** Adds an edit action for open tasks (head office only). */
+  onEdit?: (task: FieldTask) => void;
 };
 
-export function createTaskColumns({ showOfficer, linkFarmers }: TaskColumnOptions) {
+export const TASK_ACTIONS_COLUMN_ID = 'actions';
+
+export function createTaskColumns({ showOfficer, linkFarmers, onEdit }: TaskColumnOptions) {
   return columnHelper.columns([
     columnHelper.accessor((row) => row.activityLabel, {
       id: 'task',
@@ -112,5 +120,28 @@ export function createTaskColumns({ showOfficer, linkFarmers }: TaskColumnOption
       meta: { filterLabel: 'Status' },
       cell: ({ row }) => <TaskStatusBadge item={row.original} />,
     }),
+    ...(onEdit
+      ? [
+          columnHelper.display({
+            id: TASK_ACTIONS_COLUMN_ID,
+            header: () => <span className="sr-only">Actions</span>,
+            enableHiding: false,
+            enableGrouping: false,
+            cell: ({ row }) =>
+              isEditableTask(row.original.task) ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Edit due date or officer"
+                  title="Edit due date or officer"
+                  onClick={() => onEdit(row.original.task)}
+                >
+                  <Pencil />
+                </Button>
+              ) : null,
+          }),
+        ]
+      : []),
   ]);
 }

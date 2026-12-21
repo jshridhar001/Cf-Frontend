@@ -167,6 +167,8 @@ export type Farmer = {
   family?: FarmerFamily | null;
   familyName?: string | null;
   familyAccountNumber?: string | null;
+  /** Client-side only: family and member names for search. */
+  familySearchText?: string;
   contracts?: FarmerContract[];
   seedContracts: FarmerSeedContract[];
   bankName: string;

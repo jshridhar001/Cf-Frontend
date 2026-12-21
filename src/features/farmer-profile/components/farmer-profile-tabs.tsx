@@ -10,13 +10,13 @@ import { SeedRequisitionTab } from '@/features/farmer-profile/components/seed-re
 import type { FarmerField } from '@/features/farmer-profile/fields/types';
 import {
   defaultFarmerProfileTab,
-  farmerProfileTabsForRole,
   type FarmerProfileTabValue,
+  farmerProfileTabsForRole,
 } from '@/features/farmer-profile/lib/farmer-profile-tabs';
+import type { FarmerStockSummary } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 import type { SeedContract } from '@/features/seed-contract/types';
 import type { LotReceiptFarmerContact } from '@/features/seed-dispatch/components/lot-receipt-dialog';
 import type { SeedDispatch } from '@/features/seed-dispatch/types';
-import type { FarmerStockSummary } from '@/features/farmer-profile/lib/pivot-farmer-stock';
 
 const tabs = [
   {
@@ -124,6 +124,7 @@ export function FarmerProfileTabs({
           stock={stock}
           fields={fields}
           farmerId={farmer?.id}
+          farmerName={farmer?.name}
           parcelsLabel={parcelsLabel}
         />
       </TabsContent>

@@ -45,11 +45,13 @@ import {
   isAdvancedGlobalFilter,
 } from '@/features/master/farmers/lib/filter-fns';
 import {
+  buildFamilySearchIndex,
   FARMER_SORT_OPTIONS,
   type FarmerSortValue,
   farmerHasSeedContracts,
   filterAndSortFarmers,
   isFarmerSortValue,
+  withFamilySearchText,
 } from '@/features/master/farmers/lib/filter-sort';
 import type { Farmer } from '@/features/master/farmers/types';
 import { getApiErrorMessage } from '@/lib/api-client';
@@ -100,13 +102,7 @@ export function FarmersListView({
   linkToProfile = false,
 }: FarmersListViewProps) {
   const queryClient = useQueryClient();
-  const {
-    data: farmers,
-    isPending,
-    isError,
-    error,
-    isFetching,
-  } = useFarmers();
+  const { data: farmers, isPending, isError, error, isFetching } = useFarmers();
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<FarmerSortValue>(DEFAULT_SORT);
   const [layout, setLayout] = useState<FarmersLayout>(getDefaultFarmersLayout);
@@ -117,7 +113,8 @@ export function FarmersListView({
   const [onlyMissingContracts, setOnlyMissingContracts] = useState(false);
 
   const farmerRecords = useMemo(() => {
-    const rows = farmers ?? [];
+    const all = farmers ?? [];
+    const rows = withFamilySearchText(all, buildFamilySearchIndex(all));
     if (!onlyWithSeedContracts) return rows;
     return rows.filter(farmerHasSeedContracts);
   }, [farmers, onlyWithSeedContracts]);
@@ -314,7 +311,7 @@ export function FarmersListView({
           <div className="relative w-full">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by name"
+              placeholder="Search by farmer or family name"
               className="w-full pl-10"
               inputMode="search"
               value={search}

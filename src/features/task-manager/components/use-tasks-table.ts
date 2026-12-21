@@ -9,6 +9,7 @@ import {
   useTable,
 } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
+import type { FieldTask } from '@/features/field-operations/field-task/types';
 import { features } from '@/features/task-manager/components/data-table-features';
 import { createTaskColumns } from '@/features/task-manager/components/task-columns';
 import { getColumnPreferences } from '@/features/task-manager/lib/column-preferences';
@@ -18,14 +19,16 @@ export function useTasksTable({
   data,
   showOfficer,
   linkFarmers,
+  onEdit,
 }: {
   data: TaskListItem[];
   showOfficer: boolean;
   linkFarmers: boolean;
+  onEdit?: (task: FieldTask) => void;
 }) {
   const columns = useMemo(
-    () => createTaskColumns({ showOfficer, linkFarmers }),
-    [showOfficer, linkFarmers],
+    () => createTaskColumns({ showOfficer, linkFarmers, onEdit }),
+    [showOfficer, linkFarmers, onEdit],
   );
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,

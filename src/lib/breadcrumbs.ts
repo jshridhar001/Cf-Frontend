@@ -14,6 +14,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'seed-sizes': 'Seed Sizes',
   generations: 'Generations',
   'tuber-sizes': 'Tuber Sizes',
+  'task-schedule': 'Task Schedule',
   'access-control': 'Access Control',
   users: 'Users',
   permissions: 'Permissions',
