@@ -22,28 +22,40 @@ import { ColumnsTab } from '@/features/task-manager/components/view-filters/Colu
 import { FiltersTab } from '@/features/task-manager/components/view-filters/FiltersTab';
 import { GroupingTab } from '@/features/task-manager/components/view-filters/GroupingTab';
 import { getColumnPreferences } from '@/features/task-manager/lib/column-preferences';
+import { DEFAULT_TASK_DATE_RANGE } from '@/features/task-manager/lib/task-date-range';
+import {
+  isReportDateRangeActive,
+  isReportDateRangeDefault,
+  isReportDateRangeInvalid,
+  type ReportDateRangeFilter,
+} from '@/lib/report-date-range';
+import { getReportDateRangeMeta } from '@/lib/report-date-range-meta';
 
 function isDefaultDraft({
   columnFilters,
   columnVisibility,
   columnOrder,
   grouping,
+  dateRangeFilter,
 }: {
   columnFilters: ColumnFiltersState;
   columnVisibility: ColumnVisibilityState;
   columnOrder: ColumnOrderState;
   grouping: GroupingState;
+  dateRangeFilter: ReportDateRangeFilter;
 }) {
   const stored = getColumnPreferences();
   return (
     columnFilters.length === 0 &&
     grouping.length === 0 &&
+    isReportDateRangeDefault(dateRangeFilter, DEFAULT_TASK_DATE_RANGE.dateBasis) &&
     JSON.stringify(columnVisibility) === JSON.stringify(stored.columnVisibility) &&
     JSON.stringify(columnOrder) === JSON.stringify(stored.columnOrder)
   );
 }
 
 export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
+  const dateRangeMeta = getReportDateRangeMeta(table.options.meta);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('filters');
   const [filtersSessionKey, setFiltersSessionKey] = useState(0);
@@ -51,8 +63,12 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
   const [draftColumnVisibility, setDraftColumnVisibility] = useState<ColumnVisibilityState>({});
   const [draftColumnOrder, setDraftColumnOrder] = useState<ColumnOrderState>([]);
   const [draftGrouping, setDraftGrouping] = useState<GroupingState>([]);
+  const [draftDateRangeFilter, setDraftDateRangeFilter] =
+    useState<ReportDateRangeFilter>(DEFAULT_TASK_DATE_RANGE);
 
-  const filterCount = table.state.columnFilters.length;
+  const filterCount =
+    table.state.columnFilters.length +
+    (dateRangeMeta && isReportDateRangeActive(dateRangeMeta.dateRangeFilter) ? 1 : 0);
   const hiddenCount = Object.values(table.state.columnVisibility).filter(
     (visible) => visible === false,
   ).length;
@@ -65,8 +81,15 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
         columnVisibility: draftColumnVisibility,
         columnOrder: draftColumnOrder,
         grouping: draftGrouping,
+        dateRangeFilter: draftDateRangeFilter,
       }),
-    [draftColumnFilters, draftColumnVisibility, draftColumnOrder, draftGrouping],
+    [
+      draftColumnFilters,
+      draftColumnVisibility,
+      draftColumnOrder,
+      draftGrouping,
+      draftDateRangeFilter,
+    ],
   );
 
   const copyFromTable = () => {
@@ -75,6 +98,7 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
     setDraftColumnVisibility(state.columnVisibility);
     setDraftColumnOrder(state.columnOrder);
     setDraftGrouping(state.grouping);
+    setDraftDateRangeFilter(dateRangeMeta?.dateRangeFilter ?? DEFAULT_TASK_DATE_RANGE);
     setFiltersSessionKey((key) => key + 1);
   };
 
@@ -83,12 +107,14 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
     columnVisibility: ColumnVisibilityState;
     columnOrder: ColumnOrderState;
     grouping: GroupingState;
+    dateRangeFilter: ReportDateRangeFilter;
   }) => {
     table.setColumnFilters(next.columnFilters);
     table.setColumnVisibility(next.columnVisibility);
     table.setColumnOrder(next.columnOrder);
     table.setGrouping(next.grouping);
     table.setExpanded(next.grouping.length > 0 ? true : {});
+    dateRangeMeta?.setDateRangeFilter(next.dateRangeFilter);
     table.setPageIndex(0);
   };
 
@@ -152,6 +178,8 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
                 table={table}
                 columnFilters={draftColumnFilters}
                 onColumnFiltersChange={setDraftColumnFilters}
+                dateRangeFilter={draftDateRangeFilter}
+                onDateRangeFilterChange={setDraftDateRangeFilter}
               />
             </TabsContent>
             <TabsContent value="columns">
@@ -186,11 +214,13 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
                 columnVisibility: stored.columnVisibility,
                 columnOrder: stored.columnOrder,
                 grouping: [] as GroupingState,
+                dateRangeFilter: DEFAULT_TASK_DATE_RANGE,
               };
               setDraftColumnFilters(next.columnFilters);
               setDraftColumnVisibility(next.columnVisibility);
               setDraftColumnOrder(next.columnOrder);
               setDraftGrouping(next.grouping);
+              setDraftDateRangeFilter(next.dateRangeFilter);
               setFiltersSessionKey((key) => key + 1);
               applyDraft(next);
             }}
@@ -200,12 +230,14 @@ export function TaskViewFiltersSheet({ table }: { table: TasksTable }) {
           <Button
             type="button"
             className="min-h-11 sm:min-h-9"
+            disabled={isReportDateRangeInvalid(draftDateRangeFilter)}
             onClick={() => {
               applyDraft({
                 columnFilters: draftColumnFilters,
                 columnVisibility: draftColumnVisibility,
                 columnOrder: draftColumnOrder,
                 grouping: draftGrouping,
+                dateRangeFilter: draftDateRangeFilter,
               });
               setOpen(false);
             }}

@@ -1,6 +1,7 @@
 import type ExcelJS from 'exceljs';
 import { TASK_ACTIONS_COLUMN_ID } from '@/features/task-manager/components/task-columns';
 import type { TasksTable } from '@/features/task-manager/components/use-tasks-table';
+import { formatTaskDateRangeSummary } from '@/features/task-manager/lib/task-date-range';
 import { sumFieldAcres, sumGroupFieldAcres } from '@/features/task-manager/lib/task-view';
 import { downloadBlob } from '@/lib/download-blob';
 import type { ExcelPackage, ExcelPreviewData, ExcelPreviewRow } from '@/lib/excel-preview-tab';
@@ -11,6 +12,7 @@ import {
   thinBorders,
 } from '@/lib/export-report-theme';
 import { loadExcelJS } from '@/lib/load-exceljs';
+import { getReportDateRangeMeta } from '@/lib/report-date-range-meta';
 
 const REPORT_TITLE = 'Task Manager';
 const SHEET_NAME = 'Tasks';
@@ -173,6 +175,12 @@ function rowValues(row: TaskExportRow, columns: TaskExportColumn[]): string[] {
 function buildFilterSummaryLines(table: TasksTable): string[] {
   const lines: string[] = [];
   const { columnFilters, globalFilter, grouping } = table.state;
+
+  const dateRangeMeta = getReportDateRangeMeta(table.options.meta);
+  const dateRangeLine = dateRangeMeta
+    ? formatTaskDateRangeSummary(dateRangeMeta.dateRangeFilter)
+    : null;
+  if (dateRangeLine) lines.push(dateRangeLine);
 
   for (const filter of columnFilters) {
     if (!Array.isArray(filter.value) || filter.value.length === 0) continue;
