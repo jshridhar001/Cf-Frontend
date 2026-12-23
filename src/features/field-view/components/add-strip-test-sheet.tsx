@@ -31,6 +31,10 @@ import { useCreateStripTestGroup } from '@/features/field-view/api/use-create-st
 import { useUpdateStripTestGroup } from '@/features/field-view/api/use-update-strip-test-group';
 import { stripTestGroupFormSchema } from '@/features/field-view/lib/strip-test-form-schema';
 import {
+  findOverlappingTuberSizes,
+  tuberSizesOverlap,
+} from '@/features/field-view/lib/tuber-size-overlap';
+import {
   type CreateStripTestGroupInput,
   isStripTestType,
   type StripTestGroup,
@@ -202,8 +206,12 @@ function tuberOptions(
       record.tuberSizeId && record.tuberSizeId !== currentId ? [record.tuberSizeId] : [],
     ),
   );
+  const takenNames = [...taken].map((id) => names.get(id) ?? '');
   const options = sizes
-    .filter((size) => !taken.has(size.id))
+    .filter(
+      (size) =>
+        !taken.has(size.id) && !takenNames.some((name) => tuberSizesOverlap(name, size.name)),
+    )
     .map((size) => ({ id: size.id, label: formatSeedSize(size.name) }));
   if (currentId && !options.some((option) => option.id === currentId)) {
     const saved = names.get(currentId);
@@ -213,6 +221,15 @@ function tuberOptions(
     });
   }
   return options;
+}
+
+function overlapMessage(records: TuberRecordDraft[], names: Map<string, string>) {
+  const overlap = findOverlappingTuberSizes(
+    records.map((record) => names.get(record.tuberSizeId) ?? ''),
+  );
+  return overlap
+    ? `"${formatSeedSize(overlap[0])}" and "${formatSeedSize(overlap[1])}" overlap, so tubers would be counted twice. Use only one of them.`
+    : null;
 }
 
 async function mediaUrlsForStrip(photos: StripPhoto[]) {
@@ -319,7 +336,11 @@ function AddStripTestForm({
   const { mutateAsync: updateGroup } = useUpdateStripTestGroup();
   const tuberSizesQuery = useTuberSizes();
   const tuberSizes = tuberSizesQuery.data ?? [];
-  const knownTuberNames = useMemo(() => savedTuberNames(group), [group]);
+  const tuberNames = useMemo(() => {
+    const names = savedTuberNames(group);
+    for (const size of tuberSizesQuery.data ?? []) names.set(size.id, size.name);
+    return names;
+  }, [group, tuberSizesQuery.data]);
   const [attempted, setAttempted] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [photosByStrip, setPhotosByStrip] = useState<Record<string, StripPhoto[]>>(() =>
@@ -350,6 +371,14 @@ function AddStripTestForm({
     defaultValues: formDefaults(group),
     validators: { onSubmit: stripTestGroupFormSchema },
     onSubmit: async ({ value }) => {
+      for (const [index, strip] of value.stripTests.entries()) {
+        const overlap = overlapMessage(strip.tuberRecords, tuberNames);
+        if (overlap) {
+          toast.error(`Strip ${index + 1}: ${overlap}`, { position: 'bottom-right' });
+          return;
+        }
+      }
+
       const selected = photosRef.current;
       const needsUpload = value.stripTests.some((strip) =>
         (selected[strip.key] ?? []).some((photo) => photo.file),
@@ -743,12 +772,22 @@ function AddStripTestForm({
 
                       <form.Field name={`stripTests[${index}].tuberRecords`} mode="array">
                         {(recordsField) => {
+                          const records = recordsField.state.value;
+                          const unfilled = records.filter((record) => !record.tuberSizeId).length;
                           const sizesFilled =
                             tuberSizes.length > 0 &&
-                            recordsField.state.value.length >= tuberSizes.length;
+                            tuberOptions(tuberSizes, records, '', tuberNames).length <= unfilled;
+                          const overlap = overlapMessage(records, tuberNames);
                           return (
                             <div className="flex flex-col gap-4 border-t pt-4">
-                              <FieldTitle>Tuber records</FieldTitle>
+                              <div className="flex flex-col gap-1">
+                                <FieldTitle>Tuber records</FieldTitle>
+                                <p className="text-xs text-muted-foreground">
+                                  Sizes that overlap one already on this strip are hidden, so tubers
+                                  aren't counted twice.
+                                </p>
+                              </div>
+                              {overlap ? <FieldError>{overlap}</FieldError> : null}
                               {recordsField.state.meta.errors.length > 0 && attempted ? (
                                 <FieldError errors={recordsField.state.meta.errors} />
                               ) : null}
@@ -799,7 +838,7 @@ function AddStripTestForm({
                                               tuberSizes,
                                               recordsField.state.value,
                                               field.state.value,
-                                              knownTuberNames,
+                                              tuberNames,
                                             )}
                                             disabled={
                                               tuberSizesQuery.isPending || tuberSizes.length === 0
@@ -886,7 +925,7 @@ function AddStripTestForm({
                               ))}
                               {sizesFilled ? (
                                 <p className="text-xs text-muted-foreground">
-                                  Every tuber size is already on this strip.
+                                  No other tuber sizes can be added to this strip.
                                 </p>
                               ) : (
                                 <Button
