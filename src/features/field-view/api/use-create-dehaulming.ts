@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
-import { dehaulmingKeys } from '@/features/field-view/api/query-keys';
+import { invalidateDehaulmingQueries } from '@/features/field-view/api/invalidate-dehaulming-queries';
 import type {
   CreateDehaulmingInput,
   DehaulmingResponse,
@@ -13,17 +14,18 @@ export function useCreateDehaulming() {
   return useMutation({
     mutationKey: ['dehaulmings', 'create'],
     mutationFn: async (body: CreateDehaulmingInput) => {
-      const { data } = await apiClient.post<DehaulmingResponse>('/v1/field-operations/dehaulmings', body);
+      const { data } = await apiClient.post<DehaulmingResponse>(
+        '/v1/field-operations/dehaulmings',
+        body,
+      );
       return data.data;
     },
     retry: false,
     meta: { suppressGlobalError: true },
     onSuccess: async (dehaulming) => {
-      await queryClient.invalidateQueries({
-        queryKey: dehaulmingKeys.list(dehaulming.fieldId),
-      });
+      await invalidateDehaulmingQueries(queryClient);
       toast.success('Dehaulming added', {
-        description: `${dehaulming.startDate} to ${dehaulming.endDate} has been recorded.`,
+        description: `Earliest harvest: ${format(parseISO(dehaulming.earliestHarvestDate), 'd MMM yyyy')} (${dehaulming.curingDays} days curing).`,
         position: 'bottom-right',
       });
     },

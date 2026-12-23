@@ -22,9 +22,7 @@ export function useUpdateStripTestGroup() {
     retry: false,
     meta: { suppressGlobalError: true },
     onSuccess: async (group) => {
-      await queryClient.invalidateQueries({
-        queryKey: stripTestGroupKeys.list(group.fieldId),
-      });
+      await queryClient.invalidateQueries({ queryKey: stripTestGroupKeys.all });
       toast.success('Strip test updated', {
         description: `${group.name} has been saved.`,
         position: 'bottom-right',

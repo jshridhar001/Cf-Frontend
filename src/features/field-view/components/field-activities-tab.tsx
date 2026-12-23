@@ -57,6 +57,7 @@ import { DeletePlantationDialog } from '@/features/field-view/components/delete-
 import { DeleteRougingDialog } from '@/features/field-view/components/delete-rouging-dialog';
 import { DeleteStripTestDialog } from '@/features/field-view/components/delete-strip-test-dialog';
 import { StripSizeMixChart } from '@/features/field-view/components/strip-size-mix-chart';
+import { getDehaulmingStatus } from '@/features/field-view/lib/dehaulming-status';
 import {
   stripAreaSquareMeters,
   summarizeStripTests,
@@ -722,10 +723,12 @@ function RougingCard({
 
 function DehaulmingCard({
   dehaulming,
+  isLatest,
   onEdit,
   onDelete,
 }: {
   dehaulming: Dehaulming;
+  isLatest: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -780,6 +783,14 @@ function DehaulmingCard({
             </dd>
           </div>
         </dl>
+        {isLatest ? (
+          <p className="mt-4 text-sm">
+            Curing: {dehaulming.curingDays} days. Earliest harvest:{' '}
+            <time dateTime={dehaulming.earliestHarvestDate} className="font-medium">
+              {formatPlantationDate(dehaulming.earliestHarvestDate)}
+            </time>
+          </p>
+        ) : null}
         <ActivityRemarks remarks={dehaulming.remarks} />
         {photosOpen && photos.length > 0 ? (
           <ul id={photosPanelId} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1286,6 +1297,17 @@ export function FieldActivitiesTab({
     rougingsQuery.data,
     stripTestsQuery.data,
   ]);
+  const dehaulmingStatus = useMemo(
+    () =>
+      getDehaulmingStatus({
+        plantations: plantationsQuery.data ?? [],
+        stripTestGroups: stripTestsQuery.data ?? [],
+        dehaulmings: dehaulmingsQuery.data ?? [],
+      }),
+    [dehaulmingsQuery.data, plantationsQuery.data, stripTestsQuery.data],
+  );
+  // If strip tests fail to load, leave the step enabled; the server still checks.
+  const needsStripTest = !dehaulmingStatus.hasPreStripTest && !stripTestsQuery.isError;
   const queriesSettled =
     !plantationsQuery.isPending &&
     !irrigationsQuery.isPending &&
@@ -1322,7 +1344,7 @@ export function FieldActivitiesTab({
             {ACTIVITY_STEPS.map((step) => (
               <DropdownMenuItem
                 key={step.id}
-                disabled={step.id === 'harvest'}
+                disabled={step.id === 'harvest' || (step.id === 'dehaulming' && needsStripTest)}
                 onSelect={() => {
                   if (step.id === 'plantation') {
                     setEditing(null);
@@ -1351,7 +1373,14 @@ export function FieldActivitiesTab({
                 }}
               >
                 <step.icon />
-                {step.label}
+                {step.id === 'dehaulming' && needsStripTest ? (
+                  <span className="flex flex-col">
+                    {step.label}
+                    <span className="text-xs">Record the pre-dehaulming strip test first</span>
+                  </span>
+                ) : (
+                  step.label
+                )}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
@@ -1376,6 +1405,24 @@ export function FieldActivitiesTab({
       ) : null}
       {queriesSucceeded && steps.length === 0 ? (
         <p className="text-sm text-muted-foreground">No steps recorded yet.</p>
+      ) : null}
+
+      {queriesSucceeded && dehaulmingStatus.awaitingDehaulming ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
+          <p className="text-sm">Strip test done. Enter the dehaulming date.</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 sm:h-9"
+            onClick={() => {
+              setEditingDehaulming(null);
+              setDehaulmingOpen(true);
+            }}
+          >
+            <Scissors />
+            Add dehaulming
+          </Button>
+        </div>
       ) : null}
 
       {steps.length > 0 ? (
@@ -1429,6 +1476,7 @@ export function FieldActivitiesTab({
                 <DehaulmingCard
                   key={`dehaulming-${step.dehaulming.id}`}
                   dehaulming={step.dehaulming}
+                  isLatest={step.dehaulming.id === dehaulmingStatus.latestDehaulmingId}
                   onEdit={() => {
                     setEditingDehaulming(step.dehaulming);
                     setDehaulmingOpen(true);

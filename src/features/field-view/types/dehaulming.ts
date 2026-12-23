@@ -18,6 +18,8 @@ export type Dehaulming = {
   endDate: string;
   mediaUrls: string[] | null;
   remarks: string | null;
+  curingDays: number;
+  earliestHarvestDate: string;
   createdById: string;
   createdAt: string;
   updatedAt: string;

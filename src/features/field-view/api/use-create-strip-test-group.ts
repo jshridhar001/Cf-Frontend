@@ -13,15 +13,16 @@ export function useCreateStripTestGroup() {
   return useMutation({
     mutationKey: ['strip-test-groups', 'create'],
     mutationFn: async (body: CreateStripTestGroupInput) => {
-      const { data } = await apiClient.post<StripTestGroupResponse>('/v1/field-operations/strip-test-groups', body);
+      const { data } = await apiClient.post<StripTestGroupResponse>(
+        '/v1/field-operations/strip-test-groups',
+        body,
+      );
       return data.data;
     },
     retry: false,
     meta: { suppressGlobalError: true },
     onSuccess: async (group) => {
-      await queryClient.invalidateQueries({
-        queryKey: stripTestGroupKeys.list(group.fieldId),
-      });
+      await queryClient.invalidateQueries({ queryKey: stripTestGroupKeys.all });
       toast.success('Strip test added', {
         description: `${group.name} has been recorded.`,
         position: 'bottom-right',

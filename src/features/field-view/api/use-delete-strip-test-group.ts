@@ -17,8 +17,8 @@ export function useDeleteStripTestGroup() {
     },
     retry: false,
     meta: { suppressGlobalError: true },
-    onSuccess: async (data, { fieldId }) => {
-      await queryClient.invalidateQueries({ queryKey: stripTestGroupKeys.list(fieldId) });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: stripTestGroupKeys.all });
       toast.success(data.message || 'Strip test group deleted successfully.', {
         position: 'bottom-right',
       });
