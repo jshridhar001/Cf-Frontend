@@ -5,7 +5,7 @@ import {
   stripAreaSquareMeters,
   summarizeStripTests,
 } from '@/features/field-view/lib/strip-test-summary';
-import type { StripTestTuberRecord } from '@/features/field-view/types/strip-test';
+import type { StripTestTuberRecord, StripTestType } from '@/features/field-view/types/strip-test';
 
 function record(
   tuberSizeId: string,
@@ -23,20 +23,24 @@ function record(
   };
 }
 
+function strip(
+  type: StripTestType,
+  stripLength: string,
+  stripWidth: string,
+  tuberRecords: StripTestTuberRecord[],
+) {
+  return { type, stripLength, stripWidth, tuberRecords };
+}
+
 describe('summarizeStripTests', () => {
   it('pools strip area and merges the same tuber size', () => {
     const summary = summarizeStripTests(
       [
-        {
-          stripLength: '10',
-          stripWidth: '2',
-          tuberRecords: [record('seed', 'Seed', 40, '60'), record('chat', 'Chat', 20, '40')],
-        },
-        {
-          stripLength: '5',
-          stripWidth: '2',
-          tuberRecords: [record('seed', 'Seed', 10, '15')],
-        },
+        strip('PRE_DEHAULMING', '10', '2', [
+          record('seed', 'Seed', 40, '60'),
+          record('chat', 'Chat', 20, '40'),
+        ]),
+        strip('PRE_DEHAULMING', '5', '2', [record('seed', 'Seed', 10, '15')]),
       ],
       '2',
     );
@@ -63,7 +67,7 @@ describe('summarizeStripTests', () => {
 
   it('leaves yield blank when area, weight, or field acres is missing', () => {
     const weighed = summarizeStripTests(
-      [{ stripLength: '0', stripWidth: '2', tuberRecords: [record('seed', 'Seed', 4, '10')] }],
+      [strip('PRE_DEHAULMING', '0', '2', [record('seed', 'Seed', 4, '10')])],
       '1.5',
     );
     expect(stripAreaSquareMeters('0', '2')).toBe(0);
@@ -71,18 +75,117 @@ describe('summarizeStripTests', () => {
     expect(weighed.expectedBags).toBeNull();
 
     const unweighed = summarizeStripTests(
-      [{ stripLength: '4', stripWidth: '1', tuberRecords: [record('seed', 'Seed', 4, '0')] }],
+      [strip('PRE_DEHAULMING', '4', '1', [record('seed', 'Seed', 4, '0')])],
       '1.5',
     );
     expect(unweighed.areaM2).toBe(4);
     expect(unweighed.bagsPerAcre).toBeNull();
 
     const noField = summarizeStripTests(
-      [{ stripLength: '4', stripWidth: '1', tuberRecords: [record('seed', 'Seed', 4, '10')] }],
+      [strip('PRE_DEHAULMING', '4', '1', [record('seed', 'Seed', 4, '10')])],
       '0',
     );
     expect(noField.bagsPerAcre).not.toBeNull();
     expect(noField.expectedBags).toBeNull();
     expect(noField.expectedKg).toBeNull();
+  });
+
+  it('rolls pre-dehaulming Below 40 and 40-50 into Below 50 without changing yield', () => {
+    const records = [
+      record('b40', 'Below 40', 10, '2'),
+      record('mid', '40-50', 20, '3'),
+      record('a50', 'Above 50', 30, '5'),
+    ];
+    const summary = summarizeStripTests([strip('PRE_DEHAULMING', '4', '1', records)], '2');
+
+    expect(summary.sizeSegmentCount).toBe(2);
+    expect(summary.sizes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Below 50',
+          quantity: 30,
+          weightKg: 5,
+          sharePct: 50,
+        }),
+        expect.objectContaining({
+          name: 'Above 50',
+          quantity: 30,
+          weightKg: 5,
+          sharePct: 50,
+        }),
+      ]),
+    );
+    expect(summary.totalTubers).toBe(60);
+    expect(summary.totalWeightKg).toBe(10);
+
+    const kgPerM2 = 10 / 4;
+    expect(summary.bagsPerAcre).toBeCloseTo((kgPerM2 * SQUARE_METERS_PER_ACRE) / BAG_KG);
+    expect(summary.expectedKg).toBeCloseTo(kgPerM2 * SQUARE_METERS_PER_ACRE * 2);
+    expect(summary.expectedBags).toBeCloseTo(((kgPerM2 * SQUARE_METERS_PER_ACRE) / BAG_KG) * 2);
+  });
+
+  it('keeps a pre-dehaulming Below 50 and Above 50 split as two sizes', () => {
+    const summary = summarizeStripTests(
+      [
+        strip('PRE_DEHAULMING', '4', '1', [
+          record('b50', 'Below 50', 12, '4'),
+          record('a50', 'Above 50', 8, '6'),
+        ]),
+      ],
+      '2',
+    );
+
+    expect(summary.sizeSegmentCount).toBe(2);
+    expect(summary.sizes.map((size) => size.name).sort()).toEqual(['Above 50', 'Below 50']);
+    expect(summary.sizes.find((size) => size.name === 'Below 50')).toMatchObject({
+      quantity: 12,
+      weightKg: 4,
+    });
+  });
+
+  it('keeps post-dehaulming sizes as entered', () => {
+    const threeWay = summarizeStripTests(
+      [
+        strip('POST_DEHAULMING', '4', '1', [
+          record('b40', 'Below 40', 10, '2'),
+          record('mid', '40-50', 20, '3'),
+          record('a50', 'Above 50', 30, '5'),
+        ]),
+      ],
+      '2',
+    );
+    expect(threeWay.sizeSegmentCount).toBe(3);
+    expect(threeWay.sizes.map((size) => size.name)).toEqual(['Below 40', '40-50', 'Above 50']);
+
+    const below50 = summarizeStripTests(
+      [
+        strip('POST_DEHAULMING', '4', '1', [
+          record('b50', 'Below 50', 12, '4'),
+          record('a50', 'Above 50', 8, '6'),
+        ]),
+      ],
+      '2',
+    );
+    expect(below50.sizeSegmentCount).toBe(2);
+    expect(below50.sizes.map((size) => size.name)).toEqual(['Below 50', 'Above 50']);
+  });
+
+  it('rolls mixed groups per strip, then merges matching chart buckets', () => {
+    const summary = summarizeStripTests(
+      [
+        strip('PRE_DEHAULMING', '2', '1', [record('b40', 'Below 40', 5, '1')]),
+        strip('POST_DEHAULMING', '2', '1', [record('b40', 'Below 40', 7, '2')]),
+      ],
+      '1',
+    );
+
+    expect(summary.sizeSegmentCount).toBe(2);
+    expect(summary.sizes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'Below 50', quantity: 5, weightKg: 1 }),
+        expect.objectContaining({ name: 'Below 40', quantity: 7, weightKg: 2 }),
+      ]),
+    );
+    expect(summary.totalWeightKg).toBe(3);
   });
 });

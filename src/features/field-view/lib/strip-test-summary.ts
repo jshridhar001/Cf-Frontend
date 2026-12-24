@@ -1,4 +1,5 @@
 import { SQUARE_METERS_PER_ACRE } from '@/features/farmer-profile/fields/lib/geo-metrics';
+import { chartSizeBucket } from '@/features/field-view/lib/tuber-size-overlap';
 import type { StripTest } from '@/features/field-view/types/strip-test';
 
 /** Yield bags match the 50 kg planting bag used in the seed contract. */
@@ -43,7 +44,7 @@ export function stripAreaSquareMeters(length: number | string, width: number | s
 }
 
 export function summarizeStripTests(
-  strips: Array<Pick<StripTest, 'stripLength' | 'stripWidth' | 'tuberRecords'>>,
+  strips: Array<Pick<StripTest, 'type' | 'stripLength' | 'stripWidth' | 'tuberRecords'>>,
   fieldAcres: number | string | null | undefined,
 ): StripTestSummary {
   const areaM2 = strips.reduce(
@@ -61,16 +62,17 @@ export function summarizeStripTests(
       totalTubers += quantity;
       totalWeightKg += weightKg;
 
-      const existing = sizesById.get(record.tuberSizeId);
+      const bucket = chartSizeBucket(strip.type, record.tuberSizeId, record.tuberSize?.name ?? '');
+      const existing = sizesById.get(bucket.key);
       if (existing) {
         existing.quantity += quantity;
         existing.weightKg += weightKg;
         continue;
       }
 
-      sizesById.set(record.tuberSizeId, {
-        tuberSizeId: record.tuberSizeId,
-        name: record.tuberSize?.name?.trim() || 'Tuber',
+      sizesById.set(bucket.key, {
+        tuberSizeId: bucket.key,
+        name: bucket.name,
         quantity,
         weightKg,
       });
