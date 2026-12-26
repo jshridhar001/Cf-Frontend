@@ -122,10 +122,18 @@ describe('officer schedule', () => {
     expect(after.todayInRange).toBe(false);
   });
 
-  it('excludes DONE tasks from the schedule while keeping other statuses', () => {
+  it('hides completed rouging while keeping other statuses and completed strip tests', () => {
     const schedule = buildOfficerSchedule(
       [
         task({ id: 'done-1', status: 'DONE' }),
+        task({
+          id: 'done-strip',
+          status: 'DONE',
+          activityType: 'STRIP_TEST_PRE_DEHAULMING',
+          name: 'Strip Test (Pre-Dehaulming)',
+          startDate: '2026-11-04',
+          endDate: '2026-11-05',
+        }),
         task({
           id: 'pending-1',
           status: 'PENDING',
@@ -151,20 +159,81 @@ describe('officer schedule', () => {
       '2026-10-25',
     );
 
-    expect(schedule.taskCount).toBe(3);
+    expect(schedule.taskCount).toBe(4);
     expect(schedule.fieldCount).toBe(1);
     expect(schedule.tasks.find((item) => item.id === 'done-1')).toBeUndefined();
     expect(schedule.tasks.map((item) => item.id)).toEqual(
-      expect.arrayContaining(['pending-1', 'cancelled-1', 'progress-1']),
+      expect.arrayContaining(['done-strip', 'pending-1', 'cancelled-1', 'progress-1']),
     );
     const bars = schedule.tasks.find((item) => item.type === 'summary')?.activities ?? [];
-    expect(bars.map((item) => item.id)).toEqual(['pending-1', 'cancelled-1', 'progress-1']);
+    expect(bars.map((item) => item.id)).toEqual([
+      'done-strip',
+      'pending-1',
+      'cancelled-1',
+      'progress-1',
+    ]);
+    expect(bars.find((item) => item.id === 'done-strip')?.completed).toBe(true);
   });
 
-  it('drops a field row when all of its tasks are DONE', () => {
+  it('keeps a field row when its only remaining work is a completed or short strip test', () => {
     const schedule = buildOfficerSchedule(
       [
-        task({ id: 'done-only', status: 'DONE' }),
+        task({
+          id: 'done-rouging',
+          fieldId: 'field-done',
+          status: 'DONE',
+          field: {
+            id: 'field-done',
+            name: 'Done plot',
+            acres: '1',
+            farmerId: 'farmer-1',
+            farmer,
+          },
+        }),
+        task({
+          id: 'done-strip',
+          fieldId: 'field-done',
+          status: 'DONE',
+          activityType: 'STRIP_TEST_PRE_DEHAULMING',
+          name: 'Strip Test (Pre-Dehaulming)',
+          startDate: '2026-11-12',
+          endDate: '2026-11-12',
+          field: {
+            id: 'field-done',
+            name: 'Done plot',
+            acres: '1',
+            farmerId: 'farmer-1',
+            farmer,
+          },
+        }),
+        task({
+          id: 'done-rouging-open-strip-field',
+          fieldId: 'field-strip',
+          status: 'DONE',
+          field: {
+            id: 'field-strip',
+            name: 'Strip plot',
+            acres: '1',
+            farmerId: 'farmer-1',
+            farmer,
+          },
+        }),
+        task({
+          id: 'open-strip',
+          fieldId: 'field-strip',
+          status: 'PENDING',
+          activityType: 'STRIP_TEST_PRE_DEHAULMING',
+          name: 'Strip Test (Pre-Dehaulming)',
+          startDate: '2026-11-13',
+          endDate: '2026-11-13',
+          field: {
+            id: 'field-strip',
+            name: 'Strip plot',
+            acres: '1',
+            farmerId: 'farmer-1',
+            farmer,
+          },
+        }),
         task({
           id: 'other-field',
           fieldId: 'field-a',
@@ -177,10 +246,53 @@ describe('officer schedule', () => {
       '2026-10-25',
     );
 
+    const fields = schedule.tasks.filter((item) => item.type === 'summary');
+    expect(schedule.fieldCount).toBe(3);
+    expect(fields.map((item) => item.fieldName)).toEqual(['Done plot', 'Strip plot', 'North plot']);
+
+    for (const fieldName of ['Done plot', 'Strip plot']) {
+      const bars = fields.find((item) => item.fieldName === fieldName)?.activities ?? [];
+      expect(bars).toHaveLength(1);
+      expect(bars[0]?.activityType).toBe('STRIP_TEST_PRE_DEHAULMING');
+      expect(bars[0]?.label).toBe('Strip Test (Pre-Dehaulming)');
+      expect(bars[0]?.width).toBeCloseTo(100);
+      const summary = fields.find((item) => item.fieldName === fieldName);
+      expect(summary?.start?.getDate()).toBe(fieldName === 'Done plot' ? 12 : 13);
+      expect(summary?.end?.getDate()).toBe(fieldName === 'Done plot' ? 13 : 14);
+    }
+
+    expect(fields.find((item) => item.fieldName === 'Done plot')?.activities?.[0]?.completed).toBe(
+      true,
+    );
+    expect(fields.find((item) => item.fieldName === 'Strip plot')?.activities?.[0]?.completed).toBe(
+      false,
+    );
+  });
+
+  it('still places a strip-test bar when the API dates include a timestamp', () => {
+    const schedule = buildOfficerSchedule(
+      [
+        task({
+          id: 'strip-timestamp',
+          activityType: 'STRIP_TEST_PRE_DEHAULMING',
+          name: 'Strip Test (Pre-Dehaulming)',
+          startDate: '2026-11-12T00:00:00.000Z',
+          endDate: '2026-11-14T18:30:00.000Z',
+        }),
+      ],
+      '2026-10-25',
+    );
+
+    const bar = schedule.tasks.find((item) => item.type === 'summary')?.activities?.[0];
     expect(schedule.fieldCount).toBe(1);
-    expect(schedule.taskCount).toBe(1);
-    expect(schedule.tasks.filter((item) => item.type === 'summary').map((item) => item.fieldName)).toEqual([
-      'North plot',
-    ]);
+    expect(
+      formatScheduleDay(schedule.tasks.find((item) => item.type === 'summary')?.end ?? null),
+    ).toBe('2026-11-14');
+    expect(bar).toMatchObject({
+      id: 'strip-timestamp',
+      startDate: '2026-11-12',
+      endDate: '2026-11-14',
+      activityType: 'STRIP_TEST_PRE_DEHAULMING',
+    });
   });
 });

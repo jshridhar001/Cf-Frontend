@@ -23,6 +23,7 @@ export type ScheduleActivity = {
   rowNumber: number;
   startDate: string;
   endDate: string;
+  completed: boolean;
 };
 
 export type ScheduleTask = {
@@ -35,6 +36,7 @@ export type ScheduleTask = {
   open?: boolean;
   rollup?: boolean;
   activityType?: FieldTaskActivityType;
+  completed?: boolean;
   activities?: ScheduleActivity[];
   fieldId?: string;
   farmerId?: string;
@@ -66,6 +68,15 @@ function dayIndex(date: Date) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
 }
 
+function nextDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+}
+
+/** SVAR skips a bar when start and end fall on the same day, even with inclusiveEnd. */
+function ganttBarEnd(start: Date, end: Date) {
+  return dayIndex(end) > dayIndex(start) ? end : nextDay(start);
+}
+
 function placeActivity(start: Date, end: Date, rangeStart: Date, rangeEnd: Date) {
   const origin = dayIndex(rangeStart);
   const span = dayIndex(rangeEnd) - origin + 1;
@@ -74,12 +85,26 @@ function placeActivity(start: Date, end: Date, rangeStart: Date, rangeEnd: Date)
   return { left, width };
 }
 
+/** Task dates may arrive as YYYY-MM-DD or as a timestamp that starts with that day. */
+export function parseTaskDate(value: string) {
+  return parseDateOnlyString(value.trim().slice(0, 10));
+}
+
+function calendarDate(value: string) {
+  return value.trim().slice(0, 10);
+}
+
+/** Completed strip tests stay on the chart so every field still shows that bar. */
+function includeOnSchedule(task: FieldTask) {
+  return task.status !== 'DONE' || task.activityType === 'STRIP_TEST_PRE_DEHAULMING';
+}
+
 export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): OfficerSchedule {
   const officerName = tasks[0]?.assignedOfficer?.name || 'Officer';
   const dated = tasks.flatMap((task) => {
-    if (task.status === 'DONE') return [];
-    const start = parseDateOnlyString(task.startDate);
-    const end = parseDateOnlyString(task.endDate);
+    if (!includeOnSchedule(task)) return [];
+    const start = parseTaskDate(task.startDate);
+    const end = parseTaskDate(task.endDate);
     return start && end ? [{ task, start, end }] : [];
   });
 
@@ -100,7 +125,7 @@ export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): 
     dated[0].start,
   );
   const rangeEnd = dated.reduce((latest, item) => laterOf(latest, item.end), dated[0].end);
-  const todayDate = parseDateOnlyString(today);
+  const todayDate = parseTaskDate(today);
   const todayInRange = Boolean(
     todayDate &&
       dayIndex(todayDate) >= dayIndex(rangeStart) &&
@@ -137,7 +162,7 @@ export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): 
       type: 'summary',
       open: false,
       start: fieldStart,
-      end: fieldEnd,
+      end: ganttBarEnd(fieldStart, fieldEnd),
       fieldId,
       farmerId: first.task.field.farmerId,
       fieldName: first.task.field.name,
@@ -149,8 +174,9 @@ export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): 
         activityType: item.task.activityType,
         fieldName: first.task.field.name,
         rowNumber: index + 1,
-        startDate: item.task.startDate,
-        endDate: item.task.endDate,
+        startDate: calendarDate(item.task.startDate),
+        endDate: calendarDate(item.task.endDate),
+        completed: item.task.status === 'DONE',
         ...placeActivity(item.start, item.end, fieldStart, fieldEnd),
       })),
     });
@@ -163,8 +189,9 @@ export function buildOfficerSchedule(tasks: FieldTask[], today = localToday()): 
         parent: summaryId,
         rollup: true,
         start: item.start,
-        end: item.end,
+        end: ganttBarEnd(item.start, item.end),
         activityType: item.task.activityType,
+        completed: item.task.status === 'DONE',
       });
     }
   });

@@ -4,11 +4,11 @@ import { useSyncExternalStore } from 'react';
 import '@svar-ui/react-gantt/all.css';
 import '@/features/task-manager/components/officer-field-timeline.css';
 import { format } from 'date-fns';
-import { parseDateOnlyString } from '@/components/ui/date-picker';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   ACTIVITY_BAR_CLASS,
   type OfficerSchedule,
+  parseTaskDate,
   type ScheduleActivity,
   type ScheduleTask,
 } from '@/features/task-manager/lib/officer-schedule';
@@ -45,11 +45,13 @@ function ActivityBars({ data }: { data: ITask }) {
                 className={cn(
                   'absolute top-1.5 bottom-1.5 flex items-center overflow-hidden rounded-md px-1.5 text-[11px] font-medium text-white',
                   ACTIVITY_BAR_CLASS[activity.activityType],
+                  activity.completed && 'opacity-60',
                 )}
                 style={{
                   left: `calc(${activity.left}% + 2px)`,
                   width: `max(1.25rem, calc(${activity.width}% - 4px))`,
                 }}
+                title={activity.completed ? `${activity.label} (completed)` : activity.label}
               >
                 <span className="truncate">{activity.label}</span>
               </span>
@@ -65,6 +67,7 @@ function ActivityBars({ data }: { data: ITask }) {
               <p className="text-muted-foreground">
                 {activity.startDate} → {activity.endDate}
               </p>
+              {activity.completed ? <p className="text-muted-foreground">Completed</p> : null}
             </TooltipContent>
           </Tooltip>
         ))}
@@ -80,6 +83,7 @@ function ActivityBars({ data }: { data: ITask }) {
       className={cn(
         'flex h-full items-center truncate px-1.5 text-[11px] font-medium text-white',
         ACTIVITY_BAR_CLASS[activityType],
+        data.completed && 'opacity-60',
       )}
     >
       {data.text}
@@ -127,7 +131,7 @@ export function OfficerFieldTimeline({
   linkFarmers: boolean;
 }) {
   const columnWidth = useSyncExternalStore(subscribeColumnWidth, fieldColumnWidth, () => 240);
-  const markerToday = schedule.todayInRange ? parseDateOnlyString(localToday()) : undefined;
+  const markerToday = schedule.todayInRange ? parseTaskDate(localToday()) : undefined;
 
   if (!schedule.start || !schedule.end || schedule.tasks.length === 0) {
     return (

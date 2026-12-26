@@ -6,6 +6,7 @@
 
 .officer-timeline .wx-bar.wx-summary {
   overflow: visible;
+  min-width: 1.25rem;
   background-color: transparent;
   border-style: none;
   box-shadow: none;
